@@ -1,0 +1,104 @@
+"""Tests for the LLM wrapper.
+
+The Gemini SDK client is replaced by a small fake (it's an external service).
+The project's own cache and retry logic run for real.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+from google.genai import errors
+
+from finrag.cache import ResponseCache
+from finrag.config import get_settings
+from finrag.llm import LLM
+
+
+class FakeModels:
+    def __init__(self, failures: list[int] | None = None) -> None:
+        self.generate_calls: list[dict[str, Any]] = []
+        self.embed_calls: list[list[str]] = []
+        self._failures = list(failures or [])
+
+    def generate_content(self, *, model: str, contents: str, config: Any) -> Any:
+        self.generate_calls.append({"model": model, "contents": contents, "config": config})
+        if self._failures:
+            raise errors.APIError(self._failures.pop(0), {"error": {"message": "fake"}})
+        usage = SimpleNamespace(
+            prompt_token_count=10, candidates_token_count=5, thoughts_token_count=7
+        )
+        return SimpleNamespace(text=f"answer to: {contents}", usage_metadata=usage)
+
+    def embed_content(self, *, model: str, contents: list[str], config: Any) -> Any:
+        self.embed_calls.append(list(contents))
+        return SimpleNamespace(
+            embeddings=[SimpleNamespace(values=[float(len(t)), 1.0]) for t in contents]
+        )
+
+
+def make_llm(tmp_path: Path, namespace: str = "run1", **kwargs: Any) -> tuple[LLM, FakeModels]:
+    models = FakeModels(kwargs.pop("failures", None))
+    client = SimpleNamespace(models=models)
+    cache = ResponseCache(tmp_path / "cache.sqlite")
+    return LLM(client=client, cache=cache, namespace=namespace, base_delay=0, **kwargs), models
+
+
+def test_generate_counts_thinking_tokens_as_output(tmp_path: Path) -> None:
+    llm, _ = make_llm(tmp_path)
+    out = llm.generate("q", model="m")
+    assert (out.input_tokens, out.output_tokens, out.cached) == (10, 12, False)
+
+
+def test_identical_request_is_served_from_cache(tmp_path: Path) -> None:
+    llm, models = make_llm(tmp_path)
+    first = llm.generate("q", model="m")
+    second = llm.generate("q", model="m")
+    assert len(models.generate_calls) == 1
+    assert second.cached and second.text == first.text
+
+
+def test_different_prompt_or_namespace_is_not_served_from_cache(tmp_path: Path) -> None:
+    llm, models = make_llm(tmp_path)
+    llm.generate("q1", model="m")
+    llm.generate("q2", model="m")
+    llm.namespace = "run2"
+    llm.generate("q1", model="m")
+    assert len(models.generate_calls) == 3
+
+
+def test_retries_transient_errors_then_succeeds(tmp_path: Path) -> None:
+    llm, models = make_llm(tmp_path, failures=[503, 429])
+    assert llm.generate("q", model="m").text == "answer to: q"
+    assert len(models.generate_calls) == 3
+
+
+def test_does_not_retry_client_errors(tmp_path: Path) -> None:
+    llm, models = make_llm(tmp_path, failures=[400])
+    with pytest.raises(errors.APIError):
+        llm.generate("q", model="m")
+    assert len(models.generate_calls) == 1
+
+
+def test_embed_caches_per_text_and_preserves_order(tmp_path: Path) -> None:
+    llm, models = make_llm(tmp_path)
+    llm.embed(["a", "bb"], model="e", task_type="RETRIEVAL_DOCUMENT")
+    vectors = llm.embed(["bb", "ccc", "a"], model="e", task_type="RETRIEVAL_DOCUMENT")
+    assert models.embed_calls == [["a", "bb"], ["ccc"]]
+    assert [v[0] for v in vectors] == [2.0, 3.0, 1.0]
+
+
+@pytest.mark.live
+def test_live_vertex_smoke() -> None:
+    """One tiny real call per model type. Run manually: pytest -m live"""
+    s = get_settings()
+    llm = LLM()
+    out = llm.generate("Reply with the single word: ok", model=s.generation_model)
+    assert out.text.strip() and out.input_tokens > 0
+    [vec] = llm.embed(
+        ["revenue"], model=s.embedding_model, task_type="RETRIEVAL_QUERY", dim=s.embedding_dim
+    )
+    assert len(vec) == s.embedding_dim

@@ -14,8 +14,8 @@ repos:
       - id: check-toml                # validate pyproject.toml is valid
       - id: check-json                # validate any .json files
       - id: check-merge-conflict      # catch leftover <<<< merge markers
-      - id: check-added-large-files   # allow knowledge graph and benchmark datasets up to 30MB
-        args: ["--maxkb=30000"]
+      - id: check-added-large-files
+        args: ["--maxkb=1000"]
       - id: detect-private-key        # block accidental API key commits
       - id: debug-statements          # catch forgotten breakpoint() / pdb calls
       - id: check-ast                 # verify Python files parse as valid syntax
@@ -34,15 +34,10 @@ repos:
     hooks:
       - id: mypy
         additional_dependencies:
-          - types-requests
-          - types-beautifulsoup4
-          - types-cachetools
-        args:
-          - "--ignore-missing-imports"
-          - "--disallow-untyped-defs"
-          - "--no-strict-optional"
-          - "--pretty"
-        files: ^(ingestion|query|retrieval|generation|crag|observability|api|config|knowledge_graph)/
+          - pydantic-settings
+          - google-genai
+        args: ["--ignore-missing-imports", "--pretty"]
+        files: ^src/
 
   # ── 4. Bandit — security scanning ───────────────────────────────────
   - repo: https://github.com/PyCQA/bandit
@@ -59,11 +54,10 @@ repos:
         name: pip-audit
         entry: poetry run pip-audit
         language: system
-        args: ["--ignore-vuln", "CVE-2026-25990", "--ignore-vuln", "CVE-2026-40192", "--ignore-vuln", "CVE-2026-41066", "--ignore-vuln", "CVE-2026-3219"]
         pass_filenames: false
         files: ^(pyproject\.toml|poetry\.lock)$
 
-  # ── 5. TruffleHog — verified secret scanning ─────────────────────────
+  # ── 6. TruffleHog — verified secret scanning ─────────────────────────
   - repo: https://github.com/trufflesecurity/trufflehog
     rev: v3.88.30       # pin to latest stable — check github.com/trufflesecurity/trufflehog/releases
     hooks:
