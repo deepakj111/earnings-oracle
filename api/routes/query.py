@@ -178,6 +178,11 @@ def _serialise(
 
 
 @router.post(
+    "/",
+    response_model=AskResponse,
+    include_in_schema=False,
+)
+@router.post(
     "",
     response_model=AskResponse,
     summary="Ask a financial question (structured response)",

@@ -71,10 +71,13 @@ RUN mkdir -p /app/data/transcripts /app/data/eval_reports \
 # Switch to non-root for all runtime execution
 USER appuser
 
-HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-    CMD curl -sf http://localhost:8000/health/live || exit 1
+ENV PORT=8000
+EXPOSE 8000
 
-CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -sf http://localhost:${PORT:-8000}/health/live || exit 1
+
+CMD ["sh", "-c", "exec uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
 
 
 # ── Stage 3: ui-runtime (Lightweight Streamlit Frontend) ────────────────────────
@@ -93,6 +96,7 @@ RUN pip install --no-cache-dir streamlit requests python-dotenv
 ENV PYTHONPATH="/app"
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
+ENV PORT=8501
 
 COPY --chown=appuser:appuser ui ./ui
 
@@ -100,4 +104,4 @@ USER appuser
 
 EXPOSE 8501
 
-CMD ["streamlit", "run", "ui/app.py", "--server.port", "8501", "--server.address", "0.0.0.0", "--server.headless", "true", "--server.fileWatcherType", "none", "--browser.gatherUsageStats", "false"]
+CMD ["sh", "-c", "exec streamlit run ui/app.py --server.port ${PORT:-8501} --server.address 0.0.0.0 --server.headless true --server.fileWatcherType none --browser.gatherUsageStats false"]

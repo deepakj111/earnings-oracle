@@ -27,6 +27,11 @@ def _get_user_id(request: Request) -> str:
 
 
 @router.get(
+    "/",
+    response_model=list[SessionSummaryOut],
+    include_in_schema=False,
+)
+@router.get(
     "",
     response_model=list[SessionSummaryOut],
     summary="List chat sessions",
@@ -41,6 +46,12 @@ async def list_sessions(
     return store.list_sessions(user_id=user_id, limit=limit)
 
 
+@router.post(
+    "/",
+    response_model=SessionDetailOut,
+    status_code=status.HTTP_201_CREATED,
+    include_in_schema=False,
+)
 @router.post(
     "",
     response_model=SessionDetailOut,

@@ -26,11 +26,22 @@ from typing import Any
 import requests
 import streamlit as st
 
-from config import settings
-from config.companies import CompanyRegistry
+try:
+    from config import settings
+    from config.companies import CompanyRegistry
+
+    _REGISTRY_TICKERS = CompanyRegistry.get_supported_tickers()
+    _EMBED_MODEL = settings.embedding.model
+    _EMBED_DIM = settings.embedding.vector_dim
+except ImportError:
+    _REGISTRY_TICKERS = ["NFLX", "NVDA", "UNH", "WMT"]
+    _EMBED_MODEL = "text-embedding-004"
+    _EMBED_DIM = 768
+
 from ui.utils import (
     build_metadata_filter,
     citation_badge_label,
+    fetch_companies,
     fetch_health,
     fetch_structured,
     format_latency,
@@ -44,7 +55,7 @@ from ui.utils import (
 
 API_BASE_URL: str = os.getenv("RAG_API_URL", "http://localhost:8000")
 
-_TICKERS = ["(all)"] + sorted(CompanyRegistry.get_supported_tickers())
+_TICKERS = ["(all)"] + sorted(fetch_companies(API_BASE_URL) if API_BASE_URL else _REGISTRY_TICKERS)
 _YEARS = ["(all)", 2026, 2025, 2024, 2023]
 _QUARTERS = ["(all)", "Q1", "Q2", "Q3", "Q4"]
 
@@ -464,5 +475,5 @@ if question:
 
 st.caption(
     f"Financial RAG v0.5.0 · API: `{API_BASE_URL}` · "
-    f"Model: {settings.embedding.model} ({settings.embedding.vector_dim}d) + Qdrant + BM25 + FlashRank"
+    f"Model: {_EMBED_MODEL} ({_EMBED_DIM}d) + Qdrant + BM25 + FlashRank"
 )

@@ -1516,7 +1516,7 @@ async function loadCompanies() {
   const select = document.getElementById('filter-ticker');
   if (!select) return;
   try {
-    const res = await fetch('/companies');
+    const res = await fetch(`${API_BASE}/companies`);
     if (!res.ok) return;
     const companies = await res.json();
     if (Array.isArray(companies) && companies.length > 0) {

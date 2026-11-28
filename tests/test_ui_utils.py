@@ -538,3 +538,42 @@ class TestFetchHealth:
 
         assert isinstance(result, dict)
         assert result["status"] == "unhealthy"
+
+
+# ── fetch_companies ──────────────────────────────────────────────────────────
+
+
+class TestFetchCompanies:
+    def test_returns_tickers_on_success(self) -> None:
+        from ui.utils import fetch_companies
+
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = [
+            {"ticker": "NVDA", "name": "NVIDIA"},
+            {"ticker": "AAPL", "name": "Apple"},
+        ]
+
+        with patch("requests.get", return_value=mock_resp):
+            result = fetch_companies("http://localhost:8000")
+
+        assert result == ["AAPL", "NVDA"]
+
+    def test_falls_back_on_connection_error(self) -> None:
+        from ui.utils import fetch_companies
+
+        with patch("requests.get", side_effect=requests.ConnectionError("refused")):
+            result = fetch_companies("http://localhost:8000")
+
+        assert result == ["NFLX", "NVDA", "UNH", "WMT"]
+
+    def test_falls_back_on_non_200(self) -> None:
+        from ui.utils import fetch_companies
+
+        mock_resp = MagicMock()
+        mock_resp.status_code = 500
+
+        with patch("requests.get", return_value=mock_resp):
+            result = fetch_companies("http://localhost:8000")
+
+        assert result == ["NFLX", "NVDA", "UNH", "WMT"]

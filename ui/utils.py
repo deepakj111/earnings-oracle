@@ -303,3 +303,22 @@ def fetch_health(base_url: str, timeout: int = 5) -> dict[str, Any]:
         return {"status": "unhealthy", "components": {}, "error": str(exc)}
     except Exception as exc:
         return {"status": "unhealthy", "components": {}, "error": str(exc)}
+
+
+def fetch_companies(base_url: str, timeout: int = 5) -> list[str]:
+    """
+    Call GET /companies and return list of company tickers.
+    Falls back to default portfolio tickers if API is unreachable.
+    """
+    default_tickers = ["NFLX", "NVDA", "UNH", "WMT"]
+    try:
+        resp = requests.get(f"{base_url.rstrip('/')}/companies", timeout=timeout)
+        if resp.status_code == 200:
+            data = resp.json()
+            if isinstance(data, list) and data:
+                tickers = [c["ticker"] for c in data if isinstance(c, dict) and "ticker" in c]
+                if tickers:
+                    return sorted(tickers)
+        return default_tickers
+    except Exception:
+        return default_tickers

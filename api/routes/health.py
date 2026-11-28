@@ -57,6 +57,11 @@ _API_VERSION = "0.1.0"
 
 
 @router.get(
+    "",
+    response_model=HealthResponse,
+    include_in_schema=False,
+)
+@router.get(
     "/",
     response_model=HealthResponse,
     summary="Full dependency health check",
