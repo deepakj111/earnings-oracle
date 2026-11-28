@@ -44,11 +44,17 @@ decision is made and updated when measurements arrive.
 
 ---
 
-## D-005 FinanceBench open sample is the headline benchmark, with the full 368-filing index
+## D-005 FinanceBench open sample is the headline benchmark, with the paper's full filing set
 
-**Decision.** Evaluate on the 150 public FinanceBench questions. Report the paper's settings, including the shared index over all 368 filings in the dataset, not just the 84 filings the questions refer to.
+**Decision.** Evaluate on the 150 public FinanceBench questions. Report the paper's settings, including the shared index over every filing in the official document list, not just the 84 filings the questions refer to.
 
-**Why.** The questions and answers were written by finance experts, each with an evidence page, and published results exist to compare against. Using all 368 filings keeps the 284 unused ones as distractors, which matches the paper. An 84-filing index would make retrieval easier and the comparison misleading.
+**Why.** The questions and answers were written by finance experts, each with an evidence page, and published results exist to compare against. Keeping the unused filings as distractors matches the paper. An 84-filing index would make retrieval easier and the comparison misleading.
+
+**Corpus details (checked 2026-11-28).**
+- The document-information file lists 360 unique filings (one row is duplicated), matching the paper's 360.
+- The upstream `pdfs/` folder holds 8 more PDFs with no metadata. These are excluded.
+- Two listed filings (Intel 8-Ks dated 2023-02-10 and 2023-08-16) cannot be parsed by PDFium. Neither is referenced by any question.
+- The shared index therefore covers **358 filings** (53k pages, about 27M words), and every filing a question needs is included.
 
 **Limits.** n=150 gives roughly ±8 percentage points of 95% confidence interval on accuracy, so paired tests are needed to compare configurations. The data is CC-BY-NC-4.0 (per its Hugging Face release) and is not redistributed here.
 
