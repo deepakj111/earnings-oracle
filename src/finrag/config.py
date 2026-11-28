@@ -1,0 +1,41 @@
+"""Runtime settings, read from environment variables and an optional .env file.
+
+Model IDs are pinned here and recorded with every evaluation run, so a result
+can always be traced back to the exact models that produced it.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_prefix="FINRAG_", extra="ignore")
+
+    # Uses the standard variable name that gcloud and the google-genai SDK
+    # already understand, so no FINRAG_ prefix.
+    gcp_project: str = Field(default="", validation_alias="GOOGLE_CLOUD_PROJECT")
+    # Newer Gemini models are served only from the global endpoint, while the
+    # embedding model is regional, so each gets its own location.
+    generation_location: str = "global"
+    embedding_location: str = "us-central1"
+
+    generation_model: str = "gemini-3.8-flash"
+    judge_model: str = "gemini-2.5-pro"
+    embedding_model: str = "gemini-embedding-001"
+    embedding_dim: int = 768
+
+    data_dir: Path = Path("data")
+    cache_path: Path = Path("data/cache/llm_responses.sqlite")
+
+    # SEC asks automated clients to identify themselves with a contact address.
+    sec_user_agent: str = Field(default="", validation_alias="SEC_USER_AGENT")
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()
