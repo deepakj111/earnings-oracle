@@ -172,6 +172,6 @@ class LLM:
             except errors.APIError as exc:
                 if exc.code not in _RETRYABLE_STATUS or attempt == self._max_retries:
                     raise
-                delay = self._base_delay * 2**attempt * (0.5 + random.random())  # nosec B311 (jitter)
+                delay = self._base_delay * 2**attempt * (0.5 + random.random())  # noqa: S311 (retry jitter)
                 time.sleep(delay)
         raise AssertionError("unreachable")

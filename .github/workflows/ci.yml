@@ -2,34 +2,37 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v10
         with:
-          python-version: "3.11"
+          version: "0.11.7"
+          enable-cache: true
 
-      - name: Install Poetry
-        run: pipx install poetry
-
-      - name: Install dependencies
-        run: poetry install --no-interaction
+      # Installs the Python version from .python-version and the exact versions in uv.lock.
+      - run: uv sync --locked
 
       - name: Lint
         run: |
-          poetry run ruff check .
-          poetry run ruff format --check .
+          uv run ruff check .
+          uv run ruff format --check .
 
       - name: Type check
-        run: poetry run mypy
+        run: uv run mypy
 
       - name: Tests
-        run: poetry run pytest
+        run: uv run pytest
 
+      # Audits the pinned versions in uv.lock (not whatever happens to be
+      # installed in the CI environment), with hashes.
       - name: Dependency audit
-        run: poetry run pip-audit
+        run: |
+          uv export --frozen --all-groups --no-emit-project --quiet -o requirements-audit.txt
+          uv run pip-audit --disable-pip -r requirements-audit.txt

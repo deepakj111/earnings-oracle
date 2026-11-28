@@ -6,23 +6,22 @@ readme = "README.md"
 requires-python = ">=3.11,<3.13"
 authors = [{ name = "Deepak Jangra" }]
 dependencies = [
-    "google-genai>=1.0",
+    "google-genai>=3.6",
     "pydantic-settings>=2.6",
 ]
 
-[tool.poetry]
-packages = [{ include = "finrag", from = "src" }]
-
-[tool.poetry.group.dev.dependencies]
-pytest = ">=8.3"
-ruff = ">=0.9"
-mypy = ">=1.13"
-pre-commit = ">=4.0"
-pip-audit = ">=2.7"
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.9",
+    "mypy>=1.13",
+    "pre-commit>=4.0",
+    "pip-audit>=2.7",
+]
 
 [build-system]
-requires = ["poetry-core>=2.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
 
 [tool.ruff]
 line-length = 100
@@ -30,7 +29,10 @@ target-version = "py311"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "S"]  # S = flake8-bandit security rules
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert is how pytest checks things
 
 [tool.mypy]
 python_version = "3.11"
@@ -44,6 +46,3 @@ no_implicit_optional = true
 testpaths = ["tests"]
 addopts = "-q -m 'not live'"
 markers = ["live: calls the real Gemini API (costs money; run with -m live)"]
-
-[tool.bandit]
-exclude_dirs = ["tests"]

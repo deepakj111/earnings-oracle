@@ -117,11 +117,13 @@ Everything above can be checked against the tag. For example, the identical-answ
 ```python
 import json, subprocess
 
+
 def load(arm):
     raw = subprocess.check_output(
         ["git", "show", f"v1-prototype:data/ablation_results/{arm}/answers.json"]
     )
     return json.loads(raw)
+
 
 base = load("arm_1_1_base_naive_rag_dense_only")
 tier2 = load("arm_2_tier_2_dynamic_production_sota_tier")

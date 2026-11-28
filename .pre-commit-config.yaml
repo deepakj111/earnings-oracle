@@ -1,72 +1,30 @@
-# .pre-commit-config.yaml
-default_language_version:
-  python: python3.11
-
+# Fast checks on every commit. Slower checks (type checking, tests,
+# dependency audit) run in CI; run them locally with the commands in CI too.
+# Secret scanning: detect-private-key here, plus GitHub secret scanning and
+# push protection on the repository.
 repos:
-
-  # ── 1. General file hygiene ──────────────────────────────────────────
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
-      - id: trailing-whitespace       # remove trailing spaces
-      - id: end-of-file-fixer         # ensure files end with a newline
-      - id: check-yaml                # validate .yaml files parse correctly
-      - id: check-toml                # validate pyproject.toml is valid
-      - id: check-json                # validate any .json files
-      - id: check-merge-conflict      # catch leftover <<<< merge markers
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
       - id: check-added-large-files
         args: ["--maxkb=1000"]
-      - id: detect-private-key        # block accidental API key commits
-      - id: debug-statements          # catch forgotten breakpoint() / pdb calls
-      - id: check-ast                 # verify Python files parse as valid syntax
+      - id: detect-private-key
 
-  # ── 2. Ruff — linting + import sorting (replaces flake8 + isort) ────
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.9.0
-    hooks:
-      - id: ruff                      # lint + auto-fix what it can
-        args: ["--fix", "--exit-non-zero-on-fix"]
-      - id: ruff-format               # format (replaces Black)
-
-  # ── 3. Mypy — static type checking ──────────────────────────────────
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.13.0
-    hooks:
-      - id: mypy
-        additional_dependencies:
-          - pydantic-settings
-          - google-genai
-        args: ["--ignore-missing-imports", "--pretty"]
-        files: ^src/
-
-  # ── 4. Bandit — security scanning ───────────────────────────────────
-  - repo: https://github.com/PyCQA/bandit
-    rev: 1.8.3
-    hooks:
-      - id: bandit
-        args: ["-c", "pyproject.toml"]
-
-  # ── 5. pip-audit — dependency security scanning ─────────────────────
-  # Runs only when dependencies change; CI also audits on every push.
+  # Ruff runs from the project environment, so its version comes from uv.lock.
   - repo: local
     hooks:
-      - id: pip-audit
-        name: pip-audit
-        entry: poetry run pip-audit
+      - id: ruff
+        name: ruff
+        entry: uv run ruff check --fix
         language: system
-        pass_filenames: false
-        files: ^(pyproject\.toml|poetry\.lock)$
-
-  # ── 6. TruffleHog — verified secret scanning ─────────────────────────
-  - repo: https://github.com/trufflesecurity/trufflehog
-    rev: v3.88.30       # pin to latest stable — check github.com/trufflesecurity/trufflehog/releases
-    hooks:
-      - id: trufflehog
-        name: TruffleHog
-        description: Scan staged changes for verified leaked secrets
-        entry: trufflehog git file://.
-          --since-commit HEAD
-          --results=verified
-          --fail
-        language: golang
-        pass_filenames: false
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types: [python]

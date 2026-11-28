@@ -24,3 +24,16 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
   - Every component is kept only if an ablation shows it helps.
 
 Results, design notes and reproduction steps will be added here as each piece lands.
+
+## Development
+
+Requires [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync                      # create .venv from uv.lock
+uv run pre-commit install    # fast checks on each commit
+uv run pytest                # unit tests (no API calls)
+uv run pytest -m live        # one real Vertex AI call per model; needs gcloud ADC
+```
+
+CI also runs `ruff`, `mypy` and a `pip-audit` of the pinned dependencies in `uv.lock`.
