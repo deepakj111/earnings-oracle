@@ -52,6 +52,7 @@ repos:
         args: ["-c", "pyproject.toml"]
 
   # ── 5. pip-audit — dependency security scanning ─────────────────────
+  # Runs only when dependencies change; CI also audits on every push.
   - repo: local
     hooks:
       - id: pip-audit
@@ -60,7 +61,7 @@ repos:
         language: system
         args: ["--ignore-vuln", "CVE-2026-25990", "--ignore-vuln", "CVE-2026-40192", "--ignore-vuln", "CVE-2026-41066", "--ignore-vuln", "CVE-2026-3219"]
         pass_filenames: false
-        always_run: true
+        files: ^(pyproject\.toml|poetry\.lock)$
 
   # ── 5. TruffleHog — verified secret scanning ─────────────────────────
   - repo: https://github.com/trufflesecurity/trufflehog
