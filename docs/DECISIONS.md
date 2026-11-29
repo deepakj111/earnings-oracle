@@ -120,3 +120,52 @@ Error analysis will show whether table extraction is a significant failure sourc
 **Self-checks.** A run fails instead of reporting if any question gets no results or if the index lacks a needed filing. Each result records which components actually executed.
 
 **Fair chunk comparison.** Retrieval quality is reported both at k chunks and within a fixed word budget. Larger chunks cover more text per slot, so at equal k they look better for a reason that costs the generator context space.
+
+---
+
+## D-011 Chunk size: 256 words, chunks bounded by pages
+
+**Decision.** Split each page into chunks of at most 256 words (median 240, about 330 tokens), keeping table rows whole, with no overlap.
+
+**Evidence.** Dev split, single-filing setting, dense retrieval, 51 questions (`evals/results/retrieval/fb_dev_chunking/`):
+
+| Chunks | hit@1 | MRR@20 | Hit within 1,000 words | Hit within 2,000 words |
+|---|---|---|---|---|
+| Whole page (median 513 words) | 0.49 | 0.67 | 0.63 | 0.80 |
+| 512 words | 0.47 | 0.64 | 0.65 | 0.90 |
+| **256 words** | **0.57** | **0.73** | 0.90 | **0.92** |
+| 128 words | 0.47 | 0.65 | **0.92** | **0.92** |
+
+Paired bootstrap differences (256 minus the alternative, 95% CI):
+- vs whole page: +0.275 [+0.157, +0.392] within 1,000 words
+- vs 512: +0.255 [+0.137, +0.373] within 1,000 words
+- vs 128: −0.020 [−0.059, 0.000] within 1,000 words, but +0.077 [+0.022, +0.136] MRR, with half as many chunks
+
+**Why words rather than tokens.** Word counts are tokenizer-independent and easy to inspect. In these filings, one word is about 1.3–1.5 Gemini tokens.
+
+**Not yet tested.** Overlap, and whether 256 still wins in the shared 358-filing setting.
+
+---
+
+## D-012 BM25 and hybrid search: rejected for single-filing retrieval
+
+**Decision.** Use dense retrieval alone when the filing is known. Keep the finance analyzer for any BM25 use. Re-test hybrid search in the shared setting before deciding there.
+
+**Evidence.** Dev split, 256-word chunks (`evals/results/retrieval/fb_dev_bm25/`):
+
+| Setup | hit@1 | hit@5 | MRR@20 | Hit within 2,000 words |
+|---|---|---|---|---|
+| Dense | **0.57** | **0.92** | **0.73** | 0.92 |
+| BM25, basic analyzer | 0.10 | 0.29 | 0.19 | 0.33 |
+| BM25, finance analyzer | 0.16 | 0.47 | 0.28 | 0.51 |
+| Hybrid RRF, BM25 weight 1.0 | 0.25 | 0.67 | 0.46 | 0.78 |
+| Hybrid RRF, BM25 weight 0.25 | 0.45 | 0.92 | 0.62 | **0.94** |
+
+- The finance analyzer improves BM25: hit@5 +0.176 [+0.059, +0.294].
+- Even the best hybrid is worse than dense on ranking: MRR −0.102 [−0.174, −0.041]. Its gain within 2,000 words (+0.020 [0.000, +0.059]) is within noise.
+
+**Why BM25 is weak here.**
+- **Vocabulary mismatch.** Metric questions use standard names ("capital expenditure"), while statements use line-item labels ("Purchases of property, plant and equipment").
+- **Shared vocabulary within a filing.** Once the filing is fixed, every page shares the company's terms, so exact matching has little left to discriminate.
+
+**Revisit** in the shared setting, where exact company and year terms may help find the right filing among 358.

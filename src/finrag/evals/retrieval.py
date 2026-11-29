@@ -63,9 +63,10 @@ def git_state() -> dict[str, Any]:
             [git, *args], capture_output=True, text=True, check=True
         ).stdout.strip()
 
-    # Result files written by this runner don't count as uncommitted code.
-    dirty = run("status", "--porcelain", "--", ".", ":(exclude)evals/results")
-    return {"commit": run("rev-parse", "HEAD"), "dirty": bool(dirty)}
+    # Paths with uncommitted changes; the runner's own result files don't count.
+    status = run("status", "--porcelain", "--", ".", ":(exclude)evals/results")
+    uncommitted = sorted(line[3:] for line in status.splitlines())
+    return {"commit": run("rev-parse", "HEAD"), "uncommitted": uncommitted}
 
 
 def load_corpus(scope: str) -> tuple[dict[str, list[Page]], dict[str, DocInfo], list[str]]:
