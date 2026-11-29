@@ -117,3 +117,9 @@ def test_live_vertex_smoke() -> None:
         ["revenue"], model=s.embedding_model, task_type="RETRIEVAL_QUERY", dim=s.embedding_dim
     )
     assert len(vec) == s.embedding_dim
+
+
+def test_retries_are_counted_by_status(tmp_path: Path) -> None:
+    llm, _ = make_llm(tmp_path, failures=[429, 429, 503])
+    llm.generate("q", model="m")
+    assert llm.retries == {429: 2, 503: 1}

@@ -16,14 +16,18 @@ from typing import Any, Literal
 from finrag.llm import LLM
 
 Label = Literal["correct", "incorrect", "declined"]
-JUDGE_VERSION = "judge-v1"
+JUDGE_VERSION = "judge-v2"  # v2: precision rule for ratios and percentages
 
 SYSTEM = """You grade answers to financial questions about company filings against a gold answer.
 
 Labels:
 - "correct": the candidate states the gold answer's key fact, number or conclusion.
-  - Numbers may differ by rounding: within 1% relative difference, or equal at the gold
-    answer's precision. Equivalent forms count ("$1,577 million" = "$1.577 billion").
+  - Ratios, percentages and other numbers given to a stated precision (for example
+    "65.4%", "0.66", or a question that says "round to one decimal place") must agree
+    within one unit of the last decimal: 65.4 accepts 65.3 to 65.5; 0.66 accepts 0.65
+    to 0.67. A value outside that range is incorrect even if it is close.
+  - Monetary amounts may differ by rounding up to 1% relative difference. Equivalent
+    forms count ("$1,577 million" = "$1.577 billion").
   - Extra detail is fine unless it contradicts the gold answer.
   - For yes/no or judgment questions, the conclusion must match the gold answer's, with
     reasoning that does not contradict it.

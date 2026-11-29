@@ -224,6 +224,7 @@ def main() -> None:
 
     for run in spec["run"]:
         started = time.time()
+        judge_llm.retries = {}  # count per run
         repeat = int(run.get("repeat", 0))
         gen_llm = LLM(cache=cache, namespace=f"answers:{args.config.stem}:{run['name']}:r{repeat}")
         task = partial(
@@ -246,6 +247,7 @@ def main() -> None:
             "results": results,
             "git": git_state(),
             "seconds": round(time.time() - started, 1),
+            "api_retries": {"generation": dict(gen_llm.retries), "judge": dict(judge_llm.retries)},
         }
         suffix = f"_first{args.limit}" if args.limit else ""
         out_dir = RESULTS_DIR / (args.config.stem + suffix) / run["name"]
