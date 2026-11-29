@@ -107,6 +107,25 @@ def load_documents(root: Path | None = None) -> list[Document]:
     return docs
 
 
+def split(questions: list[Question], dev_fraction: float = 1 / 3) -> dict[str, str]:
+    """Deterministic dev/test split, stratified by question type.
+
+    Knobs (chunk size, k, weights) are tuned on dev; reported numbers come
+    from test. Assignment depends only on each question's id hash, so the
+    split never changes and needs no random seed.
+    """
+    by_type: dict[str, list[str]] = {}
+    for q in questions:
+        by_type.setdefault(q.question_type, []).append(q.id)
+    assignment = {}
+    for ids in by_type.values():
+        ranked = sorted(ids, key=lambda i: hashlib.sha256(i.encode()).hexdigest())
+        n_dev = round(len(ranked) * dev_fraction)
+        for pos, qid in enumerate(ranked):
+            assignment[qid] = "dev" if pos < n_dev else "test"
+    return assignment
+
+
 def pdf_path(doc_name: str, root: Path | None = None) -> Path:
     return (root or default_dir()) / "pdfs" / f"{doc_name}.pdf"
 

@@ -83,3 +83,40 @@ decision is made and updated when measurements arrive.
 - 8 of them have word overlap below 80% even on the correct page. FinanceBench's own snippet text is missing spaces ("cashandcashequivalents"), so the gap is in the gold text, not our extraction.
 
 Error analysis will show whether table extraction is a significant failure source. If it is, a table-aware parser gets tested as an ablation.
+
+---
+
+## D-008 Exact vector search in memory; no vector database yet
+
+**Decision.** Store normalized embeddings in a numpy array and score every chunk with one matrix product. Filters are boolean masks.
+
+**Why.** The FinanceBench index has about 10^5 chunks × 768 dimensions (about 0.3 GB as float32). An exact search over all of it takes milliseconds on a CPU. Approximate (ANN) indexes such as HNSW trade recall for speed, which is the wrong trade when the goal is to measure retrieval quality, and a vector database adds a service to run.
+
+**Revisit when** the corpus grows past roughly 10^6–10^7 chunks, or when serving needs concurrent writes or replication. At that point, use Qdrant or pgvector with HNSW, and measure ANN recall against this exact search.
+
+---
+
+## D-009 Fixed dev/test split of FinanceBench
+
+**Decision.** Split the 150 questions deterministically by a hash of each question ID, stratified by question type. That gives 51 dev questions (17 per type) and 99 test questions. Tuning (chunk size, k, fusion weights, prompts) uses dev only, and reported numbers use test only.
+
+**Why.** Choosing settings on the questions you report on overstates performance. The cost is a smaller test set, with a 95% CI of roughly ±10 percentage points on accuracy, so configuration comparisons use paired tests on the same questions.
+
+---
+
+## D-010 Evaluation protocol
+
+**Ablation types.**
+- *Parameter sweeps* for knobs (chunk size, k, weights). These run on retrieval-only metrics, which cost no LLM calls.
+- *Leave-one-out* from the final system, to attribute each component's contribution.
+- *Incremental waterfall* in pipeline order, to show the path from baseline to final. Contributions depend on order, which is stated alongside.
+- *Add-one* to a bare baseline, for baselines only.
+- *Small factorials* when two components may interact.
+
+**Keep rule, fixed before running.** A component stays only if the paired-bootstrap 95% CI of its effect on the primary metric excludes zero, or if it ties and is cheaper. Rejected components are reported as rows, with their numbers.
+
+**Records.** Each run writes its config, per-question results, summary with CIs, git commit and estimated cost under `evals/results/`. Cheap rejected options stay as tested config switches. Expensive ones are removed after their results are frozen, and stay reproducible from the recorded commit.
+
+**Self-checks.** A run fails instead of reporting if any question gets no results or if the index lacks a needed filing. Each result records which components actually executed.
+
+**Fair chunk comparison.** Retrieval quality is reported both at k chunks and within a fixed word budget. Larger chunks cover more text per slot, so at equal k they look better for a reason that costs the generator context space.

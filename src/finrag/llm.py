@@ -63,6 +63,7 @@ class LLM:
         self.namespace = namespace
         self._max_retries = max_retries
         self._base_delay = base_delay
+        self.embedded_chars = 0  # characters actually sent for embedding (cache misses)
 
     def _client_for(self, location: str) -> Any:
         if self._injected_client is not None:
@@ -180,6 +181,7 @@ class LLM:
             current_tokens += tokens
         if current:
             batches.append(current)
+        self.embedded_chars += sum(len(texts[i]) for i in todo)
 
         config = types.EmbedContentConfig(task_type=task_type, output_dimensionality=dim)
         client = self._client_for(get_settings().embedding_location)

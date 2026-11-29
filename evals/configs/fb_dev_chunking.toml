@@ -1,0 +1,21 @@
+# Chunk-size sweep. Tuning happens on the dev split only.
+# Single-filing setting: each question searches only its own filing.
+split = "dev"
+setting = "single_doc"
+modes = ["dense", "bm25", "hybrid"]
+
+[[run]]
+name = "page"
+chunk_size = "page"
+
+[[run]]
+name = "w512"
+chunk_size = 512
+
+[[run]]
+name = "w256"
+chunk_size = 256
+
+[[run]]
+name = "w128"
+chunk_size = 128
