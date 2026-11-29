@@ -304,3 +304,35 @@ So with a 4,000-word context, a reranker can add at most about 4 points, and it 
 - Large open rerankers need PyTorch and are slow on CPU, and like the MS MARCO models they were trained mostly on prose.
 
 **Revisit when** generation error analysis attributes a meaningful share of wrong answers to evidence outside the context, or when a smaller context is needed for latency or cost. Gemini listwise would be tried first, gated on not lowering metric-question MRR (D-015). Context size (2,000 vs 4,000 words) is tested directly as a generation ablation.
+
+---
+
+## D-018 Answer generation and the LLM judge (dev results pending judge validation)
+
+**Generation.**
+- **Model:** `gemini-3.8-flash` at temperature 0.
+- **Context:** retrieved chunks in rank order up to a word budget, each labelled with company, filing and page.
+- **Output:** structured JSON (the answer, the excerpt numbers relied on, and whether the excerpts were enough). Citations map back to pages, and the model is told to decline rather than guess.
+
+**Judge.** `gemini-4-argon` grades each answer correct / incorrect / declined against FinanceBench's gold answer and justification, following the paper's labels. Unparseable judge output raises an error. (v1 silently scored it 0.5.)
+
+**Rubric change found by reading outputs (judge-v1 → v2).** v1 accepted numbers "within 1% relative difference". It graded a closed-book "65.2%" correct against a gold "65.4%" for a question asking for one decimal place, and the model's working showed misremembered inputs. v2 requires ratios and percentages given to a stated precision to agree within one unit of the last decimal. Monetary amounts keep a 1% tolerance.
+
+**Dev results, 51 questions** (`evals/results/answers/fb_dev_answers/`):
+
+| Setting | Correct | Declined | Evidence in context |
+|---|---|---|---|
+| Closed-book (no documents) | 0.59 | 0.20 | n/a |
+| Oracle (gold evidence pages) | 0.94 | 0.02 | 1.00 |
+| Retrieval, 2,000 words | 0.88 | 0.06 | 0.88 |
+| Retrieval, 4,000 words | 0.92 | 0.04 | 0.92 |
+
+These numbers are **provisional** until the judge is validated against human labels. A blind sheet of 52 answers is stratified by judge verdict and reweighted to the population when scored (`evals/judge_validation.py`).
+
+**Closed-book is high (0.59).** Closed-book answers quote exact figures (for example General Mills FY2020 free cash flow of $3,215.2M). Either the model knows widely published financials, or FinanceBench (public since late 2023) is in its training data. FinanceBench alone can't separate the two.
+- **Control:** the hand-verified EDGAR set uses FY2025–26 filings, newer than any model's training data. If closed-book falls there while retrieval holds, retrieval's value is not an artifact of contamination.
+- **A related limitation:** closed-book answers reflect the model's present knowledge, while gold answers reflect the filing's date. For "does 3M maintain a stable dividend?", the model cited a 2024 cut against a gold answer written from the 2023 filing.
+
+**Provenance.** The GCP project was suspended before this run finished, but every answer was already cached. The results were rebuilt with `--offline`, which serves only cached responses. One of 204 answers had no cached verdict and is reported as unjudged.
+
+**Cost check.** Billing shows about ₹1,090 (~$13) spent on everything so far, including embedding all 358 filings. The runner's deliberately high estimate was about $17.
