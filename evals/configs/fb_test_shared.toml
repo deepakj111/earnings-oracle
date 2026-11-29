@@ -1,0 +1,16 @@
+# One-time test-split evaluation of the final retrieval setup (D-009):
+# dense, 256-word chunks, company + fiscal-year routing, no BM25, no reranker.
+split = "test"
+setting = "shared"
+modes = ["dense"]
+
+[[run]]
+name = "final_routed"
+chunk_size = 256
+bm25_analyzer = "finance"
+routing = "company_year"
+
+[[run]]
+name = "no_routing"
+chunk_size = 256
+bm25_analyzer = "finance"

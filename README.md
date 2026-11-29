@@ -14,7 +14,7 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
   - A small set of questions I wrote and verified by hand over recent EDGAR filings for NVDA, WMT, NFLX and UNH.
 - **Pipeline**
   - Parse filings (PDF and EDGAR HTML), keeping page numbers so answers can cite pages.
-  - Dense retrieval, routed to the filings of the company and fiscal year a question names. Hybrid BM25 search was tested and rejected; a reranker is next.
+  - Dense retrieval, routed to the filings of the company and fiscal year a question names. Hybrid BM25 search and open cross-encoder reranking were tested and rejected.
   - Generate answers with page-level citations, and decline when the filings don't support an answer.
   - Answer numeric questions from SEC's XBRL `companyfacts` API.
 - **Evaluation**
@@ -23,22 +23,25 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
   - Baselines: closed-book, oracle-evidence and long-context.
   - Every component is kept only if an ablation shows it helps.
 
-## Retrieval results so far
+## Retrieval results
 
-FinanceBench dev split (51 of 150 questions; test numbers are held back until the setup is final). Dense retrieval over `gemini-embedding-001`, 256-word chunks bounded by pages.
+FinanceBench open sample: 150 expert-written questions about 32 companies, searched over all 358 parseable filings from 40 companies, split into 51 dev and 99 test questions. Every choice was made on dev; the **test split was evaluated once**, at the end (D-016).
 
-| Setting | Evidence hit@5 | Evidence MRR@20 | Strict hit@5 |
+The final setup is dense retrieval with `gemini-embedding-001` over 256-word page-bounded chunks, with questions routed to the filings of the company and fiscal year they name.
+
+| Test split (n=99) | Evidence hit@5 | Evidence MRR@20 | Strict hit@5 |
 |---|---|---|---|
-| Filing known (the analyst picked it) | 0.92 | 0.76 | 0.92 |
-| All 358 filings, routed by company + fiscal year | 0.88 | 0.70 | 0.82 |
-| All 358 filings, no routing | 0.86 | 0.68 | 0.80 |
+| Filing known (the analyst picked it) | 0.97 | 0.69 | 0.96 |
+| **All 358 filings, routed by company + year** | **0.92** | **0.63** | **0.88** |
+| All 358 filings, no routing | 0.90 | 0.61 | 0.84 |
 
-*Strict* counts only FinanceBench's gold page. *Evidence* also counts a page in another filing that contains the same evidence: annual reports wrap 10-Ks, and earnings releases repeat financial statements.
+*Strict* counts only FinanceBench's gold page. *Evidence* also counts a page in another filing that contains the same evidence: annual reports wrap 10-Ks, and earnings releases repeat financial statements (D-014).
 
 What was tried and why each choice was made, with paired confidence intervals, is in [`docs/DECISIONS.md`](docs/DECISIONS.md):
 - 256-word chunks beat whole pages and 512-word chunks at a fixed context budget (D-011).
 - BM25 and hybrid search lowered ranking quality even with a finance-aware analyzer, so they were rejected (D-012).
-- Routing by company and year closes most of the gap to the known-filing ceiling (D-013).
+- Routing by company and year gives a small ranking gain that replicated on test (evidence MRR +0.023 dev, +0.025 test; D-013, D-016). A gap to the known-filing ceiling remains.
+- Open cross-encoder rerankers (MS MARCO MiniLM and TinyBERT) lowered evidence MRR from 0.70 to 0.33–0.42 by demoting financial-statement tables, so they were rejected (D-015).
 
 Raw per-question results are under [`evals/results/`](evals/results/).
 

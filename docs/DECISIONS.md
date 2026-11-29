@@ -218,3 +218,71 @@ Strict page matching counts these as misses.
 - From here on, the **primary retrieval metric is evidence-level MRR@20**, and **evidence-level hit within 2,000 words is a guardrail** that a change must not lower.
 
 **Honesty note.** D-010's keep rule referred to "the primary metric" without naming one, and this choice was made after the chunk-size, BM25 and routing experiments. Every earlier decision was rechecked under the new primary metric and none flips. For example, 256 vs 128-word chunks is +0.072 [+0.018, +0.131], and hybrid vs dense is −0.114 [−0.190, −0.051] with the filing known and −0.123 [−0.192, −0.054] across all 358.
+
+---
+
+## D-015 Reranker candidates: local open cross-encoders first
+
+**Decision.** The first reranking experiment compares two open cross-encoders that run locally on CPU through FlashRank (ONNX):
+- `ms-marco-TinyBERT-L-2-v2` (2 layers, 3.4 MB)
+- `ms-marco-MiniLM-L-12-v2` (12 layers, 22.7 MB)
+
+Each reranks the top dense candidates after routing, on the dev split. Per the keep rule (D-010), a reranker stays only if it raises evidence MRR@20 significantly without lowering the guardrail. Between two that tie, the cheaper (faster) one wins.
+
+**Why these first.**
+- *No per-query cost and no new cloud service.* After a one-time model download, reranking costs only CPU time, so the trade-off to measure is latency, which the runner records per question.
+- *Reproducible by anyone.* No credentials or paid API are needed to rerun this stage, unlike the embedding stage.
+- *A clear baseline.* These models were trained on MS MARCO web search, not financial filings. Whether a small general-domain cross-encoder helps on 10-K text is itself a useful answer: if it doesn't, a domain-tuned or larger reranker has to beat a measured baseline rather than an assumption.
+- *Two sizes* show whether reranking quality scales with model size at this task's latency budget.
+
+**Considered and deferred.**
+- **Vertex AI Ranking API** (Google's hosted cross-encoder). This is the likely production choice on GCP: fast, about $1 per 1,000 queries, and trained more broadly. It needs the Discovery Engine API enabled on the project and adds a per-query dependency on a managed service. Revisit if the local models don't help, or as a build-vs-buy comparison.
+- **Gemini as a listwise reranker** (one LLM call orders all candidates). It is potentially the strongest on reasoning-heavy questions, but it adds a ~16k-token call and seconds of latency to every query, and its output can vary between runs. Revisit if error analysis shows ranking failures that need reasoning.
+- **Larger open rerankers** (for example bge-reranker-v2-m3, about 568M parameters). These need PyTorch and are much slower on CPU. Revisit if MiniLM helps and the trend suggests size matters.
+
+**Result: both rejected.** Dev split, shared index with company + year routing (`evals/results/retrieval/fb_dev_rerank/`):
+
+| Reranker | Evidence hit@5 | Evidence MRR@20 | Evidence hit within 2,000 words | Rerank time per question (CPU) |
+|---|---|---|---|---|
+| **None** | **0.88** | **0.70** | **0.88** | 0 |
+| TinyBERT, top 50 | 0.55 | 0.33 | 0.65 | 0.6 s |
+| MiniLM, top 20 | 0.65 | 0.42 | 0.80 | 4.8 s |
+| MiniLM, top 50 | 0.53 | 0.34 | 0.67 | 14.0 s |
+
+Paired differences in evidence MRR against no reranker:
+- TinyBERT top 50: −0.368 [−0.468, −0.264]
+- MiniLM top 20: −0.286 [−0.395, −0.176]
+- MiniLM top 50: −0.363 [−0.469, −0.260]
+
+**Why it fails (checked, not assumed).**
+- **Not a bug.** FlashRank's output is sorted by descending score, as the code assumes.
+- **A systematic domain shift.** On questions where dense search ranked the evidence first, MiniLM pushed financial-statement tables down and promoted prose that repeats the question's words. For "FY2018 capital expenditure for 3M", dense ranked the Consolidated Statement of Cash Flows first. MiniLM ranked a paragraph about "investments in property, plant and equipment" first instead.
+- **Tables suffer most.** Evidence MRR on metric questions, which tables answer, fell from 0.84 to 0.39. On domain questions it fell from 0.74 to 0.47.
+- **More candidates make it worse.** Reranking 50 is worse than reranking 20, because there is more prose to promote.
+
+These models were trained on MS MARCO web passages, which answer in sentences, not tables.
+
+**Revisit condition.** Any reranker considered later (Vertex Ranking API, a Gemini listwise reranker, a larger or finance-tuned model) must first show it does not demote statement tables. Metric-question MRR against the no-reranker baseline is the specific check.
+
+---
+
+## D-016 Final retrieval setup and its one-time test-split result
+
+**Setup** (chosen on dev only): dense retrieval with `gemini-embedding-001` (768 dimensions) over 256-word page-bounded chunks, company + fiscal-year routing, no BM25, no reranker.
+
+**Test split, run once** (99 questions never used for any decision; `evals/results/retrieval/fb_test_*`):
+
+| Setting | Evidence hit@5 | Evidence MRR@20 | Strict hit@5 | Strict MRR@20 | Evidence hit within 2,000 words |
+|---|---|---|---|---|---|
+| Filing known (ceiling) | 0.97 | 0.69 | 0.96 | 0.67 | 0.98 |
+| **All 358 filings, routed** | **0.92** [0.86, 0.97] | **0.63** [0.56, 0.70] | **0.88** | **0.59** | **0.94** |
+| All 358 filings, no routing | 0.90 | 0.61 | 0.84 | 0.56 | 0.94 |
+
+- **Routing's gain replicates on test.** Evidence MRR +0.025 [+0.007, +0.049], against +0.023 on dev.
+- **A gap to the ceiling remains.** Evidence MRR −0.060 [−0.098, −0.028]. On dev this gap was not significant; with nearly twice the questions, the test set can see it.
+
+**Error analysis (test, after the run; nothing changed as a result).**
+- **3 of 99 questions name no company** (Best Buy, Foot Locker and Ulta questions that assume the filing is given). The router correctly searches all 358 filings for these. That raises the mean number of filings searched to 14; the median stays small.
+- **1 question was routed away from its evidence:** "Is growth in JnJ's adjusted EPS expected to accelerate in FY2023?" The gold page is in the FY2022 Q4 earnings release, because guidance for a year is published in the previous year's filings. The year window (stated year to year + 1) misses forward-looking questions.
+
+A fix would add the prior year when the question is forward-looking ("expected", "guidance", "outlook"). It is **not** applied, because changing the router after seeing test results would invalidate the test set. Candidate fixes will be validated on the hand-verified EDGAR question set instead.

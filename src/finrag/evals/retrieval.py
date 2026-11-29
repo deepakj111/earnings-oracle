@@ -47,6 +47,7 @@ from finrag.evals.stats import bootstrap_ci
 from finrag.ingest.pdf import Page, load_or_parse
 from finrag.llm import LLM
 from finrag.retrieve.index import DocInfo, Index, IndexConfig
+from finrag.retrieve.rerank import Reranker, rerank
 from finrag.retrieve.route import Level, Router, filing_from_name
 from finrag.retrieve.search import Mode, search
 
@@ -110,6 +111,17 @@ def get_index(config: IndexConfig, scope: str, llm: LLM) -> tuple[Index, list[st
     return index, skipped
 
 
+_RERANKERS: dict[str, Reranker] = {}
+
+
+def get_reranker(model: str | None) -> Reranker | None:
+    if model is None:
+        return None
+    if model not in _RERANKERS:
+        _RERANKERS[model] = Reranker(model, get_settings().data_dir / "models")
+    return _RERANKERS[model]
+
+
 def make_router(index: Index) -> Router:
     """Router over the filings in this index, using the official metadata."""
     in_index = set(index.doc_names)
@@ -131,6 +143,8 @@ def evaluate(
     router: Router | None = None,
     level: Level | None = None,
     matcher: EvidenceMatcher | None = None,
+    reranker: Reranker | None = None,
+    rerank_depth: int = DEPTH,
 ) -> list[dict[str, Any]]:
     rows = []
     for q, qv in zip(questions, query_vectors, strict=True):
@@ -145,6 +159,11 @@ def evaluate(
         hits = search(index, q.question, qv, mode, k=DEPTH, docs=docs, bm25_weight=bm25_weight)
         if not hits:
             raise RuntimeError(f"{mode} returned nothing for {q.id}; refusing to report")
+        rerank_ms = 0.0
+        if reranker is not None:
+            t0 = time.perf_counter()
+            hits = rerank(reranker, q.question, hits, index.texts, rerank_depth)
+            rerank_ms = (time.perf_counter() - t0) * 1000
         refs = [(index.chunks[i].doc_name, index.chunks[i].page) for i in hits]
         words = [index.chunks[i].n_words for i in hits]
         row: dict[str, Any] = {"id": q.id, "question_type": q.question_type, "mode": mode}
@@ -163,6 +182,7 @@ def evaluate(
         # How far the search space was narrowed, and whether the right filing survived.
         row["filings_searched"] = len(index.doc_names) if docs is None else len(docs)
         row["right_filing_searched"] = 1.0 if docs is None or gold_docs & docs else 0.0
+        row["rerank_ms"] = round(rerank_ms, 1)
         rows.append(row)
     return rows
 
@@ -237,6 +257,8 @@ def main() -> None:
                 router=router,
                 level=run.get("routing"),
                 matcher=matcher,
+                reranker=get_reranker(run.get("reranker")),
+                rerank_depth=int(run.get("rerank_depth", DEPTH)),
             )
             all_rows.extend(rows)
             summary_by_mode[mode] = summarize(rows)

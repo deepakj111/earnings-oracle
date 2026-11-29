@@ -1,0 +1,9 @@
+# Test-split ceiling: each question searches only its own filing.
+split = "test"
+setting = "single_doc"
+modes = ["dense"]
+
+[[run]]
+name = "filing_known"
+chunk_size = 256
+bm25_analyzer = "finance"
