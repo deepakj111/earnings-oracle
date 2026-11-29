@@ -18,8 +18,7 @@ import numpy as np
 from finrag.ingest.chunk import Chunk, chunk_document
 from finrag.ingest.pdf import Page
 from finrag.llm import LLM
-
-BM25_STOPWORDS = "en"
+from finrag.retrieve.analyzer import Analyzer, analyze
 
 
 @dataclass(frozen=True)
@@ -29,6 +28,7 @@ class IndexConfig:
     header: bool  # prefix each chunk with company, filing and page
     embedding_model: str
     embedding_dim: int
+    bm25_analyzer: Analyzer = "basic"
 
     def key(self) -> str:
         blob = json.dumps(asdict(self), sort_keys=True)
@@ -94,7 +94,7 @@ class Index:
         )
         dense = _normalize(np.asarray(vectors, dtype=np.float32))
         bm25 = bm25s.BM25()
-        bm25.index(bm25s.tokenize(texts, stopwords=BM25_STOPWORDS, show_progress=False))
+        bm25.index(analyze(texts, config.bm25_analyzer), show_progress=False)
         return cls(config, chunks, texts, dense, bm25)
 
     def save(self, directory: Path) -> None:

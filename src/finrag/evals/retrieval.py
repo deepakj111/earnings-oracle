@@ -63,7 +63,9 @@ def git_state() -> dict[str, Any]:
             [git, *args], capture_output=True, text=True, check=True
         ).stdout.strip()
 
-    return {"commit": run("rev-parse", "HEAD"), "dirty": bool(run("status", "--porcelain"))}
+    # Result files written by this runner don't count as uncommitted code.
+    dirty = run("status", "--porcelain", "--", ".", ":(exclude)evals/results")
+    return {"commit": run("rev-parse", "HEAD"), "dirty": bool(dirty)}
 
 
 def load_corpus(scope: str) -> tuple[dict[str, list[Page]], dict[str, DocInfo], list[str]]:
@@ -103,13 +105,20 @@ def evaluate(
     query_vectors: np.ndarray,
     mode: Mode,
     single_doc: bool,
+    bm25_weight: float = 1.0,
 ) -> list[dict[str, Any]]:
     rows = []
     for q, qv in zip(questions, query_vectors, strict=True):
         gold = {(e.doc_name, e.page_num) for e in q.evidence}
         gold_docs = {e.doc_name for e in q.evidence}
         hits = search(
-            index, q.question, qv, mode, k=DEPTH, docs={q.doc_name} if single_doc else None
+            index,
+            q.question,
+            qv,
+            mode,
+            k=DEPTH,
+            docs={q.doc_name} if single_doc else None,
+            bm25_weight=bm25_weight,
         )
         if not hits:
             raise RuntimeError(f"{mode} returned nothing for {q.id}; refusing to report")
@@ -160,6 +169,7 @@ def main() -> None:
             header=bool(run.get("header", True)),
             embedding_model=settings.embedding_model,
             embedding_dim=settings.embedding_dim,
+            bm25_analyzer=run.get("bm25_analyzer", "basic"),
         )
         index, skipped = get_index(config, scope, llm)
         missing = {q.doc_name for q in questions} - set(index.doc_names)
@@ -181,7 +191,9 @@ def main() -> None:
         out_dir.mkdir(parents=True, exist_ok=True)
         all_rows, summary_by_mode = [], {}
         for mode in spec["modes"]:
-            rows = evaluate(index, questions, vectors, mode, single_doc)
+            rows = evaluate(
+                index, questions, vectors, mode, single_doc, float(run.get("bm25_weight", 1.0))
+            )
             all_rows.extend(rows)
             summary_by_mode[mode] = summarize(rows)
 

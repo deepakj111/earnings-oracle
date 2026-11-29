@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typing import Literal
 
-import bm25s
 import numpy as np
 
-from finrag.retrieve.index import BM25_STOPWORDS, Index
+from finrag.retrieve.analyzer import analyze
+from finrag.retrieve.index import Index
 
 Mode = Literal["dense", "bm25", "hybrid"]
 RRF_K = 60  # standard constant from Cormack et al. (2009)
@@ -28,9 +28,7 @@ def dense_search(
 
 
 def bm25_search(index: Index, query: str, k: int, mask: np.ndarray | None = None) -> list[int]:
-    tokens = bm25s.tokenize(
-        [query], stopwords=BM25_STOPWORDS, return_ids=False, show_progress=False
-    )
+    tokens = analyze([query], index.config.bm25_analyzer)
     n_allowed = len(index.chunks) if mask is None else int(mask.sum())
     k = min(k, n_allowed)
     if k <= 0 or not tokens[0]:
@@ -44,12 +42,18 @@ def bm25_search(index: Index, query: str, k: int, mask: np.ndarray | None = None
     return [int(i) for i, s in zip(ids[0], scores[0], strict=True) if s > 0]
 
 
-def rrf(rankings: list[list[int]], k: int, rrf_k: int = RRF_K) -> list[int]:
-    """Reciprocal rank fusion: score = sum over rankings of 1 / (rrf_k + rank)."""
+def rrf(
+    rankings: list[list[int]],
+    k: int,
+    weights: list[float] | None = None,
+    rrf_k: int = RRF_K,
+) -> list[int]:
+    """Reciprocal rank fusion: score = sum over rankings of weight / (rrf_k + rank)."""
+    weights = weights or [1.0] * len(rankings)
     scores: dict[int, float] = {}
-    for ranking in rankings:
+    for ranking, weight in zip(rankings, weights, strict=True):
         for rank, item in enumerate(ranking, start=1):
-            scores[item] = scores.get(item, 0.0) + 1.0 / (rrf_k + rank)
+            scores[item] = scores.get(item, 0.0) + weight / (rrf_k + rank)
     return sorted(scores, key=lambda i: (-scores[i], i))[:k]
 
 
@@ -61,6 +65,7 @@ def search(
     k: int,
     docs: set[str] | None = None,
     candidates: int = 100,
+    bm25_weight: float = 1.0,
 ) -> list[int]:
     """Return chunk positions, best first. `docs` restricts results to those filings."""
     mask = index.doc_mask(docs)
@@ -74,4 +79,5 @@ def search(
     return rrf(
         [dense_search(index, query_vector, pool, mask), bm25_search(index, query, pool, mask)],
         k,
+        weights=[1.0, bm25_weight],
     )

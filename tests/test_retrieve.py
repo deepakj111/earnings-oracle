@@ -98,3 +98,9 @@ def test_header_is_prefixed_when_enabled(llm: LLM) -> None:
         llm,
     )
     assert idx.texts == ["Acme | ACME 2022 10K | page 5\ntext"]
+
+
+def test_weighted_rrf_can_let_one_ranking_dominate() -> None:
+    assert rrf([[1, 2], [2, 1]], k=2) == [1, 2]  # tie broken by id
+    assert rrf([[1, 2], [2, 1]], k=2, weights=[1.0, 0.1]) == [1, 2]
+    assert rrf([[1, 2], [2, 1]], k=2, weights=[0.1, 1.0]) == [2, 1]
