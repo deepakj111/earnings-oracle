@@ -2,6 +2,9 @@
 # dependency audit) run in CI; run them locally with the commands in CI too.
 # Secret scanning: detect-private-key here, plus GitHub secret scanning and
 # push protection on the repository.
+# Generated evaluation results are committed exactly as the runner wrote them.
+exclude: ^evals/results/
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0

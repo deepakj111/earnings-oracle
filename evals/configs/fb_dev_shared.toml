@@ -1,0 +1,16 @@
+# Shared setting: one index over all 358 parseable filings, no filtering.
+# Tests whether BM25's exact company/year matching helps find the right filing.
+split = "dev"
+setting = "shared"
+modes = ["dense", "bm25", "hybrid"]
+
+[[run]]
+name = "w256_finance"
+chunk_size = 256
+bm25_analyzer = "finance"
+
+[[run]]
+name = "w256_finance_bm25w0.25"
+chunk_size = 256
+bm25_analyzer = "finance"
+bm25_weight = 0.25

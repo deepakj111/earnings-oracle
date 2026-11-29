@@ -1,0 +1,22 @@
+# BM25 fixes at the chunk size chosen on dev (256 words).
+# Each run changes one thing relative to the previous one.
+split = "dev"
+setting = "single_doc"
+modes = ["dense", "bm25", "hybrid"]
+
+[[run]]
+name = "w256_finance"
+chunk_size = 256
+bm25_analyzer = "finance"
+
+[[run]]
+name = "w256_finance_bm25w0.5"
+chunk_size = 256
+bm25_analyzer = "finance"
+bm25_weight = 0.5
+
+[[run]]
+name = "w256_finance_bm25w0.25"
+chunk_size = 256
+bm25_analyzer = "finance"
+bm25_weight = 0.25

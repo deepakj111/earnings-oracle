@@ -8,8 +8,11 @@ identical outputs.
 
 from __future__ import annotations
 
+import base64
 import random
 import time
+from array import array
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
 
@@ -20,6 +23,20 @@ from finrag.cache import ResponseCache, request_key
 from finrag.config import get_settings
 
 _RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+
+
+def _estimate_tokens(text: str) -> int:
+    # Filings are number-heavy, which tokenizes to more tokens per character
+    # than prose; 3 characters per token is a deliberately high estimate.
+    return len(text) // 3 + 1
+
+
+def _pack(vector: list[float]) -> str:
+    return base64.b64encode(array("f", vector).tobytes()).decode("ascii")
+
+
+def _unpack(packed: str) -> list[float]:
+    return array("f", base64.b64decode(packed)).tolist()
 
 
 @dataclass(frozen=True)
@@ -46,6 +63,7 @@ class LLM:
         self.namespace = namespace
         self._max_retries = max_retries
         self._base_delay = base_delay
+        self.embedded_chars = 0  # characters actually sent for embedding (cache misses)
 
     def _client_for(self, location: str) -> Any:
         if self._injected_client is not None:
@@ -122,12 +140,16 @@ class LLM:
         model: str,
         task_type: str,
         dim: int | None = None,
-        batch_size: int = 100,
+        max_batch_texts: int = 250,
+        max_batch_tokens: int = 18_000,
+        workers: int = 4,
     ) -> list[list[float]]:
         """Embed texts, caching each one individually.
 
-        Per-text caching means re-indexing after a chunking change only pays
-        for chunks whose text actually changed.
+        Requests are packed up to Vertex's per-request limits (250 texts,
+        20k tokens; tokens estimated conservatively from characters) and sent
+        a few at a time. Per-text caching means re-indexing after a chunking
+        change only pays for chunks whose text actually changed.
         """
         vectors: list[list[float] | None] = [None] * len(texts)
         keys = [
@@ -141,24 +163,43 @@ class LLM:
         for i, key in enumerate(keys):
             hit = self._cache.get(key) if self._cache is not None else None
             if hit is not None:
-                vectors[i] = hit["vector"]
+                vectors[i] = _unpack(hit["vector"])
             else:
                 todo.append(i)
 
+        batches: list[list[int]] = []
+        current: list[int] = []
+        current_tokens = 0
+        for i in todo:
+            tokens = _estimate_tokens(texts[i])
+            if current and (
+                len(current) >= max_batch_texts or current_tokens + tokens > max_batch_tokens
+            ):
+                batches.append(current)
+                current, current_tokens = [], 0
+            current.append(i)
+            current_tokens += tokens
+        if current:
+            batches.append(current)
+        self.embedded_chars += sum(len(texts[i]) for i in todo)
+
         config = types.EmbedContentConfig(task_type=task_type, output_dimensionality=dim)
-        for start in range(0, len(todo), batch_size):
-            batch = todo[start : start + batch_size]
+        client = self._client_for(get_settings().embedding_location)
+
+        def run(batch: list[int]) -> tuple[list[int], list[list[float]]]:
             response = self._with_retries(
-                lambda batch=batch: self._client_for(
-                    get_settings().embedding_location
-                ).models.embed_content(
+                lambda: client.models.embed_content(
                     model=model, contents=[texts[i] for i in batch], config=config
                 )
             )
-            for i, emb in zip(batch, response.embeddings, strict=True):
-                vectors[i] = list(emb.values)
-                if self._cache is not None:
-                    self._cache.put(keys[i], self.namespace, {"vector": vectors[i]})
+            return batch, [list(e.values) for e in response.embeddings]
+
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            for batch, batch_vectors in pool.map(run, batches):
+                for i, vector in zip(batch, batch_vectors, strict=True):
+                    vectors[i] = vector
+                    if self._cache is not None:
+                        self._cache.put(keys[i], self.namespace, {"vector": _pack(vector)})
 
         result = [v for v in vectors if v is not None]
         if len(result) != len(texts):

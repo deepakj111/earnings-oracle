@@ -91,6 +91,21 @@ def test_embed_caches_per_text_and_preserves_order(tmp_path: Path) -> None:
     assert [v[0] for v in vectors] == [2.0, 3.0, 1.0]
 
 
+def test_embed_splits_batches_by_estimated_tokens(tmp_path: Path) -> None:
+    llm, models = make_llm(tmp_path)
+    texts = ["x" * 300, "y" * 300, "z" * 300]  # ~100 estimated tokens each
+    llm.embed(texts, model="e", task_type="RETRIEVAL_DOCUMENT", max_batch_tokens=250, workers=1)
+    assert [len(call) for call in models.embed_calls] == [2, 1]
+
+
+def test_cached_vectors_survive_the_round_trip(tmp_path: Path) -> None:
+    llm, models = make_llm(tmp_path)
+    first = llm.embed(["abcd"], model="e", task_type="RETRIEVAL_QUERY")
+    second = llm.embed(["abcd"], model="e", task_type="RETRIEVAL_QUERY")
+    assert first == second == [[4.0, 1.0]]
+    assert len(models.embed_calls) == 1
+
+
 @pytest.mark.live
 def test_live_vertex_smoke() -> None:
     """One tiny real call per model type. Run manually: pytest -m live"""
