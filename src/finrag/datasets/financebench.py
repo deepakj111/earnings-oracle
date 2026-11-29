@@ -42,6 +42,7 @@ class Question:
     question_type: str
     question_reasoning: str | None
     evidence: tuple[Evidence, ...]
+    justification: str = ""  # how the gold answer was derived, when given
 
 
 @dataclass(frozen=True)
@@ -83,6 +84,7 @@ def load_questions(root: Path | None = None) -> list[Question]:
                     )
                     for e in row["evidence"]
                 ),
+                justification=row.get("justification") or "",
             )
         )
     return questions

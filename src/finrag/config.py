@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     embedding_location: str = "us-central1"
 
     generation_model: str = "gemini-3.8-flash"
-    judge_model: str = "gemini-2.5-pro"
+    judge_model: str = "gemini-4-argon"
     embedding_model: str = "gemini-embedding-001"
     embedding_dim: int = 768
 

@@ -1,0 +1,22 @@
+# End-to-end answers on the dev split. Generator: gemini-3.8-flash; judge: gemini-4-argon.
+# closed_book: no context (what the model knows); oracle: gold evidence pages (ceiling);
+# rag_*: the final retrieval pipeline, chunks in rank order up to the word budget.
+split = "dev"
+
+[[run]]
+name = "closed_book"
+context = "none"
+
+[[run]]
+name = "oracle"
+context = "oracle"
+
+[[run]]
+name = "rag_w2000"
+context = "retrieval"
+word_budget = 2000
+
+[[run]]
+name = "rag_w4000"
+context = "retrieval"
+word_budget = 4000
