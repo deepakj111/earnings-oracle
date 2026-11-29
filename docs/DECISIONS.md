@@ -218,3 +218,26 @@ Strict page matching counts these as misses.
 - From here on, the **primary retrieval metric is evidence-level MRR@20**, and **evidence-level hit within 2,000 words is a guardrail** that a change must not lower.
 
 **Honesty note.** D-010's keep rule referred to "the primary metric" without naming one, and this choice was made after the chunk-size, BM25 and routing experiments. Every earlier decision was rechecked under the new primary metric and none flips. For example, 256 vs 128-word chunks is +0.072 [+0.018, +0.131], and hybrid vs dense is −0.114 [−0.190, −0.051] with the filing known and −0.123 [−0.192, −0.054] across all 358.
+
+---
+
+## D-015 Reranker candidates: local open cross-encoders first
+
+**Decision.** The first reranking experiment compares two open cross-encoders that run locally on CPU through FlashRank (ONNX):
+- `ms-marco-TinyBERT-L-2-v2` (2 layers, 3.4 MB)
+- `ms-marco-MiniLM-L-12-v2` (12 layers, 22.7 MB)
+
+Each reranks the top dense candidates after routing, on the dev split. Per the keep rule (D-010), a reranker stays only if it raises evidence MRR@20 significantly without lowering the guardrail. Between two that tie, the cheaper (faster) one wins.
+
+**Why these first.**
+- *No per-query cost and no new cloud service.* After a one-time model download, reranking costs only CPU time, so the trade-off to measure is latency, which the runner records per question.
+- *Reproducible by anyone.* No credentials or paid API are needed to rerun this stage, unlike the embedding stage.
+- *A clear baseline.* These models were trained on MS MARCO web search, not financial filings. Whether a small general-domain cross-encoder helps on 10-K text is itself a useful answer: if it doesn't, a domain-tuned or larger reranker has to beat a measured baseline rather than an assumption.
+- *Two sizes* show whether reranking quality scales with model size at this task's latency budget.
+
+**Considered and deferred.**
+- **Vertex AI Ranking API** (Google's hosted cross-encoder). This is the likely production choice on GCP: fast, about $1 per 1,000 queries, and trained more broadly. It needs the Discovery Engine API enabled on the project and adds a per-query dependency on a managed service. Revisit if the local models don't help, or as a build-vs-buy comparison.
+- **Gemini as a listwise reranker** (one LLM call orders all candidates). It is potentially the strongest on reasoning-heavy questions, but it adds a ~16k-token call and seconds of latency to every query, and its output can vary between runs. Revisit if error analysis shows ranking failures that need reasoning.
+- **Larger open rerankers** (for example bge-reranker-v2-m3, about 568M parameters). These need PyTorch and are much slower on CPU. Revisit if MiniLM helps and the trend suggests size matters.
+
+*Results are added below when the experiment runs.*

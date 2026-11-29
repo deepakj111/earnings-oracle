@@ -7,6 +7,7 @@ requires-python = ">=3.11,<3.13"
 authors = [{ name = "Deepak Jangra" }]
 dependencies = [
     "bm25s>=0.2",
+    "flashrank>=0.2.10",
     "google-genai>=3.6",
     "numpy>=2.0",
     "pydantic-settings>=2.6",
@@ -52,5 +53,5 @@ addopts = "-q -m 'not live'"
 markers = ["live: calls the real Gemini API (costs money; run with -m live)"]
 
 [[tool.mypy.overrides]]
-module = ["pypdfium2.*", "bm25s.*", "Stemmer"]
+module = ["pypdfium2.*", "bm25s.*", "Stemmer", "flashrank.*"]
 ignore_missing_imports = true  # ships without type information

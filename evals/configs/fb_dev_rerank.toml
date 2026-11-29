@@ -1,0 +1,35 @@
+# Cross-encoder reranking on top of dense search + company/year routing,
+# shared 358-filing index. Candidates, rationale and keep rule: D-015.
+split = "dev"
+setting = "shared"
+modes = ["dense"]
+
+[[run]]
+name = "no_rerank"
+chunk_size = 256
+bm25_analyzer = "finance"
+routing = "company_year"
+
+[[run]]
+name = "tinybert_top50"
+chunk_size = 256
+bm25_analyzer = "finance"
+routing = "company_year"
+reranker = "ms-marco-TinyBERT-L-2-v2"
+rerank_depth = 50
+
+[[run]]
+name = "minilm_top20"
+chunk_size = 256
+bm25_analyzer = "finance"
+routing = "company_year"
+reranker = "ms-marco-MiniLM-L-12-v2"
+rerank_depth = 20
+
+[[run]]
+name = "minilm_top50"
+chunk_size = 256
+bm25_analyzer = "finance"
+routing = "company_year"
+reranker = "ms-marco-MiniLM-L-12-v2"
+rerank_depth = 50

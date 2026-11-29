@@ -104,3 +104,16 @@ def test_weighted_rrf_can_let_one_ranking_dominate() -> None:
     assert rrf([[1, 2], [2, 1]], k=2) == [1, 2]  # tie broken by id
     assert rrf([[1, 2], [2, 1]], k=2, weights=[1.0, 0.1]) == [1, 2]
     assert rrf([[1, 2], [2, 1]], k=2, weights=[0.1, 1.0]) == [2, 1]
+
+
+def test_rerank_reorders_only_the_head() -> None:
+    from finrag.retrieve.rerank import rerank
+
+    class ReverseRanker:
+        def order(self, query: str, texts: list[str]) -> list[int]:
+            return list(reversed(range(len(texts))))
+
+    hits = [10, 11, 12, 13]
+    texts = {i: f"t{i}" for i in hits}
+    out = rerank(ReverseRanker(), "q", hits, [texts.get(i, "") for i in range(14)], depth=3)  # type: ignore[arg-type]
+    assert out == [12, 11, 10, 13]
