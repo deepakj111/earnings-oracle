@@ -9,7 +9,9 @@ re-parse hundreds of filings.
 from __future__ import annotations
 
 import json
+import os
 import re
+import threading
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -17,6 +19,9 @@ import pypdfium2 as pdfium
 
 _TRAILING_SPACE = re.compile(r"[ \t]+\n")
 _MANY_BLANK_LINES = re.compile(r"\n{3,}")
+# PDFium is not thread-safe, and the answer runner builds contexts from a
+# thread pool: parse one PDF at a time.
+_PDFIUM_LOCK = threading.Lock()
 
 
 @dataclass(frozen=True)
@@ -33,6 +38,11 @@ def normalize(text: str) -> str:
 
 
 def extract_pages(path: Path) -> list[Page]:
+    with _PDFIUM_LOCK:
+        return _extract_pages(path)
+
+
+def _extract_pages(path: Path) -> list[Page]:
     pdf = pdfium.PdfDocument(path)
     try:
         pages = []
@@ -55,7 +65,10 @@ def load_or_parse(pdf_path: Path, cache_dir: Path) -> list[Page]:
         return [Page(**json.loads(line)) for line in cache.read_text(encoding="utf-8").splitlines()]
     pages = extract_pages(pdf_path)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    cache.write_text(
+    # Write then rename, so a concurrent reader never sees a half-written cache.
+    tmp = cache.with_name(f"{cache.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    tmp.write_text(
         "\n".join(json.dumps(asdict(p), ensure_ascii=False) for p in pages), encoding="utf-8"
     )
+    os.replace(tmp, cache)
     return pages
