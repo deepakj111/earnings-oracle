@@ -14,7 +14,7 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
   - A small set of questions I wrote and verified by hand over recent EDGAR filings for NVDA, WMT, NFLX and UNH.
 - **Pipeline**
   - Parse filings (PDF and EDGAR HTML), keeping page numbers so answers can cite pages.
-  - Dense retrieval, routed to the filings of the company and fiscal year a question names. Hybrid BM25 search was tested and rejected; a reranker is next.
+  - Dense retrieval, routed to the filings of the company and fiscal year a question names. Hybrid BM25 search and open cross-encoder reranking were tested and rejected.
   - Generate answers with page-level citations, and decline when the filings don't support an answer.
   - Answer numeric questions from SEC's XBRL `companyfacts` API.
 - **Evaluation**
@@ -39,6 +39,7 @@ What was tried and why each choice was made, with paired confidence intervals, i
 - 256-word chunks beat whole pages and 512-word chunks at a fixed context budget (D-011).
 - BM25 and hybrid search lowered ranking quality even with a finance-aware analyzer, so they were rejected (D-012).
 - Routing by company and year closes most of the gap to the known-filing ceiling (D-013).
+- Open cross-encoder rerankers (MS MARCO MiniLM and TinyBERT) lowered evidence MRR from 0.70 to 0.33–0.42 by demoting financial-statement tables, so they were rejected (D-015).
 
 Raw per-question results are under [`evals/results/`](evals/results/).
 

@@ -240,4 +240,26 @@ Each reranks the top dense candidates after routing, on the dev split. Per the k
 - **Gemini as a listwise reranker** (one LLM call orders all candidates). It is potentially the strongest on reasoning-heavy questions, but it adds a ~16k-token call and seconds of latency to every query, and its output can vary between runs. Revisit if error analysis shows ranking failures that need reasoning.
 - **Larger open rerankers** (for example bge-reranker-v2-m3, about 568M parameters). These need PyTorch and are much slower on CPU. Revisit if MiniLM helps and the trend suggests size matters.
 
-*Results are added below when the experiment runs.*
+**Result: both rejected.** Dev split, shared index with company + year routing (`evals/results/retrieval/fb_dev_rerank/`):
+
+| Reranker | Evidence hit@5 | Evidence MRR@20 | Evidence hit within 2,000 words | Rerank time per question (CPU) |
+|---|---|---|---|---|
+| **None** | **0.88** | **0.70** | **0.88** | 0 |
+| TinyBERT, top 50 | 0.55 | 0.33 | 0.65 | 0.6 s |
+| MiniLM, top 20 | 0.65 | 0.42 | 0.80 | 4.8 s |
+| MiniLM, top 50 | 0.53 | 0.34 | 0.67 | 14.0 s |
+
+Paired differences in evidence MRR against no reranker:
+- TinyBERT top 50: −0.368 [−0.468, −0.264]
+- MiniLM top 20: −0.286 [−0.395, −0.176]
+- MiniLM top 50: −0.363 [−0.469, −0.260]
+
+**Why it fails (checked, not assumed).**
+- **Not a bug.** FlashRank's output is sorted by descending score, as the code assumes.
+- **A systematic domain shift.** On questions where dense search ranked the evidence first, MiniLM pushed financial-statement tables down and promoted prose that repeats the question's words. For "FY2018 capital expenditure for 3M", dense ranked the Consolidated Statement of Cash Flows first. MiniLM ranked a paragraph about "investments in property, plant and equipment" first instead.
+- **Tables suffer most.** Evidence MRR on metric questions, which tables answer, fell from 0.84 to 0.39. On domain questions it fell from 0.74 to 0.47.
+- **More candidates make it worse.** Reranking 50 is worse than reranking 20, because there is more prose to promote.
+
+These models were trained on MS MARCO web passages, which answer in sentences, not tables.
+
+**Revisit condition.** Any reranker considered later (Vertex Ranking API, a Gemini listwise reranker, a larger or finance-tuned model) must first show it does not demote statement tables. Metric-question MRR against the no-reranker baseline is the specific check.
