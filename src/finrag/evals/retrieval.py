@@ -36,6 +36,7 @@ from finrag.datasets.financebench import (
     pdf_path,
     split,
 )
+from finrag.evals.evidence import EvidenceMatcher
 from finrag.evals.metrics import (
     doc_hit_at_k,
     hit_at_k,
@@ -46,6 +47,7 @@ from finrag.evals.stats import bootstrap_ci
 from finrag.ingest.pdf import Page, load_or_parse
 from finrag.llm import LLM
 from finrag.retrieve.index import DocInfo, Index, IndexConfig
+from finrag.retrieve.route import Level, Router, filing_from_name
 from finrag.retrieve.search import Mode, search
 
 DEPTH = 50  # chunks retrieved per question
@@ -108,6 +110,17 @@ def get_index(config: IndexConfig, scope: str, llm: LLM) -> tuple[Index, list[st
     return index, skipped
 
 
+def make_router(index: Index) -> Router:
+    """Router over the filings in this index, using the official metadata."""
+    in_index = set(index.doc_names)
+    filings = {
+        d.doc_name: filing_from_name(d.doc_name, d.company, d.period)
+        for d in load_documents()
+        if d.doc_name in in_index
+    }
+    return Router(list(filings.values()))
+
+
 def evaluate(
     index: Index,
     questions: list[Question],
@@ -115,20 +128,21 @@ def evaluate(
     mode: Mode,
     single_doc: bool,
     bm25_weight: float = 1.0,
+    router: Router | None = None,
+    level: Level | None = None,
+    matcher: EvidenceMatcher | None = None,
 ) -> list[dict[str, Any]]:
     rows = []
     for q, qv in zip(questions, query_vectors, strict=True):
         gold = {(e.doc_name, e.page_num) for e in q.evidence}
         gold_docs = {e.doc_name for e in q.evidence}
-        hits = search(
-            index,
-            q.question,
-            qv,
-            mode,
-            k=DEPTH,
-            docs={q.doc_name} if single_doc else None,
-            bm25_weight=bm25_weight,
-        )
+        if single_doc:
+            docs: set[str] | None = {q.doc_name}
+        elif router is not None and level is not None:
+            docs = router.route(q.question, level)
+        else:
+            docs = None
+        hits = search(index, q.question, qv, mode, k=DEPTH, docs=docs, bm25_weight=bm25_weight)
         if not hits:
             raise RuntimeError(f"{mode} returned nothing for {q.id}; refusing to report")
         refs = [(index.chunks[i].doc_name, index.chunks[i].page) for i in hits]
@@ -138,6 +152,17 @@ def evaluate(
         row["mrr@20"] = reciprocal_rank(refs, gold, cutoff=20)
         row.update({f"hit@{b}w": hit_within_words(refs, words, gold, b) for b in WORD_BUDGETS})
         row["doc_hit@5"] = doc_hit_at_k([d for d, _ in refs], gold_docs, 5)
+        if matcher is not None:
+            # Same metrics, counting any retrieved page that contains the evidence text.
+            ev_gold = {ref for ref in set(refs) if matcher.relevant(ref, q.evidence)}
+            for k in (1, 5, 10):
+                row[f"ev_hit@{k}"] = hit_at_k(refs, ev_gold, k)
+            row["ev_mrr@20"] = reciprocal_rank(refs, ev_gold, cutoff=20)
+            for b in WORD_BUDGETS:
+                row[f"ev_hit@{b}w"] = hit_within_words(refs, words, ev_gold, b)
+        # How far the search space was narrowed, and whether the right filing survived.
+        row["filings_searched"] = len(index.doc_names) if docs is None else len(docs)
+        row["right_filing_searched"] = 1.0 if docs is None or gold_docs & docs else 0.0
         rows.append(row)
     return rows
 
@@ -164,6 +189,7 @@ def main() -> None:
     single_doc = spec["setting"] == "single_doc"
     scope = "question_docs" if single_doc else "all_docs"
 
+    matcher = EvidenceMatcher(default_dir())
     questions = load_questions()
     assignment = split(questions)
     questions = [q for q in questions if assignment[q.id] == spec["split"]]
@@ -181,6 +207,7 @@ def main() -> None:
             bm25_analyzer=run.get("bm25_analyzer", "basic"),
         )
         index, skipped = get_index(config, scope, llm)
+        router = make_router(index) if run.get("routing") else None
         missing = {q.doc_name for q in questions} - set(index.doc_names)
         if missing:
             raise RuntimeError(f"index lacks filings that questions need: {sorted(missing)}")
@@ -201,7 +228,15 @@ def main() -> None:
         all_rows, summary_by_mode = [], {}
         for mode in spec["modes"]:
             rows = evaluate(
-                index, questions, vectors, mode, single_doc, float(run.get("bm25_weight", 1.0))
+                index,
+                questions,
+                vectors,
+                mode,
+                single_doc,
+                float(run.get("bm25_weight", 1.0)),
+                router=router,
+                level=run.get("routing"),
+                matcher=matcher,
             )
             all_rows.extend(rows)
             summary_by_mode[mode] = summarize(rows)

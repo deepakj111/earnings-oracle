@@ -1,0 +1,28 @@
+# Route questions to likely filings before dense search, shared 358-filing index.
+# Ceiling: the single-doc setting (filing known), dense hit@5 0.92 / MRR 0.73 on dev.
+split = "dev"
+setting = "shared"
+modes = ["dense"]
+
+[[run]]
+name = "no_routing"
+chunk_size = 256
+bm25_analyzer = "finance"
+
+[[run]]
+name = "company"
+chunk_size = 256
+bm25_analyzer = "finance"
+routing = "company"
+
+[[run]]
+name = "company_year"
+chunk_size = 256
+bm25_analyzer = "finance"
+routing = "company_year"
+
+[[run]]
+name = "company_year_quarter"
+chunk_size = 256
+bm25_analyzer = "finance"
+routing = "company_year_quarter"

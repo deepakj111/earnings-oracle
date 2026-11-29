@@ -1,0 +1,175 @@
+{
+  "config": {
+    "split": "dev",
+    "setting": "shared",
+    "modes": [
+      "dense"
+    ],
+    "run": {
+      "name": "company",
+      "chunk_size": 256,
+      "bm25_analyzer": "finance",
+      "routing": "company"
+    }
+  },
+  "index": {
+    "chunk_size": 256,
+    "overlap": 0,
+    "header": true,
+    "embedding_model": "gemini-embedding-001",
+    "embedding_dim": 768,
+    "bm25_analyzer": "finance",
+    "key": "e6c0afc392fb",
+    "scope": "all_docs"
+  },
+  "corpus": {
+    "filings": 358,
+    "chunks": 135542,
+    "median_chunk_words": 240,
+    "skipped_unreadable": [
+      "INTEL_2023_8K_dated-2023-02-10",
+      "INTEL_2023_8K_dated-2023-08-16"
+    ]
+  },
+  "questions": 51,
+  "results": {
+    "dense": {
+      "n": 51,
+      "hit@1": {
+        "mean": 0.4314,
+        "ci95": [
+          0.2941,
+          0.5686
+        ]
+      },
+      "hit@5": {
+        "mean": 0.8039,
+        "ci95": [
+          0.6863,
+          0.902
+        ]
+      },
+      "hit@10": {
+        "mean": 0.8824,
+        "ci95": [
+          0.7843,
+          0.9608
+        ]
+      },
+      "hit@20": {
+        "mean": 0.902,
+        "ci95": [
+          0.8039,
+          0.9804
+        ]
+      },
+      "mrr@20": {
+        "mean": 0.5924,
+        "ci95": [
+          0.4875,
+          0.6996
+        ]
+      },
+      "hit@1000w": {
+        "mean": 0.7843,
+        "ci95": [
+          0.6667,
+          0.8824
+        ]
+      },
+      "hit@2000w": {
+        "mean": 0.8824,
+        "ci95": [
+          0.7843,
+          0.9608
+        ]
+      },
+      "hit@4000w": {
+        "mean": 0.902,
+        "ci95": [
+          0.8039,
+          0.9804
+        ]
+      },
+      "doc_hit@5": {
+        "mean": 0.9216,
+        "ci95": [
+          0.8431,
+          0.9804
+        ]
+      },
+      "ev_hit@1": {
+        "mean": 0.549,
+        "ci95": [
+          0.4118,
+          0.6863
+        ]
+      },
+      "ev_hit@5": {
+        "mean": 0.8627,
+        "ci95": [
+          0.7647,
+          0.9412
+        ]
+      },
+      "ev_hit@10": {
+        "mean": 0.8824,
+        "ci95": [
+          0.7843,
+          0.9608
+        ]
+      },
+      "ev_mrr@20": {
+        "mean": 0.6788,
+        "ci95": [
+          0.5736,
+          0.7808
+        ]
+      },
+      "ev_hit@1000w": {
+        "mean": 0.8627,
+        "ci95": [
+          0.7647,
+          0.9412
+        ]
+      },
+      "ev_hit@2000w": {
+        "mean": 0.8824,
+        "ci95": [
+          0.7843,
+          0.9608
+        ]
+      },
+      "ev_hit@4000w": {
+        "mean": 0.902,
+        "ci95": [
+          0.8039,
+          0.9804
+        ]
+      },
+      "filings_searched": {
+        "mean": 8.9608,
+        "ci95": [
+          8.1176,
+          9.7451
+        ]
+      },
+      "right_filing_searched": {
+        "mean": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      }
+    }
+  },
+  "embedding": {
+    "chars_sent": 0,
+    "estimated_cost_usd": 0.0
+  },
+  "git": {
+    "commit": "211d9d2e1f1583c48bf69cadd0ba8e04450e4ac9",
+    "uncommitted": []
+  },
+  "seconds": 57.1
+}
