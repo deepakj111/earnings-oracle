@@ -74,3 +74,37 @@ def test_missing_year_and_concept_fallback() -> None:
     assert annual_value(DATA, "Revenues", 2019) is None
     fact = first_available(DATA, ["SalesRevenueNet", "Revenues"], 2025)
     assert fact is not None and fact.concept == "Revenues"
+
+
+def test_printed_finds_whole_numbers_at_either_scale() -> None:
+    from finrag.evals.check_companyfacts import printed
+
+    assert printed(611_289e6, "Total revenues $ 611,289 $ 572,754") == "millions"
+    assert printed(31_615_550e3, "Revenues $ 31,615,550") == "thousands"
+    # Part of a longer number, or a different number, is not a match.
+    assert printed(611_289e6, "1,611,289 and 611,2890 and 611,289.5") is None
+    assert printed(611_289e6, "no figures here") is None
+
+
+def test_v1_values_are_matched_to_the_year_they_really_belong_to() -> None:
+    from finrag.evals.check_companyfacts import explain_v1
+
+    def v1(value: float, fiscal_year: int) -> dict[str, Any]:
+        return {
+            "ticker": "NVDA",
+            "concept": "Revenues",
+            "quarter": "FY",
+            "value": value,
+            "scale": "units",
+            "fiscal_year": fiscal_year,
+            "source_file": "f.htm",
+        }
+
+    out = explain_v1([v1(60.9, 2026), v1(12.1, 2025)], {"NVDA": DATA})
+    shifted, segment = out["details"]
+    assert shifted["is_annual_total_for"] == [2024] and shifted["years_shifted"] == [2]
+    assert segment["is_annual_total_for"] == []
+    assert out["outcome"] == {
+        "total for 2 year(s) earlier": 1,
+        "not a consolidated annual total": 1,
+    }

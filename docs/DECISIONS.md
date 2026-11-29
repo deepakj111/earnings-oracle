@@ -374,9 +374,23 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 - **Flow items** (revenue, net income) keep only periods of 330–400 days, which excludes quarters and year-to-date figures.
 - **Among annual filings, the most recently filed value wins,** to pick up restatements.
 
-**Check.** Revenue for three fiscal years per company matches the companies' reported totals in all 12 cases (for example NVDA FY2025 $130,497M, UNH FY2023 $371,622M, NFLX FY2023 $33,723M, WMT FY2025 $680,985M).
+**Check** (`python -m finrag.evals.check_companyfacts`, output in [`evals/results/companyfacts/check.json`](../evals/results/companyfacts/check.json); no network calls).
+- **Independent source.** Netflix and Walmart 10-Ks are among the FinanceBench PDFs. Each income statement prints revenue for its own fiscal year and the two before.
+  - **17 filings** are checked: 8 Netflix 10-Ks (2015–2022, figures in thousands) and 9 Walmart 10-Ks (2015–2023, in millions).
+  - That gives **51 (filing, fiscal year) checks**, covering **21 distinct annual revenue figures**: Netflix FY2013–2022 and Walmart FY2013–2023. Most years are checked in more than one filing.
+  - All 51 checks find the companyfacts figure printed in the PDF text.
+  - Every match is the latest-filed value.
+- **Not independently checked.** The newest years (Netflix and Walmart after FY2022/23, and all of NVIDIA and UnitedHealth) have no filing PDFs in the repo.
+  - They come from the same selection logic, and `check.json` records the 10-K accession number behind each one, so they can be looked up.
+  - Examples: NVDA FY2025 $130,497M, UNH FY2023 $371,622M, NFLX FY2023 $33,723M, WMT FY2025 $680,985M.
 
-**Root cause of v1's wrong figures.**
-- v1 labelled each fact with the fiscal year of the *filing* it came from (the `fy` field). A 10-K also reports the two prior years as comparatives, so those figures inherited the newest filing's year.
-- Its NVIDIA "FY2024 / FY2025 / FY2026" revenues ($26,914M, $26,974M, $60,922M) are the real FY2022 / FY2023 / FY2024 figures, shifted by two years. UnitedHealth's "FY2025 net income $22,381M" is really FY2023.
-- The tests in `tests/test_companyfacts.py` encode this trap, along with quarter/YTD filtering and restatements.
+**Root cause of v1's wrong figures** (from v1's code and `data/financial_facts.json` at the `v1-prototype` tag; the same check reproduces it).
+- v1's parser took every inline-XBRL number in a 10-K's HTML. It ignored each number's context, which holds its period and any segment, and labelled all of them with the fiscal year of the *filing*.
+- When deduplicating by (company, concept, year), the last number in the document won. That is usually the oldest comparative column, or a segment or percentage figure.
+- Of v1's 27 revenue and net-income facts:
+  - **17** are real consolidated totals from **two years earlier**. For example, NVIDIA's "FY2024 / FY2025 / FY2026" revenues ($26,914M, $26,974M, $60,922M) are the real FY2022 / FY2023 / FY2024 figures, and UnitedHealth's "FY2025 net income $22,381M" is FY2023.
+  - **10** are not consolidated annual totals at all: Netflix "revenue" of 12.1 is a percentage, and UnitedHealth "revenue" of $494M is a single line item.
+  - **None** is right.
+- companyfacts exposes the same trap in its `fy` field: a FY2024 10-K reports FY2023 and FY2022 too, all with fy=2024.
+  - This module assigns years by each fact's own period end and keeps only annual periods. companyfacts itself holds only consolidated (non-segment) facts.
+  - The tests in `tests/test_companyfacts.py` cover the fiscal-year trap, quarter and year-to-date filtering, restatements, and the v1 explanation.

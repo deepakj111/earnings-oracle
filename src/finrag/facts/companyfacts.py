@@ -7,10 +7,11 @@ https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json. These are
 the numbers the company itself tagged, so they serve as gold answers for
 numeric questions and as a checked source for the numeric-lookup tool.
 
-Three traps this module avoids (v1's self-parsed facts fell into all three):
+Three traps this module avoids:
 - A filing's `fy` field is the fiscal year of the *filing*, not of each fact:
   a FY2024 10-K also reports FY2023 and FY2022, all tagged fy=2024. Facts are
-  assigned to a fiscal year by their own period end date.
+  assigned to a fiscal year by their own period end date. (v1 made the same
+  mistake while parsing inline XBRL from the filings itself; see D-020.)
 - Flow items (revenue, net income) come as annual, quarterly and
   year-to-date values. Annual lookups keep only periods of about a year.
 - The same period appears in several filings (later ones may restate it).
@@ -99,6 +100,19 @@ def _facts(data: dict[str, Any], concept: str, unit: str) -> list[Fact]:
     return out
 
 
+def annual_values(data: dict[str, Any], concept: str, unit: str = "USD") -> list[Fact]:
+    """Every value of `concept` reported in an annual filing, comparatives and
+    restatements included; flow items only for periods of about a year."""
+    out = []
+    for f in _facts(data, concept, unit):
+        if f.form not in ANNUAL_FORMS:
+            continue
+        if f.start is not None and not 330 <= (f.end - f.start).days <= 400:
+            continue  # quarterly or year-to-date, not annual
+        out.append(f)
+    return out
+
+
 def annual_value(
     data: dict[str, Any], concept: str, fiscal_year: int, unit: str = "USD"
 ) -> Fact | None:
@@ -108,13 +122,7 @@ def annual_value(
     matches how all four companies label their years (NVIDIA's and
     Walmart's fiscal years end in late January).
     """
-    candidates = []
-    for f in _facts(data, concept, unit):
-        if f.form not in ANNUAL_FORMS or f.end.year != fiscal_year:
-            continue
-        if f.start is not None and not 330 <= (f.end - f.start).days <= 400:
-            continue  # quarterly or year-to-date, not annual
-        candidates.append(f)
+    candidates = [f for f in annual_values(data, concept, unit) if f.end.year == fiscal_year]
     if not candidates:
         return None
     # Annual filings report the year-end balance; among periods ending in this

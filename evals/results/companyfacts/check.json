@@ -1,0 +1,856 @@
+{
+  "latest_revenue": {
+    "NVDA": {
+      "2024": {
+        "concept": "Revenues",
+        "value_usd_m": 60922.0,
+        "period": "2023-01-30 to 2024-01-28",
+        "form": "10-K",
+        "filed": "2026-02-25",
+        "accession": "0001045810-26-000021"
+      },
+      "2025": {
+        "concept": "Revenues",
+        "value_usd_m": 130497.0,
+        "period": "2024-01-29 to 2025-01-26",
+        "form": "10-K",
+        "filed": "2026-02-25",
+        "accession": "0001045810-26-000021"
+      },
+      "2026": {
+        "concept": "Revenues",
+        "value_usd_m": 215938.0,
+        "period": "2025-01-27 to 2026-01-25",
+        "form": "10-K",
+        "filed": "2026-02-25",
+        "accession": "0001045810-26-000021"
+      }
+    },
+    "WMT": {
+      "2024": {
+        "concept": "Revenues",
+        "value_usd_m": 648125.0,
+        "period": "2023-02-01 to 2024-01-31",
+        "form": "10-K",
+        "filed": "2026-03-13",
+        "accession": "0000104169-26-000055"
+      },
+      "2025": {
+        "concept": "Revenues",
+        "value_usd_m": 680985.0,
+        "period": "2024-02-01 to 2025-01-31",
+        "form": "10-K",
+        "filed": "2026-03-13",
+        "accession": "0000104169-26-000055"
+      },
+      "2026": {
+        "concept": "Revenues",
+        "value_usd_m": 713163.0,
+        "period": "2025-02-01 to 2026-01-31",
+        "form": "10-K",
+        "filed": "2026-03-13",
+        "accession": "0000104169-26-000055"
+      }
+    },
+    "NFLX": {
+      "2023": {
+        "concept": "Revenues",
+        "value_usd_m": 33723.3,
+        "period": "2023-01-01 to 2023-12-31",
+        "form": "10-K",
+        "filed": "2026-01-23",
+        "accession": "0001065280-26-000034"
+      },
+      "2024": {
+        "concept": "Revenues",
+        "value_usd_m": 39001.0,
+        "period": "2024-01-01 to 2024-12-31",
+        "form": "10-K",
+        "filed": "2026-01-23",
+        "accession": "0001065280-26-000034"
+      },
+      "2025": {
+        "concept": "Revenues",
+        "value_usd_m": 45183.0,
+        "period": "2025-01-01 to 2025-12-31",
+        "form": "10-K",
+        "filed": "2026-01-23",
+        "accession": "0001065280-26-000034"
+      }
+    },
+    "UNH": {
+      "2023": {
+        "concept": "Revenues",
+        "value_usd_m": 371622.0,
+        "period": "2023-01-01 to 2023-12-31",
+        "form": "10-K",
+        "filed": "2026-03-02",
+        "accession": "0000731766-26-000062"
+      },
+      "2024": {
+        "concept": "Revenues",
+        "value_usd_m": 400278.0,
+        "period": "2024-01-01 to 2024-12-31",
+        "form": "10-K",
+        "filed": "2026-03-02",
+        "accession": "0000731766-26-000062"
+      },
+      "2025": {
+        "concept": "Revenues",
+        "value_usd_m": 447567.0,
+        "period": "2025-01-01 to 2025-12-31",
+        "form": "10-K",
+        "filed": "2026-03-02",
+        "accession": "0000731766-26-000062"
+      }
+    }
+  },
+  "revenue_vs_financebench_pdfs": {
+    "NFLX": {
+      "filings": 8,
+      "distinct_fiscal_years": 10,
+      "checked": 24,
+      "printed_in_pdf": 24,
+      "matches_latest_value": 24,
+      "details": [
+        {
+          "pdf": "NETFLIX_2015_10K",
+          "fiscal_year": 2015,
+          "companyfacts_usd_m": 6779.5,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2015_10K",
+          "fiscal_year": 2014,
+          "companyfacts_usd_m": 5504.7,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2015_10K",
+          "fiscal_year": 2013,
+          "companyfacts_usd_m": 4374.6,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2016_10K",
+          "fiscal_year": 2016,
+          "companyfacts_usd_m": 8830.7,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2016_10K",
+          "fiscal_year": 2015,
+          "companyfacts_usd_m": 6779.5,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2016_10K",
+          "fiscal_year": 2014,
+          "companyfacts_usd_m": 5504.7,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2017_10K",
+          "fiscal_year": 2017,
+          "companyfacts_usd_m": 11692.7,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2017_10K",
+          "fiscal_year": 2016,
+          "companyfacts_usd_m": 8830.7,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2017_10K",
+          "fiscal_year": 2015,
+          "companyfacts_usd_m": 6779.5,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2018_10K",
+          "fiscal_year": 2018,
+          "companyfacts_usd_m": 15794.3,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2018_10K",
+          "fiscal_year": 2017,
+          "companyfacts_usd_m": 11692.7,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2018_10K",
+          "fiscal_year": 2016,
+          "companyfacts_usd_m": 8830.7,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2019_10K",
+          "fiscal_year": 2019,
+          "companyfacts_usd_m": 20156.4,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2019_10K",
+          "fiscal_year": 2018,
+          "companyfacts_usd_m": 15794.3,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2019_10K",
+          "fiscal_year": 2017,
+          "companyfacts_usd_m": 11692.7,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2020_10K",
+          "fiscal_year": 2020,
+          "companyfacts_usd_m": 24996.1,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2020_10K",
+          "fiscal_year": 2019,
+          "companyfacts_usd_m": 20156.4,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2020_10K",
+          "fiscal_year": 2018,
+          "companyfacts_usd_m": 15794.3,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2021_10K",
+          "fiscal_year": 2021,
+          "companyfacts_usd_m": 29697.8,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2021_10K",
+          "fiscal_year": 2020,
+          "companyfacts_usd_m": 24996.1,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2021_10K",
+          "fiscal_year": 2019,
+          "companyfacts_usd_m": 20156.4,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2022_10K",
+          "fiscal_year": 2022,
+          "companyfacts_usd_m": 31615.5,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2022_10K",
+          "fiscal_year": 2021,
+          "companyfacts_usd_m": 29697.8,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        },
+        {
+          "pdf": "NETFLIX_2022_10K",
+          "fiscal_year": 2020,
+          "companyfacts_usd_m": 24996.1,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "thousands"
+        }
+      ]
+    },
+    "WMT": {
+      "filings": 9,
+      "distinct_fiscal_years": 11,
+      "checked": 27,
+      "printed_in_pdf": 27,
+      "matches_latest_value": 27,
+      "details": [
+        {
+          "pdf": "WALMART_2015_10K",
+          "fiscal_year": 2015,
+          "companyfacts_usd_m": 485651.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2015_10K",
+          "fiscal_year": 2014,
+          "companyfacts_usd_m": 476294.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2015_10K",
+          "fiscal_year": 2013,
+          "companyfacts_usd_m": 468651.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2016_10K",
+          "fiscal_year": 2016,
+          "companyfacts_usd_m": 482130.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2016_10K",
+          "fiscal_year": 2015,
+          "companyfacts_usd_m": 485651.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2016_10K",
+          "fiscal_year": 2014,
+          "companyfacts_usd_m": 476294.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2017_10K",
+          "fiscal_year": 2017,
+          "companyfacts_usd_m": 485873.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2017_10K",
+          "fiscal_year": 2016,
+          "companyfacts_usd_m": 482130.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2017_10K",
+          "fiscal_year": 2015,
+          "companyfacts_usd_m": 485651.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2018_10K",
+          "fiscal_year": 2018,
+          "companyfacts_usd_m": 500343.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2018_10K",
+          "fiscal_year": 2017,
+          "companyfacts_usd_m": 485873.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2018_10K",
+          "fiscal_year": 2016,
+          "companyfacts_usd_m": 482130.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2019_10K",
+          "fiscal_year": 2019,
+          "companyfacts_usd_m": 514405.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2019_10K",
+          "fiscal_year": 2018,
+          "companyfacts_usd_m": 500343.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2019_10K",
+          "fiscal_year": 2017,
+          "companyfacts_usd_m": 485873.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2020_10K",
+          "fiscal_year": 2020,
+          "companyfacts_usd_m": 523964.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2020_10K",
+          "fiscal_year": 2019,
+          "companyfacts_usd_m": 514405.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2020_10K",
+          "fiscal_year": 2018,
+          "companyfacts_usd_m": 500343.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2021_10K",
+          "fiscal_year": 2021,
+          "companyfacts_usd_m": 559151.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2021_10K",
+          "fiscal_year": 2020,
+          "companyfacts_usd_m": 523964.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2021_10K",
+          "fiscal_year": 2019,
+          "companyfacts_usd_m": 514405.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2022_10K",
+          "fiscal_year": 2022,
+          "companyfacts_usd_m": 572754.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2022_10K",
+          "fiscal_year": 2021,
+          "companyfacts_usd_m": 559151.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2022_10K",
+          "fiscal_year": 2020,
+          "companyfacts_usd_m": 523964.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2023_10K",
+          "fiscal_year": 2023,
+          "companyfacts_usd_m": 611289.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2023_10K",
+          "fiscal_year": 2022,
+          "companyfacts_usd_m": 572754.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        },
+        {
+          "pdf": "WALMART_2023_10K",
+          "fiscal_year": 2021,
+          "companyfacts_usd_m": 559151.0,
+          "printed_in_pdf": true,
+          "matches_latest": true,
+          "scale_in_pdf": "millions"
+        }
+      ]
+    }
+  },
+  "v1_facts": {
+    "facts": 27,
+    "outcome": {
+      "not a consolidated annual total": 10,
+      "total for 2 year(s) earlier": 17
+    },
+    "details": [
+      {
+        "ticker": "NFLX",
+        "concept": "Revenues",
+        "v1_fiscal_year": 2023,
+        "v1_value_usd_m": 0.0,
+        "is_annual_total_for": [],
+        "years_shifted": [],
+        "v1_source": "NFLX_10-K_2024-01-26_0001065280.htm"
+      },
+      {
+        "ticker": "NFLX",
+        "concept": "NetIncomeLoss",
+        "v1_fiscal_year": 2023,
+        "v1_value_usd_m": 5116.2,
+        "is_annual_total_for": [
+          2021
+        ],
+        "years_shifted": [
+          2
+        ],
+        "v1_source": "NFLX_10-K_2024-01-26_0001065280.htm"
+      },
+      {
+        "ticker": "NFLX",
+        "concept": "Revenues",
+        "v1_fiscal_year": 2024,
+        "v1_value_usd_m": 0.0,
+        "is_annual_total_for": [],
+        "years_shifted": [],
+        "v1_source": "NFLX_10-K_2025-01-27_0001065280.htm"
+      },
+      {
+        "ticker": "NFLX",
+        "concept": "NetIncomeLoss",
+        "v1_fiscal_year": 2024,
+        "v1_value_usd_m": 4491.9,
+        "is_annual_total_for": [
+          2022
+        ],
+        "years_shifted": [
+          2
+        ],
+        "v1_source": "NFLX_10-K_2025-01-27_0001065280.htm"
+      },
+      {
+        "ticker": "NFLX",
+        "concept": "Revenues",
+        "v1_fiscal_year": 2025,
+        "v1_value_usd_m": 0.0,
+        "is_annual_total_for": [],
+        "years_shifted": [],
+        "v1_source": "NFLX_10-K_2026-01-23_0001065280.htm"
+      },
+      {
+        "ticker": "NFLX",
+        "concept": "NetIncomeLoss",
+        "v1_fiscal_year": 2025,
+        "v1_value_usd_m": 5408.0,
+        "is_annual_total_for": [
+          2023
+        ],
+        "years_shifted": [
+          2
+        ],
+        "v1_source": "NFLX_10-K_2026-01-23_0001065280.htm"
+      },
+      {
+        "ticker": "NVDA",
+        "concept": "Revenues",
+        "v1_fiscal_year": 2024,
+        "v1_value_usd_m": 26914.0,
+        "is_annual_total_for": [
+          2022
+        ],
+        "years_shifted": [
+          2
+        ],
+        "v1_source": "NVDA_10-K_2024-02-21_0001045810.htm"
+      },
+      {
+        "ticker": "NVDA",
+        "concept": "NetIncomeLoss",
+        "v1_fiscal_year": 2024,
+        "v1_value_usd_m": 9752.0,
+        "is_annual_total_for": [
+          2022
+        ],
+        "years_shifted": [
+          2
+        ],
+        "v1_source": "NVDA_10-K_2024-02-21_0001045810.htm"
+      },
+      {
+        "ticker": "NVDA",
+        "concept": "Revenues",
+        "v1_fiscal_year": 2025,
+        "v1_value_usd_m": 26974.0,
+        "is_annual_total_for": [
+          2023
+        ],
+        "years_shifted": [
+          2
+        ],
+        "v1_source": "NVDA_10-K_2025-02-26_0001045810.htm"
+      },
+      {
+        "ticker": "NVDA",
+        "concept": "NetIncomeLoss",
+        "v1_fiscal_year": 2025,
+        "v1_value_usd_m": 4368.0,
+        "is_annual_total_for": [
+          2023
+        ],
+        "years_shifted": [
+          2
+        ],
+        "v1_source": "NVDA_10-K_2025-02-26_0001045810.htm"
+      },
+      {
+        "ticker": "NVDA",
+        "concept": "Revenues",
+        "v1_fiscal_year": 2026,
+        "v1_value_usd_m": 60922.0,
+        "is_annual_total_for": [
+          2024
+        ],
+        "years_shifted": [
+          2
+        ],
+        "v1_source": "NVDA_10-K_2026-02-25_0001045810.htm"
+      },
+      {
+        "ticker": "NVDA",
+        "concept": "NetIncomeLoss",
+        "v1_fiscal_year": 2026,
+        "v1_value_usd_m": 29760.0,
+        "is_annual_total_for": [
+          2024
+        ],
+        "years_shifted": [
+          2
+        ],
+        "v1_source": "NVDA_10-K_2026-02-25_0001045810.htm"
+      },
+      {
+        "ticker": "UNH",
+        "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "v1_fiscal_year": 2023,
+        "v1_value_usd_m": 24603.0,
+        "is_annual_total_for": [],
+        "years_shifted": [],
+        "v1_source": "UNH_10-K_2024-02-28_0000731766.htm"
+      },
+      {
+        "ticker": "UNH",
+        "concept": "Revenues",
+        "v1_fiscal_year": 2023,
+        "v1_value_usd_m": 494.0,
+        "is_annual_total_for": [],
+        "years_shifted": [],
+        "v1_source": "UNH_10-K_2024-02-28_0000731766.htm"
+      },
+      {
+        "ticker": "UNH",
+        "concept": "NetIncomeLoss",
+        "v1_fiscal_year": 2023,
+        "v1_value_usd_m": 17285.0,
+        "is_annual_total_for": [
+          2021
+        ],
+        "years_shifted": [
+          2
+        ],
+        "v1_source": "UNH_10-K_2024-02-28_0000731766.htm"
+      },
+      {
+        "ticker": "UNH",
+        "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "v1_fiscal_year": 2025,
+        "v1_value_usd_m": 34123.0,
+        "is_annual_total_for": [],
+        "years_shifted": [],
+        "v1_source": "UNH_10-K_2026-03-02_0000731766.htm"
+      },
+      {
+        "ticker": "UNH",
+        "concept": "Revenues",
+        "v1_fiscal_year": 2025,
+        "v1_value_usd_m": 312.0,
+        "is_annual_total_for": [],
+        "years_shifted": [],
+        "v1_source": "UNH_10-K_2026-03-02_0000731766.htm"
+      },
+      {
+        "ticker": "UNH",
+        "concept": "NetIncomeLoss",
+        "v1_fiscal_year": 2025,
+        "v1_value_usd_m": 22381.0,
+        "is_annual_total_for": [
+          2023
+        ],
+        "years_shifted": [
+          2
+        ],
+        "v1_source": "UNH_10-K_2026-03-02_0000731766.htm"
+      },
+      {
+        "ticker": "WMT",
+        "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "v1_fiscal_year": 2024,
+        "v1_value_usd_m": 0.0,
+        "is_annual_total_for": [],
+        "years_shifted": [],
+        "v1_source": "WMT_10-K_2024-03-15_0000104169.htm"
+      },
+      {
+        "ticker": "WMT",
+        "concept": "Revenues",
+        "v1_fiscal_year": 2024,
+        "v1_value_usd_m": 572754.0,
+        "is_annual_total_for": [
+          2022
+        ],
+        "years_shifted": [
+          2
+        ],
+        "v1_source": "WMT_10-K_2024-03-15_0000104169.htm"
+      },
+      {
+        "ticker": "WMT",
+        "concept": "NetIncomeLoss",
+        "v1_fiscal_year": 2024,
+        "v1_value_usd_m": 13673.0,
+        "is_annual_total_for": [
+          2022
+        ],
+        "years_shifted": [
+          2
+        ],
+        "v1_source": "WMT_10-K_2024-03-15_0000104169.htm"
+      },
+      {
+        "ticker": "WMT",
+        "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "v1_fiscal_year": 2025,
+        "v1_value_usd_m": 0.0,
+        "is_annual_total_for": [],
+        "years_shifted": [],
+        "v1_source": "WMT_10-K_2025-03-14_0000104169.htm"
+      },
+      {
+        "ticker": "WMT",
+        "concept": "Revenues",
+        "v1_fiscal_year": 2025,
+        "v1_value_usd_m": 611289.0,
+        "is_annual_total_for": [
+          2023
+        ],
+        "years_shifted": [
+          2
+        ],
+        "v1_source": "WMT_10-K_2025-03-14_0000104169.htm"
+      },
+      {
+        "ticker": "WMT",
+        "concept": "NetIncomeLoss",
+        "v1_fiscal_year": 2025,
+        "v1_value_usd_m": 11680.0,
+        "is_annual_total_for": [
+          2023
+        ],
+        "years_shifted": [
+          2
+        ],
+        "v1_source": "WMT_10-K_2025-03-14_0000104169.htm"
+      },
+      {
+        "ticker": "WMT",
+        "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "v1_fiscal_year": 2026,
+        "v1_value_usd_m": 0.0,
+        "is_annual_total_for": [],
+        "years_shifted": [],
+        "v1_source": "WMT_10-K_2026-03-13_0000104169.htm"
+      },
+      {
+        "ticker": "WMT",
+        "concept": "Revenues",
+        "v1_fiscal_year": 2026,
+        "v1_value_usd_m": 648125.0,
+        "is_annual_total_for": [
+          2024
+        ],
+        "years_shifted": [
+          2
+        ],
+        "v1_source": "WMT_10-K_2026-03-13_0000104169.htm"
+      },
+      {
+        "ticker": "WMT",
+        "concept": "NetIncomeLoss",
+        "v1_fiscal_year": 2026,
+        "v1_value_usd_m": 15511.0,
+        "is_annual_total_for": [
+          2024
+        ],
+        "years_shifted": [
+          2
+        ],
+        "v1_source": "WMT_10-K_2026-03-13_0000104169.htm"
+      }
+    ]
+  }
+}
