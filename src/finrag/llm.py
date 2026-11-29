@@ -9,7 +9,9 @@ identical outputs.
 from __future__ import annotations
 
 import base64
+import logging
 import random
+import threading
 import time
 from array import array
 from concurrent.futures import ThreadPoolExecutor
@@ -23,6 +25,7 @@ from finrag.cache import ResponseCache, request_key
 from finrag.config import get_settings
 
 _RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+logger = logging.getLogger(__name__)
 
 
 def _estimate_tokens(text: str) -> int:
@@ -37,6 +40,10 @@ def _pack(vector: list[float]) -> str:
 
 def _unpack(packed: str) -> list[float]:
     return array("f", base64.b64decode(packed)).tolist()
+
+
+class CacheMissError(RuntimeError):
+    """Raised in offline mode when a request isn't in the cache."""
 
 
 @dataclass(frozen=True)
@@ -56,24 +63,32 @@ class LLM:
         namespace: str = "default",
         max_retries: int = 5,
         base_delay: float = 2.0,
+        offline: bool = False,
     ) -> None:
         self._injected_client = client
         self._clients: dict[str, Any] = {}
+        self._clients_lock = threading.Lock()
         self._cache = cache
         self.namespace = namespace
+        self.offline = offline  # serve only from the cache; never call the API
         self._max_retries = max_retries
         self._base_delay = base_delay
         self.embedded_chars = 0  # characters actually sent for embedding (cache misses)
+        self.retries: dict[int, int] = {}  # HTTP status -> retries, e.g. 429 rate limits
 
     def _client_for(self, location: str) -> Any:
         if self._injected_client is not None:
             return self._injected_client
-        if location not in self._clients:
-            project = get_settings().gcp_project or None
-            self._clients[location] = genai.Client(
-                vertexai=True, project=project, location=location
-            )
-        return self._clients[location]
+        # Locked so concurrent threads can't each create a client: the one
+        # that loses the race would be garbage-collected (and closed) while
+        # its thread is still using it.
+        with self._clients_lock:
+            if location not in self._clients:
+                project = get_settings().gcp_project or None
+                self._clients[location] = genai.Client(
+                    vertexai=True, project=project, location=location
+                )
+            return self._clients[location]
 
     def generate(
         self,
@@ -99,6 +114,8 @@ class LLM:
         key = request_key(self.namespace, payload)
         if self._cache is not None and (hit := self._cache.get(key)) is not None:
             return Completion(**{**hit, "cached": True})
+        if self.offline:
+            raise CacheMissError(f"offline: no cached response for {model} ({self.namespace})")
 
         config = types.GenerateContentConfig(
             system_instruction=system,
@@ -167,6 +184,8 @@ class LLM:
             else:
                 todo.append(i)
 
+        if todo and self.offline:
+            raise CacheMissError(f"offline: {len(todo)} texts not in the embedding cache")
         batches: list[list[int]] = []
         current: list[int] = []
         current_tokens = 0
@@ -213,6 +232,8 @@ class LLM:
             except errors.APIError as exc:
                 if exc.code not in _RETRYABLE_STATUS or attempt == self._max_retries:
                     raise
+                self.retries[exc.code] = self.retries.get(exc.code, 0) + 1
+                logger.warning("retrying after HTTP %s (attempt %d)", exc.code, attempt + 1)
                 delay = self._base_delay * 2**attempt * (0.5 + random.random())  # noqa: S311 (retry jitter)
                 time.sleep(delay)
         raise AssertionError("unreachable")

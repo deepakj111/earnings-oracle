@@ -286,3 +286,111 @@ These models were trained on MS MARCO web passages, which answer in sentences, n
 - **1 question was routed away from its evidence:** "Is growth in JnJ's adjusted EPS expected to accelerate in FY2023?" The gold page is in the FY2022 Q4 earnings release, because guidance for a year is published in the previous year's filings. The year window (stated year to year + 1) misses forward-looking questions.
 
 A fix would add the prior year when the question is forward-looking ("expected", "guidance", "outlook"). It is **not** applied, because changing the router after seeing test results would invalidate the test set. Candidate fixes will be validated on the hand-verified EDGAR question set instead.
+
+---
+
+## D-017 No further reranker experiments before generation
+
+**Decision.** Don't test Gemini listwise reranking or larger open rerankers now. Move on to answer generation, and let its error analysis decide whether reranking returns.
+
+**Why.** The generator needs the evidence *in its context*, not at rank 1. On the test split, the final retrieval setup includes the evidence for:
+- 44% of questions with the top chunk only
+- 92% with the top 5 chunks
+- 94% within 2,000 words
+- **96% within 4,000 words** (about 5–6k tokens, which Gemini reads cheaply)
+
+So with a 4,000-word context, a reranker can add at most about 4 points, and it must not disturb the 96% already covered, which the open cross-encoders failed to do (D-015). The candidates also have costs:
+- Gemini listwise reranking adds a ~16k-token call and seconds of latency to every query.
+- Large open rerankers need PyTorch and are slow on CPU, and like the MS MARCO models they were trained mostly on prose.
+
+**Revisit when** generation error analysis attributes a meaningful share of wrong answers to evidence outside the context, or when a smaller context is needed for latency or cost. Gemini listwise would be tried first, gated on not lowering metric-question MRR (D-015). Context size (2,000 vs 4,000 words) is tested directly as a generation ablation.
+
+---
+
+## D-018 Answer generation and the LLM judge (dev results pending judge validation)
+
+**Generation.**
+- **Model:** `gemini-3.8-flash` at temperature 0.
+- **Context:** retrieved chunks in rank order up to a word budget, each labelled with company, filing and page.
+- **Output:** structured JSON (the answer, the excerpt numbers relied on, and whether the excerpts were enough). Citations map back to pages, and the model is told to decline rather than guess.
+
+**Judge.** `gemini-4-argon` grades each answer correct / incorrect / declined against FinanceBench's gold answer and justification, following the paper's labels. Unparseable judge output raises an error. (v1 silently scored it 0.5.)
+
+**Rubric change found by reading outputs (judge-v1 → v2).** v1 accepted numbers "within 1% relative difference". It graded a closed-book "65.2%" correct against a gold "65.4%" for a question asking for one decimal place, and the model's working showed misremembered inputs. v2 requires ratios and percentages given to a stated precision to agree within one unit of the last decimal. Monetary amounts keep a 1% tolerance.
+
+**Dev results, 51 questions** (`evals/results/answers/fb_dev_answers/`):
+
+| Setting | Correct | Declined | Evidence in context |
+|---|---|---|---|
+| Closed-book (no documents) | 0.59 | 0.20 | n/a |
+| Oracle (gold evidence pages) | 0.94 | 0.02 | 1.00 |
+| Retrieval, 2,000 words | 0.88 | 0.06 | 0.88 |
+| Retrieval, 4,000 words | 0.92 | 0.04 | 0.92 |
+
+These numbers are **provisional.** Round-1 judge validation is cross-model agreement only (κ = 0.94, D-019). Independent human labels on test-split answers are still to come, and two gold answers are disputed (D-019).
+
+**Closed-book is high (0.59).** Closed-book answers quote exact figures (for example General Mills FY2020 free cash flow of $3,215.2M). Either the model knows widely published financials, or FinanceBench (public since late 2023) is in its training data. FinanceBench alone can't separate the two.
+- **Control:** the hand-verified EDGAR set uses FY2025–26 filings, newer than any model's training data. If closed-book falls there while retrieval holds, retrieval's value is not an artifact of contamination.
+- **A related limitation:** closed-book answers reflect the model's present knowledge, while gold answers reflect the filing's date. For "does 3M maintain a stable dividend?", the model cited a 2024 cut against a gold answer written from the 2023 filing.
+
+**Provenance.** The GCP project was suspended before this run finished, but every answer was already cached. The results were rebuilt with `--offline`, which serves only cached responses. One of 204 answers had no cached verdict and is reported as unjudged.
+
+**Cost check.** Billing shows about ₹1,090 (~$13) spent on everything so far, including embedding all 358 filings. The runner's deliberately high estimate was about $17.
+
+---
+
+## D-019 Judge validation, round 1: cross-model agreement; gold disputes logged
+
+**What was measured.** 52 dev answers, sampled blind and stratified by judge verdict (19 correct, 17 incorrect, 16 declined), were labelled by `gemini-4-neon` (high reasoning). The author reviewed every label and note. **These are not independent human labels**, and the result is recorded as cross-model agreement (`evals/results/judge_validation/summary.json`, field `labeler`).
+
+**Result.**
+- Cohen's κ = 0.94 over three classes (0.92 for correct vs not).
+- Agreement is 0.96 in the sample and 0.95 reweighted to the full verdict mix (169 / 18 / 16).
+- The two raters agreed on 94% of the judge's "incorrect" verdicts, 100% of its "declined" and 95% of its "correct".
+- **The two disagreements are borderline, one in each direction:**
+  - Closed-book Pfizer PP&E: the yes/no conclusion is right but the supporting figures are wrong. The judge said incorrect, the labels said correct. The rubric's "reasoning must not contradict the gold answer" supports the judge.
+  - Oracle Boeing legal proceedings: the answer omits a materiality carve-out. The judge said correct, the labels said incorrect.
+- No rubric change: there is no systematic direction to correct.
+
+**What this does and doesn't show.**
+- It shows the judge is consistent with a second strong model on clear and borderline cases alike.
+- It does *not* rule out errors shared by both models. Both are Gemini, and models from the same family tend to share biases.
+- Independent validation comes next: about 30 **test-split** answers the author has not seen, labelled by hand and blind.
+
+**Gold disputes** (`evals/gold_disputes.csv`), found from the labelling notes and verified against the filings:
+- `financebench_id_00283` (Pfizer, Upjohn separation cost). The filing says about $700M total, of which about 90% has been incurred, so about **$70M** remains. The gold's 77.78 (700/9) is an arithmetic error.
+- `financebench_id_00080` (PayPal working capital). The gold's $1.6B uses a non-standard definition that excludes cash and investments. The standard measure is $57,517M − $45,101M = **$12,416M**, and the yes/no conclusion is unchanged.
+
+Results will be reported **raw** (FinanceBench as published) and **adjusted** (affected answers re-judged against the corrected gold). The adjusted numbers need a few judge calls and wait until API access returns.
+
+---
+
+## D-020 Reported figures from SEC companyfacts, with the fiscal-year trap handled
+
+**Decision.** Numeric gold answers for the NVDA / WMT / NFLX / UNH question set, and any numeric-lookup tool, come from SEC's XBRL `companyfacts` API (`facts/companyfacts.py`), not from parsing filings.
+
+**How values are selected.**
+- **Fiscal year = the calendar year the period ends in.** That matches all four companies' labels; NVIDIA's and Walmart's years end in late January.
+- **Flow items** (revenue, net income) keep only periods of 330–400 days, which excludes quarters and year-to-date figures.
+- **Among annual filings, the most recently filed value wins,** to pick up restatements.
+
+**Check** (`python -m finrag.evals.check_companyfacts`, output in [`evals/results/companyfacts/check.json`](../evals/results/companyfacts/check.json); no network calls).
+- **Independent source.** Netflix and Walmart 10-Ks are among the FinanceBench PDFs. Each income statement prints revenue for its own fiscal year and the two before.
+  - **17 filings** are checked: 8 Netflix 10-Ks (2015–2022, figures in thousands) and 9 Walmart 10-Ks (2015–2023, in millions).
+  - That gives **51 (filing, fiscal year) checks**, covering **21 distinct annual revenue figures**: Netflix FY2013–2022 and Walmart FY2013–2023. Most years are checked in more than one filing.
+  - All 51 checks find the companyfacts figure printed in the PDF text.
+  - Every match is the latest-filed value.
+- **Not independently checked.** The newest years (Netflix and Walmart after FY2022/23, and all of NVIDIA and UnitedHealth) have no filing PDFs in the repo.
+  - They come from the same selection logic, and `check.json` records the 10-K accession number behind each one, so they can be looked up.
+  - Examples: NVDA FY2025 $130,497M, UNH FY2023 $371,622M, NFLX FY2023 $33,723M, WMT FY2025 $680,985M.
+
+**Root cause of v1's wrong figures** (from v1's code and `data/financial_facts.json` at the `v1-prototype` tag; the same check reproduces it).
+- v1's parser took every inline-XBRL number in a 10-K's HTML. It ignored each number's context, which holds its period and any segment, and labelled all of them with the fiscal year of the *filing*.
+- When deduplicating by (company, concept, year), the last number in the document won. That is usually the oldest comparative column, or a segment or percentage figure.
+- Of v1's 27 revenue and net-income facts:
+  - **17** are real consolidated totals from **two years earlier**. For example, NVIDIA's "FY2024 / FY2025 / FY2026" revenues ($26,914M, $26,974M, $60,922M) are the real FY2022 / FY2023 / FY2024 figures, and UnitedHealth's "FY2025 net income $22,381M" is FY2023.
+  - **10** are not consolidated annual totals at all: Netflix "revenue" of 12.1 is a percentage, and UnitedHealth "revenue" of $494M is a single line item.
+  - **None** is right.
+- companyfacts exposes the same trap in its `fy` field: a FY2024 10-K reports FY2023 and FY2022 too, all with fy=2024.
+  - This module assigns years by each fact's own period end and keeps only annual periods. companyfacts itself holds only consolidated (non-segment) facts.
+  - The tests in `tests/test_companyfacts.py` cover the fiscal-year trap, quarter and year-to-date filtering, restatements, and the v1 explanation.

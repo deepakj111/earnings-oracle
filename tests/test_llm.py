@@ -117,3 +117,25 @@ def test_live_vertex_smoke() -> None:
         ["revenue"], model=s.embedding_model, task_type="RETRIEVAL_QUERY", dim=s.embedding_dim
     )
     assert len(vec) == s.embedding_dim
+
+
+def test_retries_are_counted_by_status(tmp_path: Path) -> None:
+    llm, _ = make_llm(tmp_path, failures=[429, 429, 503])
+    llm.generate("q", model="m")
+    assert llm.retries == {429: 2, 503: 1}
+
+
+def test_offline_serves_cache_and_refuses_misses(tmp_path: Path) -> None:
+    from finrag.llm import CacheMissError
+
+    llm, models = make_llm(tmp_path)
+    llm.generate("q", model="m")
+    llm.embed(["a"], model="e", task_type="RETRIEVAL_QUERY")
+    llm.offline = True
+    assert llm.generate("q", model="m").cached
+    assert llm.embed(["a"], model="e", task_type="RETRIEVAL_QUERY") == [[1.0, 1.0]]
+    with pytest.raises(CacheMissError):
+        llm.generate("new question", model="m")
+    with pytest.raises(CacheMissError):
+        llm.embed(["b"], model="e", task_type="RETRIEVAL_QUERY")
+    assert len(models.generate_calls) == 1 and len(models.embed_calls) == 1

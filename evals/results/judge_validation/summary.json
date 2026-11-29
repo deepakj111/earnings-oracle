@@ -1,0 +1,62 @@
+{
+  "labeler": "gemini-4-neon (high reasoning), outputs reviewed by the author; not independent human labels",
+  "labelled": 52,
+  "unlabelled": 0,
+  "agreement_in_sample": 0.9615,
+  "agreement_weighted_to_population": 0.951,
+  "human_agrees_when_judge_says": {
+    "incorrect": 0.9412,
+    "declined": 1.0,
+    "correct": 0.9474
+  },
+  "population_judge_labels": {
+    "correct": 169,
+    "incorrect": 18,
+    "declined": 16
+  },
+  "cohen_kappa": 0.9422,
+  "cohen_kappa_correct_vs_not": 0.9171,
+  "confusion_human_rows_judge_columns": {
+    "correct": {
+      "correct": 18,
+      "incorrect": 1,
+      "declined": 0
+    },
+    "incorrect": {
+      "correct": 1,
+      "incorrect": 16,
+      "declined": 0
+    },
+    "declined": {
+      "correct": 0,
+      "incorrect": 0,
+      "declined": 16
+    }
+  },
+  "human_label_counts": {
+    "incorrect": 17,
+    "declined": 16,
+    "correct": 19
+  },
+  "judge_label_counts": {
+    "incorrect": 17,
+    "declined": 16,
+    "correct": 19
+  },
+  "disagreements": [
+    {
+      "item": "f4dd84253c",
+      "run": "closed_book",
+      "human": "correct",
+      "judge": "incorrect",
+      "note": ""
+    },
+    {
+      "item": "57b41c058f",
+      "run": "oracle",
+      "human": "incorrect",
+      "judge": "correct",
+      "note": "Borderline: lists the 2018 Lion Air and 2019 Ethiopian Airlines lawsuits as ongoing proceedings with unestimable losses, but leads by stating Boeing says any legal proceeding 'will not have a material effect' (omitting the 'except for matters described' carve-out) and never confirms materiality."
+    }
+  ]
+}

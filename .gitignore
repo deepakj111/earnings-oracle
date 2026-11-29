@@ -23,3 +23,6 @@ htmlcov/
 .idea/
 .vscode/
 .DS_Store
+
+# Windows download metadata (alternate data streams copied into WSL)
+*:Zone.Identifier

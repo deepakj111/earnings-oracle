@@ -1,0 +1,270 @@
+{
+  "source": "evals/results/answers/fb_dev_answers",
+  "population": {
+    "correct": 169,
+    "incorrect": 18,
+    "declined": 16
+  },
+  "items": {
+    "32356a29dc": {
+      "run": "rag_w4000",
+      "question_id": "financebench_id_00080",
+      "judge_label": "incorrect"
+    },
+    "5b91801796": {
+      "run": "closed_book",
+      "question_id": "financebench_id_02049",
+      "judge_label": "declined"
+    },
+    "0f8a48eda4": {
+      "run": "closed_book",
+      "question_id": "financebench_id_00080",
+      "judge_label": "incorrect"
+    },
+    "c79dd30684": {
+      "run": "closed_book",
+      "question_id": "financebench_id_06272",
+      "judge_label": "correct"
+    },
+    "23a34f68ad": {
+      "run": "oracle",
+      "question_id": "financebench_id_01079",
+      "judge_label": "correct"
+    },
+    "e017ed848c": {
+      "run": "rag_w4000",
+      "question_id": "financebench_id_01351",
+      "judge_label": "correct"
+    },
+    "2d477add55": {
+      "run": "rag_w4000",
+      "question_id": "financebench_id_03029",
+      "judge_label": "correct"
+    },
+    "f2fbedcb43": {
+      "run": "closed_book",
+      "question_id": "financebench_id_01346",
+      "judge_label": "declined"
+    },
+    "45bab489f8": {
+      "run": "rag_w2000",
+      "question_id": "financebench_id_00460",
+      "judge_label": "incorrect"
+    },
+    "d720e7bd94": {
+      "run": "closed_book",
+      "question_id": "financebench_id_01163",
+      "judge_label": "correct"
+    },
+    "d4ae4e4656": {
+      "run": "rag_w2000",
+      "question_id": "financebench_id_00080",
+      "judge_label": "incorrect"
+    },
+    "041272b0ca": {
+      "run": "rag_w4000",
+      "question_id": "financebench_id_00302",
+      "judge_label": "declined"
+    },
+    "93ae5e7b38": {
+      "run": "oracle",
+      "question_id": "financebench_id_00566",
+      "judge_label": "correct"
+    },
+    "7a78f7bbcc": {
+      "run": "closed_book",
+      "question_id": "financebench_id_00283",
+      "judge_label": "declined"
+    },
+    "fa320ad643": {
+      "run": "rag_w2000",
+      "question_id": "financebench_id_00606",
+      "judge_label": "declined"
+    },
+    "851ada49d7": {
+      "run": "closed_book",
+      "question_id": "financebench_id_01858",
+      "judge_label": "incorrect"
+    },
+    "b0a38b12a9": {
+      "run": "closed_book",
+      "question_id": "financebench_id_03856",
+      "judge_label": "incorrect"
+    },
+    "f4dd84253c": {
+      "run": "closed_book",
+      "question_id": "financebench_id_00302",
+      "judge_label": "incorrect"
+    },
+    "243b5a52f8": {
+      "run": "oracle",
+      "question_id": "financebench_id_00606",
+      "judge_label": "declined"
+    },
+    "613a6b87fb": {
+      "run": "closed_book",
+      "question_id": "financebench_id_01981",
+      "judge_label": "correct"
+    },
+    "362fd15a5c": {
+      "run": "closed_book",
+      "question_id": "financebench_id_00460",
+      "judge_label": "incorrect"
+    },
+    "57b41c058f": {
+      "run": "oracle",
+      "question_id": "financebench_id_01091",
+      "judge_label": "correct"
+    },
+    "603475c75d": {
+      "run": "oracle",
+      "question_id": "financebench_id_00206",
+      "judge_label": "correct"
+    },
+    "dcd479974f": {
+      "run": "rag_w2000",
+      "question_id": "financebench_id_03029",
+      "judge_label": "correct"
+    },
+    "9da27aae5a": {
+      "run": "oracle",
+      "question_id": "financebench_id_00283",
+      "judge_label": "incorrect"
+    },
+    "3ac9299d33": {
+      "run": "closed_book",
+      "question_id": "financebench_id_01351",
+      "judge_label": "declined"
+    },
+    "bef8e9b42f": {
+      "run": "rag_w2000",
+      "question_id": "financebench_id_01091",
+      "judge_label": "correct"
+    },
+    "ba72b2c662": {
+      "run": "closed_book",
+      "question_id": "financebench_id_04171",
+      "judge_label": "declined"
+    },
+    "b0c1f35a32": {
+      "run": "closed_book",
+      "question_id": "financebench_id_00566",
+      "judge_label": "incorrect"
+    },
+    "addead4843": {
+      "run": "closed_book",
+      "question_id": "financebench_id_00585",
+      "judge_label": "incorrect"
+    },
+    "4361fe14bc": {
+      "run": "closed_book",
+      "question_id": "financebench_id_03471",
+      "judge_label": "incorrect"
+    },
+    "bafd2b9aa3": {
+      "run": "oracle",
+      "question_id": "financebench_id_00080",
+      "judge_label": "incorrect"
+    },
+    "023f916d25": {
+      "run": "rag_w2000",
+      "question_id": "financebench_id_00206",
+      "judge_label": "correct"
+    },
+    "29c30d0b04": {
+      "run": "closed_book",
+      "question_id": "financebench_id_00839",
+      "judge_label": "correct"
+    },
+    "1db2a46b32": {
+      "run": "rag_w4000",
+      "question_id": "financebench_id_01163",
+      "judge_label": "correct"
+    },
+    "f943e25f4c": {
+      "run": "closed_book",
+      "question_id": "financebench_id_10420",
+      "judge_label": "declined"
+    },
+    "bbb99e1c14": {
+      "run": "closed_book",
+      "question_id": "financebench_id_04254",
+      "judge_label": "declined"
+    },
+    "120e17ab3a": {
+      "run": "oracle",
+      "question_id": "financebench_id_00563",
+      "judge_label": "correct"
+    },
+    "1547206b3a": {
+      "run": "closed_book",
+      "question_id": "financebench_id_00723",
+      "judge_label": "correct"
+    },
+    "4029462931": {
+      "run": "closed_book",
+      "question_id": "financebench_id_00606",
+      "judge_label": "declined"
+    },
+    "37868c561d": {
+      "run": "closed_book",
+      "question_id": "financebench_id_02987",
+      "judge_label": "declined"
+    },
+    "244bce3d58": {
+      "run": "rag_w4000",
+      "question_id": "financebench_id_00222",
+      "judge_label": "correct"
+    },
+    "c5aedb2cfd": {
+      "run": "closed_book",
+      "question_id": "financebench_id_00299",
+      "judge_label": "incorrect"
+    },
+    "3ef7c9b46f": {
+      "run": "rag_w2000",
+      "question_id": "financebench_id_01244",
+      "judge_label": "correct"
+    },
+    "325028da02": {
+      "run": "rag_w2000",
+      "question_id": "financebench_id_03620",
+      "judge_label": "declined"
+    },
+    "2ed28374bb": {
+      "run": "rag_w4000",
+      "question_id": "financebench_id_00606",
+      "judge_label": "declined"
+    },
+    "1e6033f465": {
+      "run": "closed_book",
+      "question_id": "financebench_id_07507",
+      "judge_label": "incorrect"
+    },
+    "25a915a01f": {
+      "run": "rag_w4000",
+      "question_id": "financebench_id_00283",
+      "judge_label": "incorrect"
+    },
+    "5878aad86a": {
+      "run": "rag_w2000",
+      "question_id": "financebench_id_00302",
+      "judge_label": "declined"
+    },
+    "94230815e0": {
+      "run": "closed_book",
+      "question_id": "financebench_id_04700",
+      "judge_label": "correct"
+    },
+    "88c437a282": {
+      "run": "closed_book",
+      "question_id": "financebench_id_07661",
+      "judge_label": "incorrect"
+    },
+    "3b6874d179": {
+      "run": "closed_book",
+      "question_id": "financebench_id_04735",
+      "judge_label": "declined"
+    }
+  }
+}
