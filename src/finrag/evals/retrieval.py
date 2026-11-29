@@ -199,7 +199,7 @@ def main() -> None:
             summary_by_mode[mode] = summarize(rows)
 
         with (out_dir / "per_question.csv").open("w", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=list(all_rows[0]))
+            writer = csv.DictWriter(f, fieldnames=list(all_rows[0]), lineterminator="\n")
             writer.writeheader()
             writer.writerows(all_rows)
         summary = {
@@ -222,7 +222,7 @@ def main() -> None:
             "git": git_state(),
             "seconds": round(time.time() - started, 1),
         }
-        (out_dir / "summary.json").write_text(json.dumps(summary, indent=2))
+        (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
         line = " | ".join(
             f"{m}: hit@5 {s['hit@5']['mean']:.2f} hit@2000w {s['hit@2000w']['mean']:.2f}"
             for m, s in summary_by_mode.items()
