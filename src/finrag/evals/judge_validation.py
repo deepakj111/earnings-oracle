@@ -1,7 +1,7 @@
 """Check the LLM judge against human labels.
 
     python -m finrag.evals.judge_validation sample evals/results/answers/<config> -n 50
-    python -m finrag.evals.judge_validation score
+    python -m finrag.evals.judge_validation score --labeler "<who labelled>"
 
 `sample` writes evals/labels/judge_validation.csv: a blind sheet with the
 question, gold answer and candidate answer, in shuffled order, with no judge
@@ -77,7 +77,7 @@ def sample(results_dir: Path, n: int) -> None:
     print(f"wrote {len(items)} items to {SHEET} (fill in human_label: {', '.join(LABELS)})")
 
 
-def score() -> None:
+def score(labeler: str) -> None:
     key_data = json.loads(KEY.read_text())
     key, population = key_data["items"], key_data["population"]
     with SHEET.open(newline="", encoding="utf-8") as f:
@@ -120,6 +120,9 @@ def score() -> None:
         for j in sampled
     }
     summary = {
+        # Who produced human_label. Independent human labels are the stronger
+        # evidence; labels from another model measure cross-model agreement.
+        "labeler": labeler,
         "labelled": len(labelled),
         "unlabelled": len(rows) - len(labelled),
         "agreement_in_sample": round(
@@ -146,12 +149,17 @@ def main() -> None:
     s = sub.add_parser("sample")
     s.add_argument("results_dir", type=Path)
     s.add_argument("-n", type=int, default=50)
-    sub.add_parser("score")
+    sc = sub.add_parser("score")
+    sc.add_argument(
+        "--labeler",
+        required=True,
+        help='who produced the labels, e.g. "author, by hand" or "model X, reviewed by author"',
+    )
     args = parser.parse_args()
     if args.command == "sample":
         sample(args.results_dir, args.n)
     else:
-        score()
+        score(args.labeler)
 
 
 if __name__ == "__main__":

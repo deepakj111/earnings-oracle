@@ -327,7 +327,7 @@ So with a 4,000-word context, a reranker can add at most about 4 points, and it 
 | Retrieval, 2,000 words | 0.88 | 0.06 | 0.88 |
 | Retrieval, 4,000 words | 0.92 | 0.04 | 0.92 |
 
-These numbers are **provisional** until the judge is validated against human labels. A blind sheet of 52 answers is stratified by judge verdict and reweighted to the population when scored (`evals/judge_validation.py`).
+These numbers are **provisional.** Round-1 judge validation is cross-model agreement only (κ = 0.94, D-019). Independent human labels on test-split answers are still to come, and two gold answers are disputed (D-019).
 
 **Closed-book is high (0.59).** Closed-book answers quote exact figures (for example General Mills FY2020 free cash flow of $3,215.2M). Either the model knows widely published financials, or FinanceBench (public since late 2023) is in its training data. FinanceBench alone can't separate the two.
 - **Control:** the hand-verified EDGAR set uses FY2025–26 filings, newer than any model's training data. If closed-book falls there while retrieval holds, retrieval's value is not an artifact of contamination.
@@ -336,3 +336,29 @@ These numbers are **provisional** until the judge is validated against human lab
 **Provenance.** The GCP project was suspended before this run finished, but every answer was already cached. The results were rebuilt with `--offline`, which serves only cached responses. One of 204 answers had no cached verdict and is reported as unjudged.
 
 **Cost check.** Billing shows about ₹1,090 (~$13) spent on everything so far, including embedding all 358 filings. The runner's deliberately high estimate was about $17.
+
+---
+
+## D-019 Judge validation, round 1: cross-model agreement; gold disputes logged
+
+**What was measured.** 52 dev answers, sampled blind and stratified by judge verdict (19 correct, 17 incorrect, 16 declined), were labelled by `gemini-4-neon` (high reasoning). The author reviewed every label and note. **These are not independent human labels**, and the result is recorded as cross-model agreement (`evals/results/judge_validation/summary.json`, field `labeler`).
+
+**Result.**
+- Cohen's κ = 0.94 over three classes (0.92 for correct vs not).
+- Agreement is 0.96 in the sample and 0.95 reweighted to the full verdict mix (169 / 18 / 16).
+- The two raters agreed on 94% of the judge's "incorrect" verdicts, 100% of its "declined" and 95% of its "correct".
+- **The two disagreements are borderline, one in each direction:**
+  - Closed-book Pfizer PP&E: the yes/no conclusion is right but the supporting figures are wrong. The judge said incorrect, the labels said correct. The rubric's "reasoning must not contradict the gold answer" supports the judge.
+  - Oracle Boeing legal proceedings: the answer omits a materiality carve-out. The judge said correct, the labels said incorrect.
+- No rubric change: there is no systematic direction to correct.
+
+**What this does and doesn't show.**
+- It shows the judge is consistent with a second strong model on clear and borderline cases alike.
+- It does *not* rule out errors shared by both models. Both are Gemini, and models from the same family tend to share biases.
+- Independent validation comes next: about 30 **test-split** answers the author has not seen, labelled by hand and blind.
+
+**Gold disputes** (`evals/gold_disputes.csv`), found from the labelling notes and verified against the filings:
+- `financebench_id_00283` (Pfizer, Upjohn separation cost). The filing says about $700M total, of which about 90% has been incurred, so about **$70M** remains. The gold's 77.78 (700/9) is an arithmetic error.
+- `financebench_id_00080` (PayPal working capital). The gold's $1.6B uses a non-standard definition that excludes cash and investments. The standard measure is $57,517M − $45,101M = **$12,416M**, and the yes/no conclusion is unchanged.
+
+Results will be reported **raw** (FinanceBench as published) and **adjusted** (affected answers re-judged against the corrected gold). The adjusted numbers need a few judge calls and wait until API access returns.
