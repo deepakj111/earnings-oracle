@@ -143,7 +143,9 @@ Paired bootstrap differences (256 minus the alternative, 95% CI):
 
 **Why words rather than tokens.** Word counts are tokenizer-independent and easy to inspect. In these filings, one word is about 1.3–1.5 Gemini tokens.
 
-**Not yet tested.** Overlap, and whether 256 still wins in the shared 358-filing setting.
+**Under the evidence-level metric (D-014):** 256 vs whole page is +0.049 [−0.027, +0.123] in evidence MRR (a tie) and +0.078 [+0.020, +0.157] in evidence hit within 2,000 words, so the choice holds.
+
+**Not yet tested.** Overlap.
 
 ---
 
@@ -176,3 +178,43 @@ Paired bootstrap differences (256 minus the alternative, 95% CI):
 So exact company and year terms didn't make BM25 useful for picking the filing either.
 
 **What the shared setting does show.** Dense loses hit@5 −0.118 [−0.216, −0.039] and MRR −0.134 [−0.210, −0.070] compared with knowing the filing. The next experiment routes each question to its likely filings (company, fiscal period, form type) before searching.
+
+---
+
+## D-013 Route questions to filings by company and fiscal year
+
+**Decision.** In the shared index, search only the filings of the companies a question names, from the latest fiscal year mentioned or the year after. The rules live in `retrieve/route.py`: official names, filing-name forms, standard tickers and short names, and year forms such as FY2018, FY22 and "fiscal 2022". If no company is found, search everything. If a step finds nothing, keep the wider set.
+
+**Evidence.** Dev split, dense, 256-word chunks (`evals/results/retrieval/fb_dev_routing/`):
+
+| Routing | Strict hit@5 | Evidence hit@5 | Evidence MRR@20 | Filings searched (mean) | Right filing kept |
+|---|---|---|---|---|---|
+| None | 0.80 | 0.86 | 0.68 | 358 | 1.00 |
+| Company | 0.80 | 0.86 | 0.68 | 9.0 | 1.00 |
+| **Company + year** | **0.82** | **0.88** | **0.70** | **3.3** | 0.98 |
+| Company + year + quarter | 0.82 | 0.88 | 0.70 | 3.1 | 0.98 |
+| *Filing known (ceiling)* | *0.92* | *0.92* | *0.76* | *1* | *1.00* |
+
+- Company + year vs none: evidence MRR +0.023 [+0.005, +0.050] and strict MRR +0.036 [+0.008, +0.076]. The guardrail (evidence hit within 2,000 words) is unchanged.
+- Company + year vs the known-filing ceiling: evidence MRR −0.054 [−0.128, +0.009], no longer significantly different.
+- Routing by company alone changes nothing; dense retrieval already finds the right company.
+- The one routing miss: a Pfizer question about 2019 whose gold evidence is in the FY2021 10-K. The year window was not widened to catch it, since changing a rule for one dev question would be fitting the dev set.
+
+**Not tried: LLM-based routing.** The rules already keep the right filing for 50 of 51 dev questions, so a model could fix at most one, at the cost of an API call and latency per query. Revisit if end-to-end error analysis shows routing errors.
+
+---
+
+## D-014 Evidence-level retrieval metrics; primary metric fixed
+
+**Problem.** In the shared index, five dev questions that the known-filing search answered were "lost". Reading them showed the search had found the same evidence in a different filing:
+- AMD's annual report contains its 10-K word for word.
+- Ulta's 10-K repeats the income statement in its Q4 earnings release.
+- Two questions without a year were answerable from several years' filings.
+
+Strict page matching counts these as misses.
+
+**Decision.**
+- Report each retrieval metric twice. *Strict*: the exact gold page, comparable to other work. *Evidence-level*: any retrieved page containing at least 80% of the gold evidence snippet's distinct tokens (`evals/evidence.py`). Snippets with fewer than 15 distinct tokens fall back to the strict page.
+- From here on, the **primary retrieval metric is evidence-level MRR@20**, and **evidence-level hit within 2,000 words is a guardrail** that a change must not lower.
+
+**Honesty note.** D-010's keep rule referred to "the primary metric" without naming one, and this choice was made after the chunk-size, BM25 and routing experiments. Every earlier decision was rechecked under the new primary metric and none flips. For example, 256 vs 128-word chunks is +0.072 [+0.018, +0.131], and hybrid vs dense is −0.114 [−0.190, −0.051] with the filing known and −0.123 [−0.192, −0.054] across all 358.
