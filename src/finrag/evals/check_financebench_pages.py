@@ -11,21 +11,11 @@ offset should almost always be 0.
 
 from __future__ import annotations
 
-import re
 from collections import Counter
 
 from finrag.datasets.financebench import default_dir, load_questions, pdf_path
+from finrag.evals.metrics import coverage, tokens
 from finrag.ingest.pdf import load_or_parse
-
-_TOKEN = re.compile(r"[a-z0-9]+")
-
-
-def tokens(text: str) -> set[str]:
-    return set(_TOKEN.findall(text.lower()))
-
-
-def coverage(evidence: set[str], page: set[str]) -> float:
-    return len(evidence & page) / len(evidence) if evidence else 0.0
 
 
 def main() -> None:

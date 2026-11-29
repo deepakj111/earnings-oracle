@@ -52,3 +52,31 @@ def test_porcelain_paths_survive_a_stripped_first_line() -> None:
     status = " M docs/DECISIONS.md\n?? new.txt\nM  src/a.py"
     assert porcelain_paths(status) == ["docs/DECISIONS.md", "new.txt", "src/a.py"]
     assert porcelain_paths(status.strip()) == ["docs/DECISIONS.md", "new.txt", "src/a.py"]
+
+
+def test_evidence_matcher_accepts_duplicate_pages(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    import json
+
+    from finrag.datasets.financebench import Evidence
+    from finrag.evals.evidence import EvidenceMatcher
+
+    parsed = tmp_path / "parsed"
+    parsed.mkdir()
+    (tmp_path / "pdfs").mkdir()
+    statement = " ".join(f"word{i}" for i in range(40))
+    for name, texts in {
+        "A_10K": ["cover", statement],
+        "A_ANNUALREPORT": [statement + " extra", "unrelated text"],
+    }.items():
+        (tmp_path / "pdfs" / f"{name}.pdf").write_bytes(b"")
+        (parsed / f"{name}.jsonl").write_text(
+            "\n".join(json.dumps({"index": i, "text": t}) for i, t in enumerate(texts))
+        )
+    m = EvidenceMatcher(tmp_path)
+    ev = (Evidence("A_10K", 1, statement),)
+    assert m.relevant(("A_10K", 1), ev)  # the gold page itself
+    assert m.relevant(("A_ANNUALREPORT", 0), ev)  # same evidence in a duplicate filing
+    assert not m.relevant(("A_ANNUALREPORT", 1), ev)
+    short = (Evidence("A_10K", 1, "net sales 2022"),)  # too short: strict page only
+    assert m.relevant(("A_10K", 1), short)
+    assert not m.relevant(("A_ANNUALREPORT", 0), short)

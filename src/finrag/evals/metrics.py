@@ -9,9 +9,22 @@ pays for every word in its context window.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 
 PageRef = tuple[str, int]  # (doc_name, 0-based page)
+
+_TOKEN = re.compile(r"[a-z0-9]+")
+EVIDENCE_COVERAGE = 0.8  # share of evidence tokens a page must contain
+MIN_EVIDENCE_TOKENS = 15  # shorter snippets could match unrelated pages; use the gold page
+
+
+def tokens(text: str) -> set[str]:
+    return set(_TOKEN.findall(text.lower()))
+
+
+def coverage(evidence: set[str], page: set[str]) -> float:
+    return len(evidence & page) / len(evidence) if evidence else 0.0
 
 
 def first_relevant_rank(retrieved: Sequence[PageRef], gold: set[PageRef]) -> int | None:
