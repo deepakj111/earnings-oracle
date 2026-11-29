@@ -38,18 +38,26 @@ def cohen_kappa(a: list[str], b: list[str]) -> float:
 
 
 def sample(results_dir: Path, n: int) -> None:
+    """Stratified by judge verdict, so incorrect and declined answers (where judges
+    tend to err) are well represented; `score` reweights back to the real mix."""
     if SHEET.exists():
         raise SystemExit(f"{SHEET} exists; refusing to overwrite labels")
     rng = random.Random(SEED)  # noqa: S311 (reproducible sampling, not security)
-    runs = sorted(p for p in results_dir.iterdir() if (p / "answers.jsonl").exists())
-    per_run = max(1, n // len(runs))
+    pool: dict[str, list[tuple[str, dict]]] = {label: [] for label in LABELS}
+    for run_dir in sorted(p for p in results_dir.iterdir() if (p / "answers.jsonl").exists()):
+        for line in (run_dir / "answers.jsonl").open(encoding="utf-8"):
+            row = json.loads(line)
+            if row["label"] in pool:  # skip unjudged rows: nothing to compare against
+                pool[row["label"]].append((run_dir.name, row))
+    population = {label: len(rows) for label, rows in pool.items()}
+
+    quota = {label: min(n // len(LABELS), len(pool[label])) for label in LABELS}
+    quota["correct"] += n - sum(quota.values())  # fill any shortfall with correct answers
     items = []
-    for run_dir in runs:
-        rows = [json.loads(line) for line in (run_dir / "answers.jsonl").open(encoding="utf-8")]
-        rows = [r for r in rows if r["label"] != "unjudged"]  # nothing to compare against
-        for row in rng.sample(rows, min(per_run, len(rows))):
-            item_id = hashlib.sha256(f"{run_dir.name}:{row['id']}".encode()).hexdigest()[:10]
-            items.append((item_id, run_dir.name, row))
+    for label in LABELS:
+        for run, row in rng.sample(pool[label], min(quota[label], len(pool[label]))):
+            item_id = hashlib.sha256(f"{run}:{row['id']}".encode()).hexdigest()[:10]
+            items.append((item_id, run, row))
     rng.shuffle(items)
 
     SHEET.parent.mkdir(parents=True, exist_ok=True)
@@ -62,12 +70,16 @@ def sample(results_dir: Path, n: int) -> None:
         item_id: {"run": run, "question_id": row["id"], "judge_label": row["label"]}
         for item_id, run, row in items
     }
-    KEY.write_text(json.dumps({"source": str(results_dir), "items": key}, indent=2) + "\n")
+    KEY.write_text(
+        json.dumps({"source": str(results_dir), "population": population, "items": key}, indent=2)
+        + "\n"
+    )
     print(f"wrote {len(items)} items to {SHEET} (fill in human_label: {', '.join(LABELS)})")
 
 
 def score() -> None:
-    key = json.loads(KEY.read_text())["items"]
+    key_data = json.loads(KEY.read_text())
+    key, population = key_data["items"], key_data["population"]
     with SHEET.open(newline="", encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f)]
     labelled = [r for r in rows if r["human_label"].strip()]
@@ -94,10 +106,28 @@ def score() -> None:
         for r, h, j in zip(labelled, human, judge, strict=True)
         if h != j
     ]
+    # Items were sampled per judge verdict; weight each by how common its verdict is
+    # in the full set of answers, so overall agreement reflects the real mix.
+    sampled = Counter(judge)
+    weights = [population[j] / sampled[j] for j in judge]
+    weighted_agreement = sum(
+        w for w, h, j in zip(weights, human, judge, strict=True) if h == j
+    ) / sum(weights)
+    per_verdict = {
+        j: round(
+            sum(1 for h, jj in zip(human, judge, strict=True) if jj == j and h == j) / sampled[j], 4
+        )
+        for j in sampled
+    }
     summary = {
         "labelled": len(labelled),
         "unlabelled": len(rows) - len(labelled),
-        "agreement": round(sum(h == j for h, j in zip(human, judge, strict=True)) / len(human), 4),
+        "agreement_in_sample": round(
+            sum(h == j for h, j in zip(human, judge, strict=True)) / len(human), 4
+        ),
+        "agreement_weighted_to_population": round(weighted_agreement, 4),
+        "human_agrees_when_judge_says": per_verdict,
+        "population_judge_labels": population,
         "cohen_kappa": round(cohen_kappa(human, judge), 4),
         "cohen_kappa_correct_vs_not": round(cohen_kappa(*as_binary), 4),
         "confusion_human_rows_judge_columns": confusion,
@@ -107,7 +137,7 @@ def score() -> None:
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(summary, indent=2) + "\n")
-    print(json.dumps({k: summary[k] for k in list(summary)[:6]}, indent=2))
+    print(json.dumps({k: summary[k] for k in list(summary)[:9]}, indent=2))
 
 
 def main() -> None:
