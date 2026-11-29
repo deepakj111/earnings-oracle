@@ -263,3 +263,26 @@ Paired differences in evidence MRR against no reranker:
 These models were trained on MS MARCO web passages, which answer in sentences, not tables.
 
 **Revisit condition.** Any reranker considered later (Vertex Ranking API, a Gemini listwise reranker, a larger or finance-tuned model) must first show it does not demote statement tables. Metric-question MRR against the no-reranker baseline is the specific check.
+
+---
+
+## D-016 Final retrieval setup and its one-time test-split result
+
+**Setup** (chosen on dev only): dense retrieval with `gemini-embedding-001` (768 dimensions) over 256-word page-bounded chunks, company + fiscal-year routing, no BM25, no reranker.
+
+**Test split, run once** (99 questions never used for any decision; `evals/results/retrieval/fb_test_*`):
+
+| Setting | Evidence hit@5 | Evidence MRR@20 | Strict hit@5 | Strict MRR@20 | Evidence hit within 2,000 words |
+|---|---|---|---|---|---|
+| Filing known (ceiling) | 0.97 | 0.69 | 0.96 | 0.67 | 0.98 |
+| **All 358 filings, routed** | **0.92** [0.86, 0.97] | **0.63** [0.56, 0.70] | **0.88** | **0.59** | **0.94** |
+| All 358 filings, no routing | 0.90 | 0.61 | 0.84 | 0.56 | 0.94 |
+
+- **Routing's gain replicates on test.** Evidence MRR +0.025 [+0.007, +0.049], against +0.023 on dev.
+- **A gap to the ceiling remains.** Evidence MRR −0.060 [−0.098, −0.028]. On dev this gap was not significant; with nearly twice the questions, the test set can see it.
+
+**Error analysis (test, after the run; nothing changed as a result).**
+- **3 of 99 questions name no company** (Best Buy, Foot Locker and Ulta questions that assume the filing is given). The router correctly searches all 358 filings for these. That raises the mean number of filings searched to 14; the median stays small.
+- **1 question was routed away from its evidence:** "Is growth in JnJ's adjusted EPS expected to accelerate in FY2023?" The gold page is in the FY2022 Q4 earnings release, because guidance for a year is published in the previous year's filings. The year window (stated year to year + 1) misses forward-looking questions.
+
+A fix would add the prior year when the question is forward-looking ("expected", "guidance", "outlook"). It is **not** applied, because changing the router after seeing test results would invalidate the test set. Candidate fixes will be validated on the hand-verified EDGAR question set instead.
