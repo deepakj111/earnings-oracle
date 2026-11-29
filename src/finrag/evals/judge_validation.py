@@ -20,6 +20,7 @@ import json
 import random
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 LABELS = ("correct", "incorrect", "declined")
 SHEET = Path("evals/labels/judge_validation.csv")
@@ -37,6 +38,37 @@ def cohen_kappa(a: list[str], b: list[str]) -> float:
     return 1.0 if expected == 1 else (observed - expected) / (1 - expected)
 
 
+def quotas(population: dict[str, int], n: int) -> dict[str, int]:
+    """Items to sample per judge verdict: an equal share each, capped by what exists.
+
+    Any shortfall goes to "correct", the most common verdict, and is again capped,
+    so the sheet can be smaller than n only if there are fewer than n answers.
+    """
+    quota = {label: min(n // len(LABELS), population.get(label, 0)) for label in LABELS}
+    quota["correct"] = min(quota["correct"] + n - sum(quota.values()), population.get("correct", 0))
+    return quota
+
+
+def agreement(human: list[str], judge: list[str], population: dict[str, int]) -> dict[str, Any]:
+    """Human-judge agreement on a sample stratified by judge verdict.
+
+    Each item is weighted by how common its judge verdict is in the full set of
+    answers (population count / sampled count), so the weighted figure estimates
+    agreement over the real verdict mix rather than the stratified sample.
+    """
+    sampled = Counter(judge)
+    weights = [population[j] / sampled[j] for j in judge]
+    pairs = list(zip(human, judge, strict=True))
+    weighted = sum(w for w, (h, j) in zip(weights, pairs, strict=True) if h == j) / sum(weights)
+    return {
+        "agreement_in_sample": round(sum(h == j for h, j in pairs) / len(pairs), 4),
+        "agreement_weighted_to_population": round(weighted, 4),
+        "human_agrees_when_judge_says": {
+            v: round(sum(1 for h, j in pairs if j == v and h == v) / sampled[v], 4) for v in sampled
+        },
+    }
+
+
 def sample(results_dir: Path, n: int) -> None:
     """Stratified by judge verdict, so incorrect and declined answers (where judges
     tend to err) are well represented; `score` reweights back to the real mix."""
@@ -51,11 +83,10 @@ def sample(results_dir: Path, n: int) -> None:
                 pool[row["label"]].append((run_dir.name, row))
     population = {label: len(rows) for label, rows in pool.items()}
 
-    quota = {label: min(n // len(LABELS), len(pool[label])) for label in LABELS}
-    quota["correct"] += n - sum(quota.values())  # fill any shortfall with correct answers
+    quota = quotas(population, n)
     items = []
     for label in LABELS:
-        for run, row in rng.sample(pool[label], min(quota[label], len(pool[label]))):
+        for run, row in rng.sample(pool[label], quota[label]):
             item_id = hashlib.sha256(f"{run}:{row['id']}".encode()).hexdigest()[:10]
             items.append((item_id, run, row))
     rng.shuffle(items)
@@ -106,30 +137,13 @@ def score(labeler: str) -> None:
         for r, h, j in zip(labelled, human, judge, strict=True)
         if h != j
     ]
-    # Items were sampled per judge verdict; weight each by how common its verdict is
-    # in the full set of answers, so overall agreement reflects the real mix.
-    sampled = Counter(judge)
-    weights = [population[j] / sampled[j] for j in judge]
-    weighted_agreement = sum(
-        w for w, h, j in zip(weights, human, judge, strict=True) if h == j
-    ) / sum(weights)
-    per_verdict = {
-        j: round(
-            sum(1 for h, jj in zip(human, judge, strict=True) if jj == j and h == j) / sampled[j], 4
-        )
-        for j in sampled
-    }
     summary = {
         # Who produced human_label. Independent human labels are the stronger
         # evidence; labels from another model measure cross-model agreement.
         "labeler": labeler,
         "labelled": len(labelled),
         "unlabelled": len(rows) - len(labelled),
-        "agreement_in_sample": round(
-            sum(h == j for h, j in zip(human, judge, strict=True)) / len(human), 4
-        ),
-        "agreement_weighted_to_population": round(weighted_agreement, 4),
-        "human_agrees_when_judge_says": per_verdict,
+        **agreement(human, judge, population),
         "population_judge_labels": population,
         "cohen_kappa": round(cohen_kappa(human, judge), 4),
         "cohen_kappa_correct_vs_not": round(cohen_kappa(*as_binary), 4),
