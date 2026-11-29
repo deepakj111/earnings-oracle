@@ -362,3 +362,21 @@ These numbers are **provisional.** Round-1 judge validation is cross-model agree
 - `financebench_id_00080` (PayPal working capital). The gold's $1.6B uses a non-standard definition that excludes cash and investments. The standard measure is $57,517M − $45,101M = **$12,416M**, and the yes/no conclusion is unchanged.
 
 Results will be reported **raw** (FinanceBench as published) and **adjusted** (affected answers re-judged against the corrected gold). The adjusted numbers need a few judge calls and wait until API access returns.
+
+---
+
+## D-020 Reported figures from SEC companyfacts, with the fiscal-year trap handled
+
+**Decision.** Numeric gold answers for the NVDA / WMT / NFLX / UNH question set, and any numeric-lookup tool, come from SEC's XBRL `companyfacts` API (`facts/companyfacts.py`), not from parsing filings.
+
+**How values are selected.**
+- **Fiscal year = the calendar year the period ends in.** That matches all four companies' labels; NVIDIA's and Walmart's years end in late January.
+- **Flow items** (revenue, net income) keep only periods of 330–400 days, which excludes quarters and year-to-date figures.
+- **Among annual filings, the most recently filed value wins,** to pick up restatements.
+
+**Check.** Revenue for three fiscal years per company matches the companies' reported totals in all 12 cases (for example NVDA FY2025 $130,497M, UNH FY2023 $371,622M, NFLX FY2023 $33,723M, WMT FY2025 $680,985M).
+
+**Root cause of v1's wrong figures.**
+- v1 labelled each fact with the fiscal year of the *filing* it came from (the `fy` field). A 10-K also reports the two prior years as comparatives, so those figures inherited the newest filing's year.
+- Its NVIDIA "FY2024 / FY2025 / FY2026" revenues ($26,914M, $26,974M, $60,922M) are the real FY2022 / FY2023 / FY2024 figures, shifted by two years. UnitedHealth's "FY2025 net income $22,381M" is really FY2023.
+- The tests in `tests/test_companyfacts.py` encode this trap, along with quarter/YTD filtering and restatements.
