@@ -286,3 +286,21 @@ These models were trained on MS MARCO web passages, which answer in sentences, n
 - **1 question was routed away from its evidence:** "Is growth in JnJ's adjusted EPS expected to accelerate in FY2023?" The gold page is in the FY2022 Q4 earnings release, because guidance for a year is published in the previous year's filings. The year window (stated year to year + 1) misses forward-looking questions.
 
 A fix would add the prior year when the question is forward-looking ("expected", "guidance", "outlook"). It is **not** applied, because changing the router after seeing test results would invalidate the test set. Candidate fixes will be validated on the hand-verified EDGAR question set instead.
+
+---
+
+## D-017 No further reranker experiments before generation
+
+**Decision.** Don't test Gemini listwise reranking or larger open rerankers now. Move on to answer generation, and let its error analysis decide whether reranking returns.
+
+**Why.** The generator needs the evidence *in its context*, not at rank 1. On the test split, the final retrieval setup includes the evidence for:
+- 44% of questions with the top chunk only
+- 92% with the top 5 chunks
+- 94% within 2,000 words
+- **96% within 4,000 words** (about 5–6k tokens, which Gemini reads cheaply)
+
+So with a 4,000-word context, a reranker can add at most about 4 points, and it must not disturb the 96% already covered, which the open cross-encoders failed to do (D-015). The candidates also have costs:
+- Gemini listwise reranking adds a ~16k-token call and seconds of latency to every query.
+- Large open rerankers need PyTorch and are slow on CPU, and like the MS MARCO models they were trained mostly on prose.
+
+**Revisit when** generation error analysis attributes a meaningful share of wrong answers to evidence outside the context, or when a smaller context is needed for latency or cost. Gemini listwise would be tried first, gated on not lowering metric-question MRR (D-015). Context size (2,000 vs 4,000 words) is tested directly as a generation ablation.
