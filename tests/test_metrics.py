@@ -44,3 +44,11 @@ def test_split_is_stratified_and_stable() -> None:
     assert split(list(reversed(qs))) == s
     for t in ("a", "b", "c"):
         assert sum(1 for q in qs if q.question_type == t and s[q.id] == "dev") == 17
+
+
+def test_porcelain_paths_survive_a_stripped_first_line() -> None:
+    from finrag.evals.retrieval import porcelain_paths
+
+    status = " M docs/DECISIONS.md\n?? new.txt\nM  src/a.py"
+    assert porcelain_paths(status) == ["docs/DECISIONS.md", "new.txt", "src/a.py"]
+    assert porcelain_paths(status.strip()) == ["docs/DECISIONS.md", "new.txt", "src/a.py"]

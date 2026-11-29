@@ -65,8 +65,16 @@ def git_state() -> dict[str, Any]:
 
     # Paths with uncommitted changes; the runner's own result files don't count.
     status = run("status", "--porcelain", "--", ".", ":(exclude)evals/results")
-    uncommitted = sorted(line[3:] for line in status.splitlines())
-    return {"commit": run("rev-parse", "HEAD"), "uncommitted": uncommitted}
+    return {"commit": run("rev-parse", "HEAD"), "uncommitted": porcelain_paths(status)}
+
+
+def porcelain_paths(status: str) -> list[str]:
+    """Paths from `git status --porcelain` output ("XY path" per line).
+
+    Split rather than slice: the status column can start with a space that
+    surrounding code may already have stripped.
+    """
+    return sorted(line.split(maxsplit=1)[1] for line in status.splitlines() if line.strip())
 
 
 def load_corpus(scope: str) -> tuple[dict[str, list[Page]], dict[str, DocInfo], list[str]]:

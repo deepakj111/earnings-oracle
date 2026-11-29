@@ -147,9 +147,9 @@ Paired bootstrap differences (256 minus the alternative, 95% CI):
 
 ---
 
-## D-012 BM25 and hybrid search: rejected for single-filing retrieval
+## D-012 BM25 and hybrid search: rejected
 
-**Decision.** Use dense retrieval alone when the filing is known. Keep the finance analyzer for any BM25 use. Re-test hybrid search in the shared setting before deciding there.
+**Decision.** Use dense retrieval alone, both when the filing is known and in the shared 358-filing index. The finance analyzer stays as the BM25 analyzer, in case BM25 is revisited.
 
 **Evidence.** Dev split, 256-word chunks (`evals/results/retrieval/fb_dev_bm25/`):
 
@@ -168,4 +168,11 @@ Paired bootstrap differences (256 minus the alternative, 95% CI):
 - **Vocabulary mismatch.** Metric questions use standard names ("capital expenditure"), while statements use line-item labels ("Purchases of property, plant and equipment").
 - **Shared vocabulary within a filing.** Once the filing is fixed, every page shares the company's terms, so exact matching has little left to discriminate.
 
-**Revisit** in the shared setting, where exact company and year terms may help find the right filing among 358.
+**Shared setting** (all 358 filings, no filter; `evals/results/retrieval/fb_dev_shared/`):
+- Dense: hit@5 0.80, MRR 0.59, right filing in the top 5 for 0.92 of questions.
+- BM25 alone: hit@5 0.10, and only 0.35 found the right filing in its top 5.
+- The best hybrid (BM25 weight 0.25) is still worse than dense on ranking: MRR −0.119 [−0.209, −0.031]. Its gain at finding the right filing, +0.020 [0.000, +0.059], is within noise.
+
+So exact company and year terms didn't make BM25 useful for picking the filing either.
+
+**What the shared setting does show.** Dense loses hit@5 −0.118 [−0.216, −0.039] and MRR −0.134 [−0.210, −0.070] compared with knowing the filing. The next experiment routes each question to its likely filings (company, fiscal period, form type) before searching.
