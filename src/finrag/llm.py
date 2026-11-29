@@ -42,6 +42,10 @@ def _unpack(packed: str) -> list[float]:
     return array("f", base64.b64decode(packed)).tolist()
 
 
+class CacheMissError(RuntimeError):
+    """Raised in offline mode when a request isn't in the cache."""
+
+
 @dataclass(frozen=True)
 class Completion:
     text: str
@@ -59,12 +63,14 @@ class LLM:
         namespace: str = "default",
         max_retries: int = 5,
         base_delay: float = 2.0,
+        offline: bool = False,
     ) -> None:
         self._injected_client = client
         self._clients: dict[str, Any] = {}
         self._clients_lock = threading.Lock()
         self._cache = cache
         self.namespace = namespace
+        self.offline = offline  # serve only from the cache; never call the API
         self._max_retries = max_retries
         self._base_delay = base_delay
         self.embedded_chars = 0  # characters actually sent for embedding (cache misses)
@@ -108,6 +114,8 @@ class LLM:
         key = request_key(self.namespace, payload)
         if self._cache is not None and (hit := self._cache.get(key)) is not None:
             return Completion(**{**hit, "cached": True})
+        if self.offline:
+            raise CacheMissError(f"offline: no cached response for {model} ({self.namespace})")
 
         config = types.GenerateContentConfig(
             system_instruction=system,
@@ -176,6 +184,8 @@ class LLM:
             else:
                 todo.append(i)
 
+        if todo and self.offline:
+            raise CacheMissError(f"offline: {len(todo)} texts not in the embedding cache")
         batches: list[list[int]] = []
         current: list[int] = []
         current_tokens = 0

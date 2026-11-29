@@ -209,6 +209,7 @@ def main() -> None:
     single_doc = spec["setting"] == "single_doc"
     scope = "question_docs" if single_doc else "all_docs"
 
+    git = git_state()  # captured before any run, so later edits can't change it
     matcher = EvidenceMatcher(default_dir())
     questions = load_questions()
     assignment = split(questions)
@@ -284,7 +285,7 @@ def main() -> None:
                     fresh_chars / 3 / 1e6 * EMBEDDING_PRICE_PER_M_TOKENS, 2
                 ),  # 3 chars/token is a deliberately high token estimate
             },
-            "git": git_state(),
+            "git": git,
             "seconds": round(time.time() - started, 1),
         }
         (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")

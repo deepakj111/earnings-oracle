@@ -80,3 +80,15 @@ def test_evidence_matcher_accepts_duplicate_pages(tmp_path) -> None:  # type: ig
     short = (Evidence("A_10K", 1, "net sales 2022"),)  # too short: strict page only
     assert m.relevant(("A_10K", 1), short)
     assert not m.relevant(("A_ANNUALREPORT", 0), short)
+
+
+def test_cohen_kappa() -> None:
+    from finrag.evals.judge_validation import cohen_kappa
+
+    assert cohen_kappa(["a", "b", "a", "b"], ["a", "b", "a", "b"]) == 1.0
+    # Observed agreement 0.5 equals chance agreement 0.5 -> kappa 0.
+    assert cohen_kappa(["a", "a", "b", "b"], ["a", "b", "a", "b"]) == 0.0
+    # Textbook example: 70% observed, 50% expected -> 0.4.
+    a = ["y"] * 25 + ["n"] * 25
+    b = ["y"] * 20 + ["n"] * 5 + ["y"] * 10 + ["n"] * 15
+    assert abs(cohen_kappa(a, b) - 0.4) < 1e-9

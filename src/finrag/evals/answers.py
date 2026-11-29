@@ -38,12 +38,12 @@ from finrag.datasets.financebench import (
     split,
 )
 from finrag.evals.evidence import EvidenceMatcher
-from finrag.evals.judge import JUDGE_VERSION, judge
+from finrag.evals.judge import JUDGE_VERSION, Verdict, judge
 from finrag.evals.retrieval import get_index, git_state, make_router
 from finrag.evals.stats import bootstrap_ci
 from finrag.generate.answer import PROMPT_VERSION, Excerpt, answer_question
 from finrag.ingest.pdf import load_or_parse
-from finrag.llm import LLM
+from finrag.llm import LLM, CacheMissError
 from finrag.retrieve.index import Index, IndexConfig
 from finrag.retrieve.search import dense_search
 
@@ -140,17 +140,20 @@ def evaluate_question(
         model=run.get("model", s.generation_model),
         thinking_budget=run.get("thinking_budget"),
     )
-    verdict = judge(
-        judge_llm, q.question, q.answer, q.justification, answer.text, model=s.judge_model
-    )
+    try:
+        verdict: Verdict | None = judge(
+            judge_llm, q.question, q.answer, q.justification, answer.text, model=s.judge_model
+        )
+    except CacheMissError:
+        verdict = None  # offline and never judged; excluded from accuracy, counted
     in_context = any(matcher.relevant((e.doc_name, e.page), q.evidence) for e in excerpts)
     cites_evidence = any(matcher.relevant(p, q.evidence) for p in answer.cited_pages)
     return {
         "id": q.id,
         "question_type": q.question_type,
-        "label": verdict.label,
-        "correct": 1.0 if verdict.label == "correct" else 0.0,
-        "declined": 1.0 if verdict.label == "declined" else 0.0,
+        "label": verdict.label if verdict else "unjudged",
+        "correct": 1.0 if verdict and verdict.label == "correct" else 0.0,
+        "declined": 1.0 if verdict and verdict.label == "declined" else 0.0,
         "evidence_in_context": 1.0 if in_context else 0.0,
         "cites_evidence": 1.0 if cites_evidence else 0.0,
         "context_words": sum(len(e.text.split()) for e in excerpts),
@@ -159,18 +162,19 @@ def evaluate_question(
         "parse_failed": answer.parse_failed,
         "gen_input_tokens": answer.input_tokens,
         "gen_output_tokens": answer.output_tokens,
-        "judge_input_tokens": verdict.input_tokens,
-        "judge_output_tokens": verdict.output_tokens,
+        "judge_input_tokens": verdict.input_tokens if verdict else 0,
+        "judge_output_tokens": verdict.output_tokens if verdict else 0,
         "question": q.question,
         "gold": q.answer,
         "answer": answer.text,
         "cited_pages": answer.cited_pages,
-        "judge_reason": verdict.reason,
+        "judge_reason": verdict.reason if verdict else "",
     }
 
 
-def summarize(rows: list[dict[str, Any]], model: str, judge_model: str) -> dict[str, Any]:
-    out: dict[str, Any] = {"n": len(rows)}
+def summarize(all_rows: list[dict[str, Any]], model: str, judge_model: str) -> dict[str, Any]:
+    rows = [r for r in all_rows if r["label"] != "unjudged"]
+    out: dict[str, Any] = {"n": len(rows), "unjudged": len(all_rows) - len(rows)}
     for m in ("correct", "declined", "evidence_in_context", "cites_evidence"):
         values = [r[m] for r in rows]
         lo, hi = bootstrap_ci(values)
@@ -208,16 +212,22 @@ def main() -> None:
     parser.add_argument("config", type=Path)
     parser.add_argument("--limit", type=int, default=None, help="first N questions (smoke test)")
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument(
+        "--offline", action="store_true", help="use cached responses only; never call the API"
+    )
     args = parser.parse_args()
     spec = tomllib.loads(args.config.read_text())
 
     s = get_settings()
     cache = ResponseCache(s.cache_path)
-    embed_llm = LLM(cache=cache, namespace="embeddings")
-    judge_llm = LLM(cache=cache, namespace=f"judge:{JUDGE_VERSION}:{s.judge_model}")
+    embed_llm = LLM(cache=cache, namespace="embeddings", offline=args.offline)
+    judge_llm = LLM(
+        cache=cache, namespace=f"judge:{JUDGE_VERSION}:{s.judge_model}", offline=args.offline
+    )
     contexts = ContextBuilder(embed_llm)
     matcher = EvidenceMatcher(default_dir())
 
+    git = git_state()  # captured before any run, so later edits can't change it
     questions = load_questions()
     assignment = split(questions)
     questions = [q for q in questions if assignment[q.id] == spec["split"]][: args.limit]
@@ -226,7 +236,11 @@ def main() -> None:
         started = time.time()
         judge_llm.retries = {}  # count per run
         repeat = int(run.get("repeat", 0))
-        gen_llm = LLM(cache=cache, namespace=f"answers:{args.config.stem}:{run['name']}:r{repeat}")
+        gen_llm = LLM(
+            cache=cache,
+            namespace=f"answers:{args.config.stem}:{run['name']}:r{repeat}",
+            offline=args.offline,
+        )
         task = partial(
             evaluate_question,
             run=run,
@@ -245,9 +259,10 @@ def main() -> None:
             "versions": {"prompt": PROMPT_VERSION, "judge": JUDGE_VERSION},
             "questions": len(questions),
             "results": results,
-            "git": git_state(),
+            "git": git,
             "seconds": round(time.time() - started, 1),
             "api_retries": {"generation": dict(gen_llm.retries), "judge": dict(judge_llm.retries)},
+            "offline": args.offline,
         }
         suffix = f"_first{args.limit}" if args.limit else ""
         out_dir = RESULTS_DIR / (args.config.stem + suffix) / run["name"]
