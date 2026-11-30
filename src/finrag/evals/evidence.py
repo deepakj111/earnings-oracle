@@ -11,6 +11,7 @@ meaningful fall back to the strict gold page.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
 
@@ -26,13 +27,22 @@ from finrag.ingest.pdf import load_or_parse
 
 
 class EvidenceMatcher:
-    def __init__(self, root: Path) -> None:
+    """`pages` reads a document's page texts; by default, FinanceBench's parsed PDFs.
+    The EDGAR datasets pass their own reader, since their filings are HTML."""
+
+    def __init__(self, root: Path, pages: Callable[[str], list[str]] | None = None) -> None:
         self._root = root
+        self._pages = pages or self._financebench_pages
+
+    def _financebench_pages(self, doc_name: str) -> list[str]:
+        return [
+            p.text for p in load_or_parse(pdf_path(doc_name, self._root), self._root / "parsed")
+        ]
 
     @lru_cache(maxsize=200_000)  # noqa: B019 (one long-lived matcher per run)
     def _page_tokens(self, doc_name: str, page: int) -> frozenset[str]:
-        pages = load_or_parse(pdf_path(doc_name, self._root), self._root / "parsed")
-        return frozenset(tokens(pages[page].text)) if page < len(pages) else frozenset()
+        pages = self._pages(doc_name)
+        return frozenset(tokens(pages[page])) if page < len(pages) else frozenset()
 
     def relevant(self, ref: PageRef, evidence: tuple[Evidence, ...]) -> bool:
         for ev in evidence:

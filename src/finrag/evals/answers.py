@@ -302,7 +302,9 @@ def main() -> None:
     )
     dataset = spec.get("dataset", "financebench")
     contexts = ContextBuilder(embed_llm, dataset)
-    matcher = EvidenceMatcher(default_dir())
+    # EDGAR filings are HTML: evidence matching reads their pages through the same builder.
+    edgar_pages = contexts.pages if dataset != "financebench" else None
+    matcher = EvidenceMatcher(default_dir(), pages=edgar_pages)
 
     git = git_state()  # captured before any run, so later edits can't change it
     numeric: dict[str, NumericQuestion] | None = None

@@ -8,6 +8,7 @@ from pathlib import Path
 from finrag.datasets.edgar_narrative import (
     FIELDS,
     Candidate,
+    as_question,
     check_candidate,
     load_candidates,
     verified_questions,
@@ -72,3 +73,18 @@ def test_every_quote_line_must_be_on_an_evidence_page() -> None:
     assert check_candidate(one_missing, PAGES) == [
         "quote not found on pages [1]: 'in 40 countries'"
     ]
+
+
+def test_evidence_matching_reads_edgar_pages_for_non_gold_pages(tmp_path: Path) -> None:
+    from finrag.evals.evidence import EvidenceMatcher
+
+    quote = (  # long enough (15+ distinct tokens) for snippet coverage, not just the gold page
+        "As of the end of fiscal year 2026, we had approximately 42,000 employees in 38 "
+        "countries; 31,000 were engaged in research and development"
+    )
+    pages = {"NVIDIA_2026_10K": ["Cover", "Other text", f"Human capital. We had {quote}."]}
+    matcher = EvidenceMatcher(tmp_path / "no-financebench-here", pages=pages.__getitem__)
+    [q] = [as_question(candidate(quote=quote, evidence_pages=(1,))) for _ in range(1)]
+    assert matcher.relevant(("NVIDIA_2026_10K", 1), q.evidence)  # the gold page
+    assert matcher.relevant(("NVIDIA_2026_10K", 2), q.evidence)  # same passage, other page
+    assert not matcher.relevant(("NVIDIA_2026_10K", 0), q.evidence)
