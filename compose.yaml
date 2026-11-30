@@ -1,0 +1,43 @@
+# Local stack: the API and the Streamlit page.
+#
+#   docker compose up --build          # replay mode: no cloud credentials needed
+#   open http://localhost:8501
+#
+# Replay mode answers from the response cache only, here the dev answers the
+# eval produced (FINRAG_API_NAMESPACE), so the example questions work offline.
+# For live answers from Vertex AI, add the override file, which mounts your
+# gcloud application-default credentials:
+#
+#   docker compose -f compose.yaml -f compose.live.yaml up --build
+#
+# Ports bind to localhost only: the API has no authentication.
+services:
+  api:
+    build: .
+    image: earnings-oracle:local
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      FINRAG_API_SCOPE: ${FINRAG_API_SCOPE:-all_docs}
+      FINRAG_API_OFFLINE: "true"
+      FINRAG_API_NAMESPACE: ${FINRAG_API_NAMESPACE:-answers:fb_dev_answers:rag_w4000:r0}
+    volumes:
+      - ./data:/app/data  # read-write: the response cache is a SQLite file
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 90s  # loading the 358-filing index takes ~15 s
+
+  ui:
+    image: earnings-oracle:local
+    command: ["streamlit", "run", "src/finrag/ui.py", "--server.address=0.0.0.0",
+              "--server.port=8501", "--server.headless=true"]
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      FINRAG_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
