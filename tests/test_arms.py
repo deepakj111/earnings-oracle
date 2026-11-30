@@ -4,12 +4,12 @@ paired comparison with its keep rule."""
 from __future__ import annotations
 
 import json
-import threading
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
+from finrag import pipeline
 from finrag.datasets.financebench import Question
 from finrag.evals import answers
 from finrag.evals.answers import arm_applied, retrieval_query
@@ -151,12 +151,11 @@ def test_routing_ignores_the_rewritten_query(monkeypatch: pytest.MonkeyPatch) ->
             seen["embedded"] = texts[0]
             return [[1.0]]
 
+    monkeypatch.setattr(pipeline, "companies", lambda scope: {})
     builder = answers.ContextBuilder.__new__(answers.ContextBuilder)
-    builder.llm = Embedder()  # type: ignore[assignment]
-    builder.companies = {}
-    builder._retriever = (index, Router())  # type: ignore[assignment]
-    builder._retriever_lock = threading.Lock()
-    monkeypatch.setattr(answers, "dense_search", lambda *a, **k: [0])
+    builder.retriever = pipeline.Retriever(Embedder(), "all_docs")  # type: ignore[arg-type]
+    builder.retriever._loaded = (index, Router())  # type: ignore[assignment]
+    monkeypatch.setattr(pipeline, "dense_search", lambda *a, **k: [0])
     q = Question("x", "Pfizer", "PFIZER_2021_10K", "Did Pfizer grow its PPNE?", "", "", None,
                  (), "")  # fmt: skip
     [excerpt] = builder.build(q, {"context": "retrieval", "expand_abbreviations": True})

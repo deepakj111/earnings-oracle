@@ -139,3 +139,20 @@ def test_offline_serves_cache_and_refuses_misses(tmp_path: Path) -> None:
     with pytest.raises(CacheMissError):
         llm.embed(["b"], model="e", task_type="RETRIEVAL_QUERY")
     assert len(models.generate_calls) == 1 and len(models.embed_calls) == 1
+
+
+def test_cached_calls_never_create_a_client(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Replay mode runs with no credentials: creating a client there is slow or fails."""
+    llm, _ = make_llm(tmp_path)
+    llm.generate("q", model="m")
+    llm.embed(["a"], model="e", task_type="RETRIEVAL_QUERY")
+    fresh = LLM(cache=ResponseCache(tmp_path / "cache.sqlite"), namespace="run1", offline=True)
+
+    def no_client(location: str) -> Any:
+        raise AssertionError("a client was created for a cached call")
+
+    monkeypatch.setattr(fresh, "_client_for", no_client)
+    assert fresh.generate("q", model="m").cached
+    assert fresh.embed(["a"], model="e", task_type="RETRIEVAL_QUERY") == [[1.0, 1.0]]

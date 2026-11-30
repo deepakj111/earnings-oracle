@@ -125,7 +125,7 @@ def test_edgar_index_is_rebuilt_when_the_filing_set_changes(
     from types import SimpleNamespace
 
     from finrag.datasets import edgar
-    from finrag.evals import retrieval
+    from finrag.retrieve import store
 
     def filings(*names: str) -> list[SimpleNamespace]:
         return [SimpleNamespace(doc_name=n, accession=f"acc-{n}") for n in names]
@@ -140,20 +140,20 @@ def test_edgar_index_is_rebuilt_when_the_filing_set_changes(
         built.append("build")
         return FakeIndex()
 
-    monkeypatch.setattr(retrieval, "get_settings", lambda: SimpleNamespace(data_dir=tmp_path))
-    monkeypatch.setattr(retrieval, "load_corpus", lambda scope: ({}, {}, []))
-    monkeypatch.setattr(retrieval.Index, "build", build)
-    monkeypatch.setattr(retrieval.Index, "load", lambda directory: "loaded")
-    config = retrieval.IndexConfig(256, 0, True, "emb", 8, "finance")
+    monkeypatch.setattr(store, "get_settings", lambda: SimpleNamespace(data_dir=tmp_path))
+    monkeypatch.setattr(store, "load_corpus", lambda scope: ({}, {}, []))
+    monkeypatch.setattr(store.Index, "build", build)
+    monkeypatch.setattr(store.Index, "load", lambda directory: "loaded")
+    config = store.IndexConfig(256, 0, True, "emb", 8, "finance")
 
     monkeypatch.setattr(edgar, "filings", lambda: filings("A_2025_10K", "B_2025_10K"))
-    retrieval.get_index(config, "edgar", None)  # type: ignore[arg-type]
-    assert retrieval.get_index(config, "edgar", None)[0] == "loaded"  # type: ignore[arg-type]
+    store.get_index(config, "edgar", None)  # type: ignore[arg-type]
+    assert store.get_index(config, "edgar", None)[0] == "loaded"  # type: ignore[arg-type]
     # The same filings in another order are the same corpus.
     monkeypatch.setattr(edgar, "filings", lambda: filings("B_2025_10K", "A_2025_10K"))
-    assert retrieval.get_index(config, "edgar", None)[0] == "loaded"  # type: ignore[arg-type]
+    assert store.get_index(config, "edgar", None)[0] == "loaded"  # type: ignore[arg-type]
     # A newly fetched filing means a new index, not the old one.
     monkeypatch.setattr(edgar, "filings", lambda: filings("A_2025_10K", "B_2025_10K", "C_2025_10K"))
-    assert retrieval.get_index(config, "edgar", None)[0] != "loaded"  # type: ignore[arg-type]
+    assert store.get_index(config, "edgar", None)[0] != "loaded"  # type: ignore[arg-type]
     assert built == ["build", "build"]
-    assert retrieval.corpus_key("all_docs") == ""
+    assert store.corpus_key("all_docs") == ""
