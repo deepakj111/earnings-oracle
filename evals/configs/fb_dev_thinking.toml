@@ -1,0 +1,15 @@
+# Thinking-budget ablation on the main retrieval setting (4,000 words).
+# The model's default budget is the rag_w4000 run in fb_dev_answers.
+split = "dev"
+
+[[run]]
+name = "rag_w4000_think0"
+context = "retrieval"
+word_budget = 4000
+thinking_budget = 0
+
+[[run]]
+name = "rag_w4000_think8k"
+context = "retrieval"
+word_budget = 4000
+thinking_budget = 8192

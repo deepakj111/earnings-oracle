@@ -12,6 +12,7 @@ import json
 import os
 import re
 import threading
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -59,11 +60,17 @@ def _extract_pages(path: Path) -> list[Page]:
         pdf.close()
 
 
-def load_or_parse(pdf_path: Path, cache_dir: Path) -> list[Page]:
+def load_or_parse(
+    pdf_path: Path, cache_dir: Path, extract: Callable[[Path], list[Page]] | None = None
+) -> list[Page]:
+    """Pages of a document, parsed once and cached as JSON Lines in `cache_dir`.
+
+    `extract` defaults to PDF extraction; the EDGAR HTML parser passes its own.
+    """
     cache = cache_dir / f"{pdf_path.stem}.jsonl"
     if cache.exists() and cache.stat().st_mtime >= pdf_path.stat().st_mtime:
         return [Page(**json.loads(line)) for line in cache.read_text(encoding="utf-8").splitlines()]
-    pages = extract_pages(pdf_path)
+    pages = (extract or extract_pages)(pdf_path)
     cache_dir.mkdir(parents=True, exist_ok=True)
     # Write then rename, so a concurrent reader never sees a half-written cache.
     tmp = cache.with_name(f"{cache.name}.{os.getpid()}.{threading.get_ident()}.tmp")

@@ -1,0 +1,225 @@
+{
+  "summary": {
+    "filings": 11,
+    "pages": 907,
+    "numbered_pages": 885,
+    "filings_with_one_footer_offset": 11,
+    "filings_with_revenue_printed": 11
+  },
+  "filings": [
+    {
+      "doc_name": "NETFLIX_2023_10K",
+      "fiscal_year": 2023,
+      "period_end": "2023-12-31",
+      "filed": "2024-01-26",
+      "accession": "0001065280-24-000030",
+      "pages": 72,
+      "numbered_pages": 70,
+      "footer_offsets": {
+        "-1": 70
+      },
+      "revenue_usd_m": 33723.3,
+      "revenue_pages": [
+        22,
+        40
+      ]
+    },
+    {
+      "doc_name": "NETFLIX_2024_10K",
+      "fiscal_year": 2024,
+      "period_end": "2024-12-31",
+      "filed": "2025-01-27",
+      "accession": "0001065280-25-000044",
+      "pages": 72,
+      "numbered_pages": 70,
+      "footer_offsets": {
+        "-1": 70
+      },
+      "revenue_usd_m": 39001.0,
+      "revenue_pages": [
+        20,
+        21,
+        38,
+        56,
+        65
+      ]
+    },
+    {
+      "doc_name": "NETFLIX_2025_10K",
+      "fiscal_year": 2025,
+      "period_end": "2025-12-31",
+      "filed": "2026-01-23",
+      "accession": "0001065280-26-000034",
+      "pages": 77,
+      "numbered_pages": 75,
+      "footer_offsets": {
+        "-1": 75
+      },
+      "revenue_usd_m": 45183.0,
+      "revenue_pages": [
+        21,
+        22,
+        40,
+        49,
+        59,
+        70
+      ]
+    },
+    {
+      "doc_name": "NVIDIA_2024_10K",
+      "fiscal_year": 2024,
+      "period_end": "2024-01-28",
+      "filed": "2024-02-21",
+      "accession": "0001045810-24-000029",
+      "pages": 85,
+      "numbered_pages": 84,
+      "footer_offsets": {
+        "1": 84
+      },
+      "revenue_usd_m": 60922.0,
+      "revenue_pages": [
+        35,
+        38,
+        49,
+        77,
+        78
+      ]
+    },
+    {
+      "doc_name": "NVIDIA_2025_10K",
+      "fiscal_year": 2025,
+      "period_end": "2025-01-26",
+      "filed": "2025-02-26",
+      "accession": "0001045810-25-000023",
+      "pages": 87,
+      "numbered_pages": 86,
+      "footer_offsets": {
+        "1": 86
+      },
+      "revenue_usd_m": 130497.0,
+      "revenue_pages": [
+        37,
+        40,
+        51,
+        77,
+        78,
+        79
+      ]
+    },
+    {
+      "doc_name": "NVIDIA_2026_10K",
+      "fiscal_year": 2026,
+      "period_end": "2026-01-25",
+      "filed": "2026-02-25",
+      "accession": "0001045810-26-000021",
+      "pages": 85,
+      "numbered_pages": 84,
+      "footer_offsets": {
+        "1": 84
+      },
+      "revenue_usd_m": 215938.0,
+      "revenue_pages": [
+        36,
+        39,
+        50,
+        76,
+        77,
+        78
+      ]
+    },
+    {
+      "doc_name": "UNITEDHEALTH_2023_10K",
+      "fiscal_year": 2023,
+      "period_end": "2023-12-31",
+      "filed": "2024-02-28",
+      "accession": "0000731766-24-000081",
+      "pages": 82,
+      "numbered_pages": 80,
+      "footer_offsets": {
+        "-1": 80
+      },
+      "revenue_usd_m": 371622.0,
+      "revenue_pages": [
+        27,
+        28,
+        40,
+        66
+      ]
+    },
+    {
+      "doc_name": "UNITEDHEALTH_2025_10K",
+      "fiscal_year": 2025,
+      "period_end": "2025-12-31",
+      "filed": "2026-03-02",
+      "accession": "0000731766-26-000062",
+      "pages": 86,
+      "numbered_pages": 84,
+      "footer_offsets": {
+        "-1": 84
+      },
+      "revenue_usd_m": 447567.0,
+      "revenue_pages": [
+        29,
+        30,
+        43,
+        72
+      ]
+    },
+    {
+      "doc_name": "WALMART_2024_10K",
+      "fiscal_year": 2024,
+      "period_end": "2024-01-31",
+      "filed": "2024-03-15",
+      "accession": "0000104169-24-000056",
+      "pages": 87,
+      "numbered_pages": 84,
+      "footer_offsets": {
+        "1": 84
+      },
+      "revenue_usd_m": 648125.0,
+      "revenue_pages": [
+        40,
+        53,
+        78
+      ]
+    },
+    {
+      "doc_name": "WALMART_2025_10K",
+      "fiscal_year": 2025,
+      "period_end": "2025-01-31",
+      "filed": "2025-03-14",
+      "accession": "0000104169-25-000021",
+      "pages": 87,
+      "numbered_pages": 84,
+      "footer_offsets": {
+        "1": 84
+      },
+      "revenue_usd_m": 680985.0,
+      "revenue_pages": [
+        38,
+        52,
+        77,
+        78
+      ]
+    },
+    {
+      "doc_name": "WALMART_2026_10K",
+      "fiscal_year": 2026,
+      "period_end": "2026-01-31",
+      "filed": "2026-03-13",
+      "accession": "0000104169-26-000055",
+      "pages": 87,
+      "numbered_pages": 84,
+      "footer_offsets": {
+        "1": 84
+      },
+      "revenue_usd_m": 713163.0,
+      "revenue_pages": [
+        37,
+        51,
+        76,
+        77
+      ]
+    }
+  ]
+}
