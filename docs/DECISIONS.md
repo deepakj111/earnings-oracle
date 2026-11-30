@@ -620,9 +620,9 @@ python -m finrag.evals.compare fy_note fb_dev_answers/rag_w4000:fb_dev_arms/rag_
 
 **Found on the way.** In an environment with no credentials, the first request took 17 to 21 s. The embedding path created the Vertex client before noticing every text was cached. Without a project, the client goes looking for credentials and a project, which is slow. A cached call now never creates a client; `test_cached_calls_never_create_a_client` fails without the fix. In a hand-run check after the fix, without credentials, the first request took about 50 ms.
 
-**Measured locally** (replay mode, 358-filing index; recorded in the replay result):
-- startup about 10 s (loading the index)
-- retrieval about 30 ms per question (median)
+**Measured locally** (replay mode, 358-filing index), from the two committed replay results:
+- startup, mostly loading the index: 18.8 s in-process. It depends on the machine and on whether the index files are in the OS cache.
+- retrieval: a median of 32 ms in-process and 37 ms over HTTP against the container.
 
 Live latency is dominated by generation and is not measured yet: it needs the API. A load test against one container comes next.
 
