@@ -11,7 +11,7 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
 
 - **Corpora**
   - The [FinanceBench](https://github.com/patronus-ai/financebench) open sample: 150 questions over public-company filings. This is the external benchmark.
-  - A small set over recent EDGAR 10-Ks for NVDA, WMT, NFLX and UNH: numeric questions with gold answers from SEC XBRL, plus narrative and unanswerable questions grounded in verbatim quotes and machine-verified (not hand-verified).
+  - A small set over recent EDGAR 10-Ks for NVDA, WMT, NFLX and UNH. Numeric questions take their gold answers from SEC XBRL. Narrative and unanswerable candidates are grounded in verbatim quotes and pass mechanical checks against the filing. They enter the eval after a model review, which is still pending; none are hand-verified (D-024).
 - **Pipeline**
   - Parse filings (PDF and EDGAR HTML), keeping page numbers so answers can cite pages.
   - Dense retrieval, routed to the filings of the company and fiscal year a question names. Hybrid BM25 search and open cross-encoder reranking were tested and rejected.
@@ -19,7 +19,7 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
   - Answer numeric questions from SEC's XBRL `companyfacts` API.
 - **Evaluation**
   - Retrieval scored against gold evidence pages.
-  - Answers scored by an LLM judge, which is checked by cross-model agreement and by exact scoring against XBRL values.
+  - Answers scored by an LLM judge, checked by cross-model agreement (κ 0.94). An automatic check against exact XBRL scores is built and runs with the EDGAR answer runs.
   - Baselines: closed-book, oracle-evidence and long-context.
   - Every component is kept only if an ablation shows it helps.
 

@@ -357,7 +357,7 @@ These numbers are **provisional.** Round-1 judge validation is cross-model agree
 **What this does and doesn't show.**
 - It shows the judge is consistent with a second strong model on clear and borderline cases alike.
 - It does *not* rule out errors shared by both models. Both are Gemini, and models from the same family tend to share biases.
-- ~~Independent validation comes next: about 30 test-split answers labelled by hand and blind.~~ Dropped (D-024). The judge is instead checked automatically against exact numeric scores on every EDGAR numeric answer.
+- ~~Independent validation comes next: about 30 test-split answers labelled by hand and blind.~~ Dropped (D-024). Instead, once the EDGAR numeric runs exist, the judge will be checked automatically against exact numeric scores on every answer. Pending: those runs need the API.
 
 **Gold disputes** (`evals/gold_disputes.csv`), found from the labelling notes and verified against the filings:
 - `financebench_id_00283` (Pfizer, Upjohn separation cost). The filing says about $700M total, of which about 90% has been incurred, so about **$70M** remains. The gold's 77.78 (700/9) is an arithmetic error.
@@ -429,7 +429,7 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 
 **Gaps.**
 - 10-Qs are on disk but not yet in the corpus.
-- Narrative and unanswerable questions are still to come: model-drafted, and kept only after the author checks each against the filing (D-006).
+- Narrative and unanswerable questions are still to come: model-drafted, and kept only after the author checks each against the filing (D-006). *Superseded by D-024: they are machine-verified instead.*
 - Nothing has run yet. The corpus needs embedding (about 0.6M words, cheap) once API access returns.
 
 ---
@@ -490,7 +490,7 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 
 **Decision.** No hand verification anywhere:
 - The 18 narrative, unanswerable and false-premise candidates (D-023) enter the eval only if they pass **mechanical checks** and a **review by a third model**. They are reported as *machine-verified*, separately from FinanceBench.
-- The planned hand labels for judge validation (D-019) are dropped. The judge is checked against **exact numeric scores** instead.
+- The planned hand labels for judge validation (D-019) are dropped. The judge will be checked against **exact numeric scores** instead, once the EDGAR numeric runs exist.
 
 This supersedes the "a person checks it" part of D-006 for narrative items, and the verification steps of D-023.
 
@@ -502,7 +502,7 @@ This supersedes the "a person checks it" part of D-006 for narrative items, and 
 **What still holds from D-006:** no gold answer comes from a model alone.
 - Numeric gold is SEC XBRL (D-021).
 - Narrative gold is quoted verbatim from the filing and checked mechanically.
-- The model review is a second, independent check on top.
+- The model review (pending) adds a second, independent check on top.
 
 **Mechanical checks** (`python -m finrag.datasets.edgar_narrative`, no model) → [`narrative_check.json`](../evals/results/edgar/narrative_check.json):
 - Every quote is verbatim on one of its evidence pages.
@@ -510,7 +510,7 @@ This supersedes the "a person checks it" part of D-006 for narrative items, and 
 - For unanswerable questions, the `absent` pattern matches nowhere in the filing.
 - All 18 candidates pass.
 
-**Model review** (`python -m finrag.evals.review_candidates`, needs the API) → `narrative_review.json`:
+**Model review** (`python -m finrag.evals.review_candidates`) → `narrative_review.json`. **Pending:** it needs the API and hasn't run yet, so no candidate is in the eval today.
 - **Reviewer:** `review_model` (`gemini-4-neon`), deliberately neither the generator nor the judge.
 - **Input:** only the filing text and the candidate.
 - **Output:** strict yes/no fields. Is every fact supported? Is the answer complete? Is the question unambiguous? Does the text answer it?
@@ -519,7 +519,7 @@ This supersedes the "a person checks it" part of D-006 for narrative items, and 
 
 **Judge validation without hand labels.**
 1. **Cross-model agreement:** κ = 0.94 on 52 dev answers (D-019).
-2. **Exact numeric agreement:** every EDGAR numeric answer is scored against its XBRL value, and each run reports how often the judge agrees on correct vs not correct (D-022). Across three settings that is about 96 answers, with no labelling at all.
+2. **Exact numeric agreement (pending the EDGAR runs):** every EDGAR numeric answer will be scored against its XBRL value, and each run's summary will report how often the judge agrees on correct vs not correct (D-022). Across three settings that will be about 96 answers, with no labelling. The scorer and the summary field are built and tested. The runs need the API.
 
 **Limits, stated rather than hidden.**
 - The numeric check covers numeric questions only, so judge errors peculiar to narrative answers go unmeasured.
