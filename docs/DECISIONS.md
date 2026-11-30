@@ -330,7 +330,7 @@ So with a 4,000-word context, a reranker can add at most about 4 points, and it 
 These numbers are **provisional.** Round-1 judge validation is cross-model agreement only (κ = 0.94, D-019). Independent human labels on test-split answers are still to come, and two gold answers are disputed (D-019).
 
 **Closed-book is high (0.59).** Closed-book answers quote exact figures (for example General Mills FY2020 free cash flow of $3,215.2M). Either the model knows widely published financials, or FinanceBench (public since late 2023) is in its training data. FinanceBench alone can't separate the two.
-- **Control:** the hand-verified EDGAR set uses FY2025–26 filings, newer than any model's training data. If closed-book falls there while retrieval holds, retrieval's value is not an artifact of contamination.
+- **Control:** the EDGAR set (D-021) leans on FY2025–26 filings. These are likely newer than the generator's training data, but its cutoff isn't published, so results will be split by filing date rather than assumed. If closed-book falls on the newest filings while retrieval holds, retrieval's value is not an artifact of contamination.
 - **A related limitation:** closed-book answers reflect the model's present knowledge, while gold answers reflect the filing's date. For "does 3M maintain a stable dividend?", the model cited a 2024 cut against a gold answer written from the 2023 filing.
 
 **Provenance.** The GCP project was suspended before this run finished, but every answer was already cached. The results were rebuilt with `--offline`, which serves only cached responses. One of 204 answers had no cached verdict and is reported as unjudged.
@@ -394,3 +394,37 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 - companyfacts exposes the same trap in its `fy` field: a FY2024 10-K reports FY2023 and FY2022 too, all with fy=2024.
   - This module assigns years by each fact's own period end and keeps only annual periods. companyfacts itself holds only consolidated (non-segment) facts.
   - The tests in `tests/test_companyfacts.py` cover the fiscal-year trap, quarter and year-to-date filtering, restatements, and the v1 explanation.
+
+---
+
+## D-021 The EDGAR corpus and a numeric question set with gold from XBRL
+
+**Corpus.** 11 10-Ks from NVIDIA, Walmart, Netflix and UnitedHealth, covering FY2023–26. They are SEC's primary HTML documents, kept in `data/edgar/filings`.
+- `datasets/edgar.py` ties each file to its SEC accession number, fiscal year and period end, using companyfacts. Every fact there carries the accession, form and filing date of the filing that reported it.
+- Documents are named like FinanceBench's (`NVIDIA_2026_10K`), so the router, chunker, index and page-level metrics work unchanged.
+
+**Parsing** (`ingest/html.py`).
+- **Pages** are split at the filings' own page-break rules: 72–87 pages per 10-K. Answers cite pages exactly as on FinanceBench.
+  - **Check:** on all 885 of the 907 pages that carry a printed page number, that number is the page index plus one fixed offset per filing. So no page break was missed or invented (`python -m finrag.datasets.edgar` prints this).
+- **One block, one line.** In inline XBRL every paragraph is a `<div>`, so flattening the tree, as v1 did, runs paragraphs together.
+- **Tables** come out one row per line. The `$`, `)` and `%` cells SEC tables split off are merged and empty spacer cells dropped. NVIDIA's income statement reads `Revenue | $215,938 | $130,497 | $60,922`.
+- **Hidden content is dropped:** the `ix:header` XBRL metadata and anything styled `display:none`.
+- **Standard-library parser only.** It tolerates malformed markup, never resolves external entities and adds no dependency.
+- **Check:** for each of the 11 filings, that year's companyfacts revenue appears in the parsed text on several pages, including the income statement.
+
+**Numeric questions** (`datasets/edgar_questions.py` → [`evals/datasets/edgar_numeric.jsonl`](../evals/datasets/edgar_numeric.jsonl)): 32 questions with no model involved in writing or answering them.
+- **Coverage.** For each company's latest 10-K: revenue, net income, diluted EPS, operating cash flow, revenue growth and operating margin. For the 10-K before it: revenue and net income.
+- **Gold values come from the question's own filing**, matched by accession, never from a later restatement. After Netflix's and Walmart's stock splits, later 10-Ks restate EPS, but the filing in context shows the original figure.
+- **Every input must be printed in that filing's parsed text.** The pages where it appears become the evidence pages, so retrieval on this set is scored like FinanceBench. No question was dropped.
+- **Tolerances follow judge-v2:** money within 1%; percentages and per-share amounts within one unit of the stated decimal.
+
+**Why this set.**
+1. **A contamination control for closed-book.** The filings date from January 2024 to March 2026.
+2. **Scoring that needs no judge.** Exact gold values allow automatic numeric scoring, which also checks the LLM judge on these answers for free.
+3. **Routing within one company.** It tests period routing across a company's own years, where FinanceBench mostly has one filing per question.
+
+**Gaps.**
+- UnitedHealth's FY2024 10-K is not in the corpus (v1 never downloaded it), so its "previous year" questions use FY2023.
+- 10-Qs are on disk but not yet in the corpus.
+- Narrative and unanswerable questions are still to come: model-drafted, and kept only after the author checks each against the filing (D-006).
+- Nothing has run yet. The corpus needs embedding (about 0.55M words, cheap) once API access returns.
