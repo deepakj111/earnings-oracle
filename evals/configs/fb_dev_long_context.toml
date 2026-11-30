@@ -1,0 +1,8 @@
+# Long-context baseline: the whole gold filing in the prompt instead of retrieval.
+# Answers "why RAG at all?": compare accuracy and cost per question with rag_w4000.
+# About 50-120k tokens per question, so roughly $5-10 at the runner's high price estimates.
+split = "dev"
+
+[[run]]
+name = "full_filing"
+context = "full_filing"
