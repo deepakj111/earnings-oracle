@@ -87,6 +87,12 @@ def load_corpus(scope: str) -> tuple[dict[str, list[Page]], dict[str, DocInfo], 
         names = sorted({q.doc_name for q in load_questions(root)})
     elif scope == "all_docs":
         names = sorted(documents)
+    elif scope == "edgar":
+        from finrag.datasets import edgar
+
+        filings = edgar.filings()
+        pages = {f.doc_name: edgar.pages(f) for f in filings}
+        return pages, {f.doc_name: DocInfo(f.doc_name, f.company) for f in filings}, []
     else:
         raise ValueError(f"unknown corpus scope {scope!r}")
     pages, skipped = {}, []
@@ -123,14 +129,17 @@ def get_reranker(model: str | None) -> Reranker | None:
 
 
 def make_router(index: Index) -> Router:
-    """Router over the filings in this index, using the official metadata."""
+    """Router over the filings in this index, using the official metadata
+    (FinanceBench's document list, or the EDGAR registry's fiscal years)."""
     in_index = set(index.doc_names)
-    filings = {
-        d.doc_name: filing_from_name(d.doc_name, d.company, d.period)
-        for d in load_documents()
-        if d.doc_name in in_index
-    }
-    return Router(list(filings.values()))
+    periods = {d.doc_name: (d.company, d.period) for d in load_documents()}
+    if not in_index <= set(periods):
+        from finrag.datasets import edgar
+
+        periods |= {f.doc_name: (f.company, f.fiscal_year) for f in edgar.filings()}
+    return Router(
+        [filing_from_name(name, *periods[name]) for name in sorted(in_index) if name in periods]
+    )
 
 
 def evaluate(
