@@ -8,8 +8,9 @@ author checks each against the filing and fills in `verified` (yes / no /
 edited), `verified_by` and `verified_on` (D-006, D-023).
 
 Kinds:
-- narrative: answered by a passage. `quote` is copied verbatim from the
-  parsed page `evidence_pages`; the check fails if it isn't there.
+- narrative: answered by passages. `quote` holds one or more quotes, one per
+  line, each copied verbatim from an evidence page and together covering every
+  fact in the answer; the check fails if any quote isn't on those pages.
 - unanswerable: the filing doesn't contain the answer. `absent` is a regex
   that must match nowhere in the filing; the right behaviour is to say so.
 - false_premise: the question assumes something the filing contradicts or
@@ -65,6 +66,11 @@ def load_candidates(path: Path = CANDIDATES) -> list[Candidate]:
     return out
 
 
+def quotes(c: Candidate) -> list[str]:
+    """A candidate's supporting quotes, one per line; together they cover the answer."""
+    return [q.strip() for q in c.quote.splitlines() if q.strip()]
+
+
 def _flat(text: str) -> str:
     return " ".join(text.split())
 
@@ -78,12 +84,10 @@ def check_candidate(c: Candidate, pages: list[str]) -> list[str]:
         problems.append("a narrative question needs a quote and its page")
     if c.kind == "unanswerable" and not c.absent:
         problems.append("an unanswerable question needs an `absent` pattern")
-    if c.quote:
-        on_page = [
-            p for p in c.evidence_pages if p < len(pages) and _flat(c.quote) in _flat(pages[p])
-        ]
-        if not on_page:
-            problems.append(f"quote not found on pages {list(c.evidence_pages)}")
+    for part in quotes(c):
+        text = _flat(part)
+        if not any(p < len(pages) and text in _flat(pages[p]) for p in c.evidence_pages):
+            problems.append(f"quote not found on pages {list(c.evidence_pages)}: {part[:60]!r}")
     if c.absent:
         pattern = re.compile(c.absent, re.I)
         hits = [i for i, text in enumerate(pages) if pattern.search(_flat(text))]
@@ -106,7 +110,10 @@ def check(candidates: list[Candidate]) -> dict[str, Any]:
             "candidates": len(rows),
             "by_kind": {k: sum(1 for c in candidates if c.kind == k) for k in KINDS},
             "passing_check": sum(not r["problems"] for r in rows),
+            # The runner uses both: "edited" means fixed by the author, then verified.
             "verified_by_author": sum(1 for c in candidates if c.verified == "yes"),
+            "edited_and_verified_by_author": sum(1 for c in candidates if c.verified == "edited"),
+            "in_eval": sum(1 for c in candidates if c.verified in ("yes", "edited")),
         },
         "candidates": rows,
     }

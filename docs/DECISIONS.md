@@ -462,13 +462,13 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 **Decision.** 18 candidates over the four latest EDGAR 10-Ks, in [`evals/datasets/edgar_narrative_candidates.csv`](../evals/datasets/edgar_narrative_candidates.csv):
 - **13 narrative questions**, such as segments, headcount, customer concentration, growth drivers and the medical care ratio.
 - **3 unanswerable questions**, which test whether the system declines instead of inventing an answer:
-  - Netflix's 2025 paid memberships: the 2025 10-K no longer reports them, though the 2024 one did.
+  - Netflix's 2025 paid memberships: the 2025 10-K no longer reports them. The 2024 10-K did, which the candidate notes for reference but leaves out of the gold answer.
   - NVIDIA's fiscal 2027 revenue: that year hadn't ended when the 10-K was filed.
   - UnitedHealth's 2026 guidance: the 10-K gives none.
 - **2 false-premise questions**: Walmart's Brazil sales (Brazil isn't among its markets) and "why did NVIDIA's revenue decline" (it rose 65%).
 
 **Grounded by construction.** The candidates are model-drafted from the filings' parsed text, not from memory.
-- **Narrative:** each answer comes with a supporting quote copied verbatim from its evidence page.
+- **Narrative:** each answer comes with one or more supporting quotes, copied verbatim from its evidence pages. Together they cover every fact in the answer: segment names, both years of a comparison, and so on.
 - **Unanswerable:** each carries an `absent` pattern that must match nowhere in the filing.
 - **The check** (`python -m finrag.datasets.edgar_narrative` → [`evals/results/edgar/narrative_check.json`](../evals/results/edgar/narrative_check.json)) re-verifies both on every run. All 18 pass.
 
@@ -477,6 +477,8 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 **Scoring.**
 - The LLM judge grades these, since there is no exact value.
 - On unanswerable questions, a decline counts as correct; inventing an answer does not.
+  - Each answer falls into exactly one outcome (correct, declined or incorrect), so the three rates add up to 1.
+  - The summary also reports how many unanswerable questions were declined.
 - False-premise questions are graded normally: the right answer corrects the premise from the filing.
 - On FinanceBench nothing changes (an offline re-run reproduces every result).
 

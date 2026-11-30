@@ -7,7 +7,9 @@
       "false_premise": 2
     },
     "passing_check": 18,
-    "verified_by_author": 0
+    "verified_by_author": 0,
+    "edited_and_verified_by_author": 0,
+    "in_eval": 0
   },
   "candidates": [
     {

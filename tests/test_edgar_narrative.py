@@ -27,9 +27,8 @@ def candidate(**kw: object) -> Candidate:
 
 def test_quote_must_be_on_the_stated_page_ignoring_line_breaks() -> None:
     assert check_candidate(candidate(), PAGES) == []
-    assert check_candidate(candidate(evidence_pages=(2,)), PAGES) == [
-        "quote not found on pages [2]"
-    ]
+    [problem] = check_candidate(candidate(evidence_pages=(2,)), PAGES)
+    assert problem.startswith("quote not found on pages [2]")
 
 
 def test_absence_claims_are_checked_across_the_whole_filing() -> None:
@@ -63,4 +62,13 @@ def test_only_verified_candidates_become_questions(tmp_path: Path) -> None:
     assert [(e.doc_name, e.page_num) for e in questions[0].evidence] == [
         ("NVIDIA_2026_10K", 1),
         ("NVIDIA_2026_10K", 3),
+    ]
+
+
+def test_every_quote_line_must_be_on_an_evidence_page() -> None:
+    both = candidate(quote="approximately 42,000 employees\nin 38 countries")
+    assert check_candidate(both, PAGES) == []
+    one_missing = candidate(quote="approximately 42,000 employees\nin 40 countries")
+    assert check_candidate(one_missing, PAGES) == [
+        "quote not found on pages [1]: 'in 40 countries'"
     ]
