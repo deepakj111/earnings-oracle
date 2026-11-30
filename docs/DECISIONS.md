@@ -287,7 +287,7 @@ These models were trained on MS MARCO web passages, which answer in sentences, n
 - **3 of 99 questions name no company** (Best Buy, Foot Locker and Ulta questions that assume the filing is given). The router correctly searches all 358 filings for these. That raises the mean number of filings searched to 14; the median stays small.
 - **1 question was routed away from its evidence:** "Is growth in JnJ's adjusted EPS expected to accelerate in FY2023?" The gold page is in the FY2022 Q4 earnings release, because guidance for a year is published in the previous year's filings. The year window (stated year to year + 1) misses forward-looking questions.
 
-A fix would add the prior year when the question is forward-looking ("expected", "guidance", "outlook"). It is **not** applied, because changing the router after seeing test results would invalidate the test set. Candidate fixes will be validated on the hand-verified EDGAR question set instead.
+A fix would add the prior year when the question is forward-looking ("expected", "guidance", "outlook"). It is **not** applied, because changing the router after seeing test results would invalidate the test set. Candidate fixes will be validated on the EDGAR question set instead (machine-verified, D-024).
 
 ---
 

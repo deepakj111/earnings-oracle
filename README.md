@@ -19,7 +19,7 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
   - Answer numeric questions from SEC's XBRL `companyfacts` API.
 - **Evaluation**
   - Retrieval scored against gold evidence pages.
-  - Answers scored by an LLM judge, checked by cross-model agreement (κ 0.94). An automatic check against exact XBRL scores is built and runs with the EDGAR answer runs.
+  - Answers scored by an LLM judge, checked by cross-model agreement (κ 0.94). A second, automatic check against exact XBRL scores is built and tested, but pending: the EDGAR answer runs need the API (D-024).
   - Baselines: closed-book, oracle-evidence and long-context.
   - Every component is kept only if an ablation shows it helps.
 
