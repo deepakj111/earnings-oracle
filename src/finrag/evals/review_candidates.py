@@ -28,7 +28,13 @@ from typing import Any
 from finrag.cache import ResponseCache
 from finrag.config import get_settings
 from finrag.datasets import edgar
-from finrag.datasets.edgar_narrative import REVIEW, Candidate, load_candidates, quotes
+from finrag.datasets.edgar_narrative import (
+    REVIEW,
+    Candidate,
+    fingerprint,
+    load_candidates,
+    quotes,
+)
 from finrag.llm import LLM
 
 REVIEW_VERSION = "review-v1"
@@ -100,6 +106,7 @@ def review(c: Candidate, pages: list[str], llm: LLM, model: str) -> dict[str, An
     return {
         "id": c.id,
         "kind": c.kind,
+        "fingerprint": fingerprint(c),  # the content this verdict is about
         "verdict": decide(c.kind, verdict),
         **{k: verdict[k] for k in SCHEMA["properties"]},
         "quotes": len(quotes(c)),

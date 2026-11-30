@@ -12,91 +12,109 @@
     {
       "id": "edgar_nar_001",
       "kind": "narrative",
+      "fingerprint": "f715de570bee8b1a",
       "problems": []
     },
     {
       "id": "edgar_nar_002",
       "kind": "narrative",
+      "fingerprint": "bd95a894aeee9773",
       "problems": []
     },
     {
       "id": "edgar_nar_003",
       "kind": "narrative",
+      "fingerprint": "706648a1d218e24c",
       "problems": []
     },
     {
       "id": "edgar_nar_004",
       "kind": "narrative",
+      "fingerprint": "e00726516ff29a53",
       "problems": []
     },
     {
       "id": "edgar_nar_005",
       "kind": "narrative",
+      "fingerprint": "aaa5e2486846a734",
       "problems": []
     },
     {
       "id": "edgar_nar_006",
       "kind": "narrative",
+      "fingerprint": "13eeca75451be66a",
       "problems": []
     },
     {
       "id": "edgar_nar_007",
       "kind": "narrative",
+      "fingerprint": "045f08260e7b7e2a",
       "problems": []
     },
     {
       "id": "edgar_nar_008",
       "kind": "narrative",
+      "fingerprint": "354a80f00033dfe0",
       "problems": []
     },
     {
       "id": "edgar_nar_009",
       "kind": "narrative",
+      "fingerprint": "c03053f0e7711b60",
       "problems": []
     },
     {
       "id": "edgar_nar_010",
       "kind": "narrative",
+      "fingerprint": "f801c162b2c73f79",
       "problems": []
     },
     {
       "id": "edgar_nar_011",
       "kind": "narrative",
+      "fingerprint": "6c2fff7e82c50e24",
       "problems": []
     },
     {
       "id": "edgar_nar_012",
       "kind": "narrative",
+      "fingerprint": "375d1e016ba4a01c",
       "problems": []
     },
     {
       "id": "edgar_nar_013",
       "kind": "narrative",
+      "fingerprint": "014f2df6173b9092",
       "problems": []
     },
     {
       "id": "edgar_nar_014",
       "kind": "unanswerable",
+      "fingerprint": "5d9450e5c0d69994",
       "problems": []
     },
     {
       "id": "edgar_nar_015",
       "kind": "unanswerable",
+      "fingerprint": "a0734fe02f6a96f5",
       "problems": []
     },
     {
       "id": "edgar_nar_016",
       "kind": "unanswerable",
+      "fingerprint": "1b3b5fd6e31c097f",
       "problems": []
     },
     {
       "id": "edgar_nar_017",
       "kind": "false_premise",
+      "fingerprint": "1772b95d997be543",
       "problems": []
     },
     {
       "id": "edgar_nar_018",
       "kind": "false_premise",
+      "fingerprint": "39fd003b9c132f05",
       "problems": []
     }
   ]

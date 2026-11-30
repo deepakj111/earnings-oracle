@@ -15,6 +15,7 @@ from finrag.datasets.edgar_narrative import (
     Candidate,
     as_question,
     check_candidate,
+    fingerprint,
     load_candidates,
     unsupported,
     verified_questions,
@@ -118,27 +119,49 @@ def test_review_records_the_verdict_and_fails_loudly_on_bad_output() -> None:
         review(candidate(), PAGES, FakeLLM("not json"), "reviewer")  # type: ignore[arg-type]
 
 
-def test_only_candidates_passing_both_checks_enter_the_eval(tmp_path: Path) -> None:
-    path = tmp_path / "candidates.csv"
+def write_candidates(path: Path, answers: list[str]) -> None:
     with path.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(FIELDS)
-        for i in range(4):
-            w.writerow([f"q{i}", "NVIDIA_2026_10K", "narrative", "Q?", "A", "1;3", "quote", "", ""])
-    assert load_candidates(path)[0].evidence_pages == (1, 3)
-    checked = tmp_path / "check.json"
-    reviewed = tmp_path / "review.json"
+        for i, answer in enumerate(answers):
+            w.writerow(
+                [f"q{i}", "NVIDIA_2026_10K", "narrative", "Q?", answer, "1;3", "quote", "", ""]
+            )
+
+
+def results(path: Path, rows: list[dict[str, Any]]) -> Path:
+    path.write_text(json.dumps({"candidates": rows}))
+    return path
+
+
+def test_only_candidates_passing_both_checks_enter_the_eval(tmp_path: Path) -> None:
+    path = tmp_path / "candidates.csv"
+    write_candidates(path, ["A"] * 4)
+    cands = load_candidates(path)
+    assert cands[0].evidence_pages == (1, 3)
+    fp = {c.id: fingerprint(c) for c in cands}
+    checked, reviewed = tmp_path / "check.json", tmp_path / "review.json"
     assert verified_questions(path, checked, reviewed) == []  # nothing reviewed yet
-    checked.write_text(json.dumps({"candidates": [
-        {"id": "q0", "problems": []}, {"id": "q1", "problems": ["quote not found"]},
-        {"id": "q2", "problems": []}, {"id": "q3", "problems": []},
-    ]}))  # fmt: skip
-    reviewed.write_text(json.dumps({"candidates": [
-        {"id": "q0", "verdict": "pass"}, {"id": "q1", "verdict": "pass"},
-        {"id": "q2", "verdict": "fail"}, {"id": "q3", "verdict": "pass"},
-    ]}))  # fmt: skip
-    questions = verified_questions(path, checked, reviewed)
-    assert [q.id for q in questions] == ["q0", "q3"]
+    problems = {"q0": [], "q1": ["quote not found"], "q2": [], "q3": []}
+    verdicts = {"q0": "pass", "q1": "pass", "q2": "fail", "q3": "pass"}
+    results(checked, [{"id": i, "fingerprint": fp[i], "problems": p} for i, p in problems.items()])
+    results(reviewed, [{"id": i, "fingerprint": fp[i], "verdict": v} for i, v in verdicts.items()])
+    assert [q.id for q in verified_questions(path, checked, reviewed)] == ["q0", "q3"]
+
+
+def test_a_candidate_edited_after_passing_loses_its_verdict(tmp_path: Path) -> None:
+    path = tmp_path / "candidates.csv"
+    write_candidates(path, ["About 42,000 employees."])
+    [c] = load_candidates(path)
+    checked = results(
+        tmp_path / "check.json", [{"id": "q0", "fingerprint": fingerprint(c), "problems": []}]
+    )
+    reviewed = results(
+        tmp_path / "review.json", [{"id": "q0", "fingerprint": fingerprint(c), "verdict": "pass"}]
+    )
+    assert [q.id for q in verified_questions(path, checked, reviewed)] == ["q0"]
+    write_candidates(path, ["About 45,000 employees."])  # edited after both checks ran
+    assert verified_questions(path, checked, reviewed) == []
 
 
 def test_evidence_matching_reads_edgar_pages_for_non_gold_pages(tmp_path: Path) -> None:

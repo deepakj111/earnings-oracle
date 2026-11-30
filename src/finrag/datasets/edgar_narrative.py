@@ -30,6 +30,7 @@ The mechanical checks write evals/results/edgar/narrative_check.json.
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import re
 from dataclasses import dataclass
@@ -79,6 +80,13 @@ def load_candidates(path: Path = CANDIDATES) -> list[Candidate]:
 def quotes(c: Candidate) -> list[str]:
     """A candidate's supporting quotes, one per line; together they cover the answer."""
     return [q.strip() for q in c.quote.splitlines() if q.strip()]
+
+
+def fingerprint(c: Candidate) -> str:
+    """A hash of everything a check or review judges, so a candidate edited after it
+    passed is not admitted on its old verdict."""
+    content = [c.doc_name, c.kind, c.question, c.answer, list(c.evidence_pages), c.quote, c.absent]
+    return hashlib.sha256(json.dumps(content).encode()).hexdigest()[:16]
 
 
 def _flat(text: str) -> str:
@@ -139,7 +147,10 @@ def check(candidates: list[Candidate]) -> dict[str, Any]:
             rows.append({"id": c.id, "problems": [f"unknown filing {c.doc_name}"]})
             continue
         pages = [p.text for p in edgar.pages(filings[c.doc_name])]
-        rows.append({"id": c.id, "kind": c.kind, "problems": check_candidate(c, pages)})
+        problems = check_candidate(c, pages)
+        rows.append(
+            {"id": c.id, "kind": c.kind, "fingerprint": fingerprint(c), "problems": problems}
+        )
     return {
         "summary": {
             "candidates": len(rows),
@@ -164,22 +175,38 @@ def as_question(c: Candidate) -> Question:
     )
 
 
-def passed(check_path: Path = OUT, review_path: Path = REVIEW) -> set[str]:
-    """Candidate ids that pass both the mechanical checks and the model review."""
+def passed(
+    candidates: list[Candidate], check_path: Path = OUT, review_path: Path = REVIEW
+) -> set[str]:
+    """Ids whose current content passed both the mechanical checks and the model review.
+
+    A result counts only if its fingerprint matches the candidate as it is now.
+    """
     if not (check_path.exists() and review_path.exists()):
         return set()
+    current = {c.id: fingerprint(c) for c in candidates}
     checked = json.loads(check_path.read_text())["candidates"]
     reviewed = json.loads(review_path.read_text())["candidates"]
-    mechanical = {r["id"] for r in checked if not r["problems"]}
-    return mechanical & {r["id"] for r in reviewed if r["verdict"] == "pass"}
+    mechanical = {
+        r["id"]
+        for r in checked
+        if not r["problems"] and r.get("fingerprint") == current.get(r["id"])
+    }
+    review_ok = {
+        r["id"]
+        for r in reviewed
+        if r["verdict"] == "pass" and r.get("fingerprint") == current.get(r["id"])
+    }
+    return mechanical & review_ok
 
 
 def verified_questions(
     path: Path = CANDIDATES, check_path: Path = OUT, review_path: Path = REVIEW
 ) -> list[Question]:
     """Candidates that pass the mechanical checks and the model review (D-024)."""
-    keep = passed(check_path, review_path)
-    return [as_question(c) for c in load_candidates(path) if c.id in keep]
+    candidates = load_candidates(path)
+    keep = passed(candidates, check_path, review_path)
+    return [as_question(c) for c in candidates if c.id in keep]
 
 
 def main() -> None:
