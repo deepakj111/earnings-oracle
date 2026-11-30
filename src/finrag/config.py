@@ -35,6 +35,14 @@ class Settings(BaseSettings):
     data_dir: Path = Path("data")
     cache_path: Path = Path("data/cache/llm_responses.sqlite")
 
+    # The API (api.py). `api_scope` picks the corpus: "all_docs" (FinanceBench's 358
+    # filings) or "edgar". With `api_offline`, answers come only from the response
+    # cache, so a demo runs without cloud credentials; `api_namespace` names the cache
+    # namespace answers are read from and written to.
+    api_scope: str = "all_docs"
+    api_offline: bool = False
+    api_namespace: str = "api"
+
     # SEC asks automated clients to identify themselves with a contact address.
     sec_user_agent: str = Field(default="", validation_alias="SEC_USER_AGENT")
 

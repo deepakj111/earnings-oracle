@@ -1,0 +1,147 @@
+"""HTTP API over the evaluated pipeline.
+
+    uv run uvicorn finrag.api:app --port 8000
+
+- POST /ask    {"question": "..."} -> the answer, whether the filings support
+               one, and each cited excerpt with its filing and page
+- GET  /health the corpus loaded, and whether the service is in replay mode
+
+The service is stateless: no sessions, nothing stored about callers, and a
+read-only index loaded once at startup. Any number of instances can run
+behind a load balancer. It has no authentication; it is meant to run
+locally or behind a gateway that adds it.
+
+Settings come from the environment (config.py):
+- FINRAG_API_SCOPE: the corpus, "all_docs" (FinanceBench) or "edgar"
+- FINRAG_API_OFFLINE: replay mode. Answers come only from the response
+  cache, so the demo runs with no cloud credentials, and a question never
+  asked before gets a 503.
+- FINRAG_API_NAMESPACE: the cache namespace for answers. Pointing it at an
+  eval run's namespace (e.g. answers:fb_dev_answers:rag_w4000:r0) replays
+  that run's answers, since the API builds the same prompts.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from functools import lru_cache
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException
+from google.genai import errors
+from pydantic import BaseModel, Field
+
+from finrag.cache import ResponseCache
+from finrag.config import get_settings
+from finrag.llm import LLM, CacheMissError
+from finrag.pipeline import Pipeline, Retriever
+
+logger = logging.getLogger("finrag.api")
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=1000)
+
+
+class Citation(BaseModel):
+    excerpt: int = Field(description="the excerpt number the answer cites")
+    doc_name: str
+    company: str
+    page: int = Field(description="1-based page in the filing")
+    text: str
+
+
+class AskResponse(BaseModel):
+    answer: str
+    answerable: bool = Field(description="false when the filings don't support an answer")
+    citations: list[Citation]
+    filings_searched: list[str] | None = Field(description="null when routing kept every filing")
+    excerpts: int
+    context_words: int
+    model: str
+    timings_ms: dict[str, float]
+
+
+class Health(BaseModel):
+    status: str
+    scope: str
+    filings: int
+    chunks: int
+    replay: bool
+
+
+@lru_cache(maxsize=1)
+def get_pipeline() -> Pipeline:
+    s = get_settings()
+    cache = ResponseCache(s.cache_path)
+    embed_llm = LLM(cache=cache, namespace="embeddings", offline=s.api_offline)
+    gen_llm = LLM(cache=cache, namespace=s.api_namespace, offline=s.api_offline)
+    # build=False: a missing index is an error, never a full-corpus embedding job.
+    return Pipeline(Retriever(embed_llm, s.api_scope, build=False), gen_llm)
+
+
+PipelineDep = Annotated[Pipeline, Depends(get_pipeline)]
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    get_pipeline().retriever.load()  # fail at startup, not on the first request
+    yield
+
+
+app = FastAPI(title="earnings-oracle", version="0.2.0", lifespan=lifespan)
+
+
+@app.get("/health")
+def health(pipeline: PipelineDep) -> Health:
+    index, _ = pipeline.retriever.load()
+    return Health(
+        status="ok",
+        scope=pipeline.retriever.scope,
+        filings=len(index.doc_names),
+        chunks=len(index.chunks),
+        replay=pipeline.gen_llm.offline,
+    )
+
+
+@app.post("/ask")
+def ask(request: AskRequest, pipeline: PipelineDep) -> AskResponse:
+    try:
+        result = pipeline.ask(request.question)
+    except CacheMissError as exc:
+        raise HTTPException(
+            503, "replay mode: only questions already in the response cache can be answered"
+        ) from exc
+    except errors.APIError as exc:
+        logger.warning("model provider error: %s", exc)
+        raise HTTPException(502, "the model provider returned an error; try again") from exc
+    answer = result.answer
+    excerpts = result.excerpts
+    citations = [
+        Citation(
+            excerpt=n,
+            doc_name=excerpts[n - 1].doc_name,
+            company=excerpts[n - 1].company,
+            page=excerpts[n - 1].page + 1,
+            text=excerpts[n - 1].text,
+        )
+        for n in answer.citations
+    ]
+    # Lengths and timings only: question text is not logged.
+    logger.info(
+        "ask chars=%d excerpts=%d cited=%d answerable=%s retrieve_ms=%.0f generate_ms=%.0f",
+        len(request.question), len(excerpts), len(citations), answer.answerable,
+        result.timings_ms["retrieve"], result.timings_ms["generate"],
+    )  # fmt: skip
+    return AskResponse(
+        answer=answer.text,
+        answerable=answer.answerable,
+        citations=citations,
+        filings_searched=sorted(result.filings) if result.filings is not None else None,
+        excerpts=len(excerpts),
+        context_words=sum(len(e.text.split()) for e in excerpts),
+        model=pipeline.model,
+        timings_ms=result.timings_ms,
+    )
