@@ -429,3 +429,25 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 - 10-Qs are on disk but not yet in the corpus.
 - Narrative and unanswerable questions are still to come: model-drafted, and kept only after the author checks each against the filing (D-006).
 - Nothing has run yet. The corpus needs embedding (about 0.6M words, cheap) once API access returns.
+
+---
+
+## D-022 Running the EDGAR set: same runner, plus an exact numeric score
+
+**Decision.** The EDGAR numeric set runs through the same answer runner, prompts, judge and metrics as FinanceBench. Only the corpus and the questions change: `dataset = "edgar_numeric"` in [`evals/configs/edgar_numeric_answers.toml`](../evals/configs/edgar_numeric_answers.toml) selects them.
+- **Corpus.** Retrieval uses its own index over the 12 EDGAR 10-Ks (scope `edgar`), with the same chunking, embeddings and company + fiscal-year routing. The router learned the names "NVIDIA" / "NVDA" / "Nvidia" and "UnitedHealth Group" / "UNH" / "UnitedHealth".
+- **Routing check.** Routing keeps the right filing for all 32 questions. For a previous-year question it also keeps the next year's 10-K, which repeats the figures as comparatives.
+- **Oracle check.** All 32 oracle contexts contain every gold input.
+
+**Every answer gets two scores.**
+1. The LLM judge, as on FinanceBench.
+2. An exact numeric score against the XBRL value ([`evals/numeric.py`](../src/finrag/evals/numeric.py)):
+   - Only numbers carrying the question's unit count (`$` or a scale word for money, `%` for percentages), so years and page numbers are ignored.
+   - The first such number is the answer, so an answer that lists both the right and the wrong year doesn't get credit.
+   - Tolerances follow judge-v2.
+
+**Why two scores.** Where the scorer finds a number, the summary reports how often the judge agrees with it on correct vs not correct. That checks the judge on every EDGAR answer, with no extra labelling.
+
+**Unchanged results.** An offline re-run of the FinanceBench dev answers after these changes reproduces every committed answer and metric.
+
+**Still to do.** The runs need API access: embedding the 12 filings (about 0.6M words) and 96 generation and judge calls for the three settings.
