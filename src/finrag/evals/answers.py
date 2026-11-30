@@ -201,14 +201,16 @@ def evaluate_question(
         declined = answer.answerable is False
         label = score_numeric(answer.text, declined, gold.value, gold.unit, gold.tolerance)
         extra = {"numeric_label": label, "numeric_correct": 1.0 if label == "correct" else 0.0}
+    right = verdict is not None and counts_as_correct(q.question_type, verdict.label)
     in_context = any(matcher.relevant((e.doc_name, e.page), q.evidence) for e in excerpts)
     cites_evidence = any(matcher.relevant(p, q.evidence) for p in answer.cited_pages)
     return {
         "id": q.id,
         "question_type": q.question_type,
         "label": verdict.label if verdict else "unjudged",
-        "correct": 1.0 if verdict and counts_as_correct(q.question_type, verdict.label) else 0.0,
-        "declined": 1.0 if verdict and verdict.label == "declined" else 0.0,
+        "correct": 1.0 if right else 0.0,
+        # Exclusive with "correct", so correct + declined + incorrect = 1 on every row.
+        "declined": 1.0 if verdict and verdict.label == "declined" and not right else 0.0,
         "evidence_in_context": 1.0 if in_context else 0.0,
         "cites_evidence": 1.0 if cites_evidence else 0.0,
         "context_words": sum(len(e.text.split()) for e in excerpts),
@@ -236,6 +238,9 @@ def summarize(all_rows: list[dict[str, Any]], model: str, judge_model: str) -> d
         lo, hi = bootstrap_ci(values)
         out[m] = {"mean": round(float(np.mean(values)), 4), "ci95": [round(lo, 4), round(hi, 4)]}
     out["incorrect"] = round(1 - out["correct"]["mean"] - out["declined"]["mean"], 4)
+    unanswerable = [r for r in rows if r["question_type"] == "edgar-unanswerable"]
+    if unanswerable:  # counted as correct above; reported here so the mix is visible
+        out["declined_on_unanswerable"] = sum(r["label"] == "declined" for r in unanswerable)
     by_type: dict[str, list[float]] = {}
     for r in rows:
         by_type.setdefault(r["question_type"], []).append(r["correct"])
