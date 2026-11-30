@@ -616,14 +616,14 @@ python -m finrag.evals.compare fy_note fb_dev_answers/rag_w4000:fb_dev_arms/rag_
 - **Replay mode** (`FINRAG_API_OFFLINE`) answers only from the response cache, and an uncached question gets a 503. The demo runs with no cloud credentials, which keeps it working after the cloud credits expire.
 - **Localhost only.** There is no authentication, so compose binds both ports to 127.0.0.1. Question text is not logged, only lengths and timings.
 
-**The evidence that the service is the evaluated system.** In replay mode, with the eval's cache namespace, all 51 dev questions went through the API. Every response matched the eval run (`fb_dev_answers/rag_w4000`) exactly: answer text, cited pages and context size. A changed prompt would have been a cache miss. The offline re-run of the eval after the refactor also reproduced every committed answer.
+**The evidence that the service is the evaluated system.** `python -m finrag.evals.api_replay fb_dev_answers rag_w4000` starts the API in replay mode on the eval run's cache namespace and sends all 51 dev questions through `POST /ask`. Every response matches the eval run exactly in answer text, cited pages and context size ([`evals/results/api/replay_fb_dev_answers_rag_w4000.json`](../evals/results/api/replay_fb_dev_answers_rag_w4000.json): 51 of 51 identical). A cached answer is served only for a byte-identical prompt, so a changed context or prompt would have shown up as a 503 or a difference. The refactor can also be checked against the eval itself: `python -m finrag.evals.answers evals/configs/fb_dev_answers.toml --offline` regenerates every `answers.jsonl` from the cache, and `git diff` then shows no change to any answer, only run metadata in `summary.json`.
 
-**Found on the way.** In an environment with no credentials, the first request took 17 to 21 s. The embedding path created the Vertex client before noticing every text was cached. Without a project, the client goes looking for credentials and a project, which is slow. A cached call now never creates a client, and a regression test covers it. The first request now takes about 50 ms.
+**Found on the way.** In an environment with no credentials, the first request took 17 to 21 s. The embedding path created the Vertex client before noticing every text was cached. Without a project, the client goes looking for credentials and a project, which is slow. A cached call now never creates a client; `test_cached_calls_never_create_a_client` fails without the fix. In a hand-run check after the fix, without credentials, the first request took about 50 ms.
 
-**Measured locally** (replay mode, 358-filing index):
-- startup about 10 to 15 s (loading the index)
-- retrieval about 30 ms per question once warm
+**Measured locally** (replay mode, 358-filing index; recorded in the replay result):
+- startup about 10 s (loading the index)
+- retrieval about 30 ms per question (median)
 
 Live latency is dominated by generation and is not measured yet: it needs the API. A load test against one container comes next.
 
-**Not verified yet.** The Docker image itself. Docker isn't available in this development environment, so the image's install steps were reproduced in a clean directory instead: the locked runtime dependencies, no dev tools and no credentials. Both services were served from it, and the compose healthcheck command was run against the API.
+**Not verified yet.** The Docker image itself. Docker isn't available in this development environment, so the image's install steps were reproduced by hand in a clean directory instead: the locked runtime dependencies, no dev tools and no credentials. Both services were served from it, and the compose healthcheck command was run against the API. That check isn't recorded; `docker compose up --build` is the real test.
