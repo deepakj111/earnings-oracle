@@ -58,16 +58,24 @@ def facts_dir() -> Path:
     return get_settings().data_dir / "sec" / "companyfacts"
 
 
-def fetch(ticker: str) -> Path:
+def sec_get(url: str) -> bytes:
+    """GET from sec.gov with the contact User-Agent SEC requires."""
     user_agent = get_settings().sec_user_agent
     if not user_agent:
         raise SystemExit("set SEC_USER_AGENT (SEC requires a contact in the User-Agent)")
-    _, cik = COMPANIES[ticker]
-    request = urllib.request.Request(  # noqa: S310 (fixed https URL)
-        URL.format(cik=cik), headers={"User-Agent": user_agent, "Accept-Encoding": "identity"}
+    if not url.startswith(("https://data.sec.gov/", "https://www.sec.gov/")):
+        raise ValueError(f"not an SEC URL: {url}")
+    request = urllib.request.Request(  # noqa: S310 (https, sec.gov only)
+        url, headers={"User-Agent": user_agent, "Accept-Encoding": "identity"}
     )
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
-        data = response.read()
+        data: bytes = response.read()
+    return data
+
+
+def fetch(ticker: str) -> Path:
+    _, cik = COMPANIES[ticker]
+    data = sec_get(URL.format(cik=cik))
     json.loads(data)  # fail before writing if the response isn't JSON
     path = facts_dir() / f"CIK{cik}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
