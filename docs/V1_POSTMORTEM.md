@@ -88,7 +88,7 @@ Retrieval inserted these at **rank 0 with `rerank_score=1.0`** under the heading
 - **The evaluation must be one I can trust:**
   - an external benchmark (FinanceBench) plus a small hand-verified set
   - retrieval scored separately against gold evidence pages
-  - the judge validated against human labels, with agreement (Cohen's κ) reported
+  - the judge validated against independent labels, with agreement (Cohen's κ) reported (in v2: cross-model labels and exact numeric scores, D-024)
   - paired significance tests
   - an exact-key response cache only (never a semantic cache)
   - runtime checks that each configured component actually ran
