@@ -1,0 +1,19 @@
+# Retrieval-only check of the abbreviation arm (D-026): routed dense search on the
+# shared index, with and without abbreviations spelled out in the query. Needs only
+# query embeddings. The baseline matches fb_dev_routing company_year.
+split = "dev"
+setting = "shared"
+modes = ["dense"]
+
+[[run]]
+name = "company_year"
+chunk_size = 256
+bm25_analyzer = "finance"
+routing = "company_year"
+
+[[run]]
+name = "company_year_abbrev"
+chunk_size = 256
+bm25_analyzer = "finance"
+routing = "company_year"
+expand_abbreviations = true

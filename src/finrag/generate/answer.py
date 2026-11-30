@@ -52,6 +52,16 @@ Use only the numbered excerpts provided. Each excerpt shows its company, filing 
 - If the excerpts do not contain what is needed, set "answerable" to false, say what is
   missing, and do not guess."""
 
+# Candidate arm (D-026): companies whose fiscal year ends early in a calendar year
+# name it differently from many readers. Ulta's "fiscal 2022" ends January 28, 2023,
+# and a question may call it FY2023 (D-025).
+FISCAL_YEAR_NOTE = """
+- Fiscal years are named two ways. A question's "FY2023" may be the year the company
+  itself calls fiscal 2023, or the fiscal year that ends in calendar 2023. The two differ
+  for some companies whose year ends in January or February: a retailer's fiscal 2022 can
+  end in January 2023. Prefer the company's own naming; if the excerpts don't cover that
+  year but cover the other reading, answer for it and say which reading you used."""
+
 SYSTEM_CLOSED_BOOK = """You are a careful financial analyst answering questions about public
 companies from your own knowledge. No documents are provided.
 - Give a direct answer first, then a brief justification. Show calculations.
@@ -111,11 +121,13 @@ def answer_question(
     model: str,
     max_output_tokens: int = 4096,
     thinking_budget: int | None = None,
+    fiscal_year_note: bool = False,
 ) -> Answer:
+    system = SYSTEM + (FISCAL_YEAR_NOTE if fiscal_year_note else "")
     completion = llm.generate(
         build_prompt(question, excerpts),
         model=model,
-        system=SYSTEM if excerpts else SYSTEM_CLOSED_BOOK,
+        system=system if excerpts else SYSTEM_CLOSED_BOOK,
         temperature=0.0,
         max_output_tokens=max_output_tokens,
         json_schema=SCHEMA,

@@ -43,7 +43,7 @@ What was tried and why each choice was made, with paired confidence intervals, i
 - Routing by company and year gives a small ranking gain that replicated on test (evidence MRR +0.023 dev, +0.025 test; D-013, D-016). A gap to the known-filing ceiling remains.
 - Open cross-encoder rerankers (MS MARCO MiniLM and TinyBERT) lowered evidence MRR from 0.70 to 0.33–0.42 by demoting financial-statement tables, so they were rejected (D-015).
 
-Every wrong or declined dev answer is tagged with a cause in [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md). In the main setting, the misses are disputed gold answers, one abbreviation retrieval miss and one fiscal-year naming mismatch, with no arithmetic or reasoning errors. Closed-book is wrong on 27% of the questions it answers, retrieval on 4%.
+Every wrong or declined dev answer is tagged with a cause in [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md). In the main setting, the misses are disputed gold answers, one abbreviation retrieval miss and one fiscal-year naming mismatch, with no arithmetic or reasoning errors. Closed-book is wrong on 27% of the questions it answers, retrieval on 4%. The two causes it found are now candidate arms (abbreviation expansion, a fiscal-year note), each with a keep rule written down before it runs. Their runs are pending the API (D-026).
 
 Raw per-question results are under [`evals/results/`](evals/results/).
 

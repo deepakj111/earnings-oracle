@@ -55,6 +55,7 @@ from finrag.generate.answer import PROMPT_VERSION, Excerpt, answer_question
 from finrag.ingest.chunk import Chunk
 from finrag.ingest.pdf import load_or_parse
 from finrag.llm import LLM, CacheMissError
+from finrag.retrieve.expand import expand
 from finrag.retrieve.index import Index, IndexConfig
 from finrag.retrieve.route import Router
 from finrag.retrieve.search import dense_search
@@ -75,6 +76,25 @@ def counts_as_correct(question_type: str, label: str) -> bool:
     if question_type == "edgar-unanswerable":
         return label in ("correct", "declined")
     return label == "correct"
+
+
+def retrieval_query(question: str, run: dict[str, Any]) -> str:
+    """The text that is embedded for retrieval: the question, or with abbreviations
+    spelled out under the `expand_abbreviations` arm (D-026)."""
+    return expand(question) if run.get("expand_abbreviations") else question
+
+
+def arm_applied(question: str, run: dict[str, Any]) -> bool | None:
+    """Whether this run's candidate arm changed this question's input; None if no arm.
+
+    The fiscal-year note changes every prompt; abbreviation expansion only queries
+    with a known abbreviation. Comparisons split flips by this flag (evals/compare.py).
+    """
+    if run.get("fiscal_year_note"):
+        return True
+    if run.get("expand_abbreviations"):
+        return retrieval_query(question, run) != question
+    return None
 
 
 def within_budget(chunks: list[Chunk], word_budget: int) -> list[Chunk]:
@@ -147,11 +167,16 @@ class ContextBuilder:
                 self._retriever = (index, make_router(index))
             return self._retriever
 
-    def retrieval(self, q: Question, word_budget: int) -> list[Excerpt]:
+    def retrieval(self, q: Question, word_budget: int, query: str | None = None) -> list[Excerpt]:
+        """Retrieved chunks for `query` (default: the question). Routing always reads the
+        question as asked, so an arm that rewrites the query can't change the filings."""
         s = get_settings()
         index, router = self.retriever()
         [vector] = self.llm.embed(
-            [q.question], model=s.embedding_model, task_type="RETRIEVAL_QUERY", dim=s.embedding_dim
+            [query or q.question],
+            model=s.embedding_model,
+            task_type="RETRIEVAL_QUERY",
+            dim=s.embedding_dim,
         )
         docs = router.route(q.question, "company_year")
         hits = dense_search(index, np.asarray(vector, dtype=np.float32), 50, index.doc_mask(docs))
@@ -167,7 +192,8 @@ class ContextBuilder:
         if kind == "full_filing":
             return self.full_filing(q)
         if kind == "retrieval":
-            return self.retrieval(q, int(run.get("word_budget", 4000)))
+            budget = int(run.get("word_budget", 4000))
+            return self.retrieval(q, budget, retrieval_query(q.question, run))
         raise ValueError(f"unknown context {kind!r}")
 
 
@@ -188,6 +214,7 @@ def evaluate_question(
         excerpts,
         model=run.get("model", s.generation_model),
         thinking_budget=run.get("thinking_budget"),
+        fiscal_year_note=bool(run.get("fiscal_year_note")),
     )
     try:
         verdict: Verdict | None = judge(
@@ -201,6 +228,7 @@ def evaluate_question(
         declined = answer.answerable is False
         label = score_numeric(answer.text, declined, gold.value, gold.unit, gold.tolerance)
         extra = {"numeric_label": label, "numeric_correct": 1.0 if label == "correct" else 0.0}
+    applied = arm_applied(q.question, run)
     right = verdict is not None and counts_as_correct(q.question_type, verdict.label)
     in_context = any(matcher.relevant((e.doc_name, e.page), q.evidence) for e in excerpts)
     cites_evidence = any(matcher.relevant(p, q.evidence) for p in answer.cited_pages)
@@ -227,6 +255,7 @@ def evaluate_question(
         "cited_pages": answer.cited_pages,
         "judge_reason": verdict.reason if verdict else "",
         **extra,
+        **({} if applied is None else {"arm_applied": applied}),
     }
 
 
@@ -348,7 +377,10 @@ def main() -> None:
         summary = {
             "config": {**{k: v for k, v in spec.items() if k != "run"}, "run": run},
             "models": {"generator": model, "judge": s.judge_model},
-            "versions": {"prompt": PROMPT_VERSION, "judge": JUDGE_VERSION},
+            "versions": {
+                "prompt": PROMPT_VERSION + ("+fy-note" if run.get("fiscal_year_note") else ""),
+                "judge": JUDGE_VERSION,
+            },
             "questions": len(questions),
             "results": results,
             "git": git,

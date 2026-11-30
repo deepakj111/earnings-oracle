@@ -1,0 +1,15 @@
+# Candidate arms from the dev error analysis (D-025, D-026), each one change on top of
+# the main setting (fb_dev_answers rag_w4000). Compared with evals/compare.py.
+split = "dev"
+
+[[run]]
+name = "rag_w4000_abbrev"
+context = "retrieval"
+word_budget = 4000
+expand_abbreviations = true
+
+[[run]]
+name = "rag_w4000_fy_note"
+context = "retrieval"
+word_budget = 4000
+fiscal_year_note = true
