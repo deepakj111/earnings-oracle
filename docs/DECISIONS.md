@@ -454,3 +454,34 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 **Unchanged results.** An offline re-run of the FinanceBench dev answers after these changes reproduces every committed answer and metric.
 
 **Still to do.** The runs need API access: embedding the 12 filings (about 0.6M words) and 96 generation and judge calls for the three settings.
+
+---
+
+## D-023 Narrative, unanswerable and false-premise questions: drafted with quotes, kept only when verified
+
+**Decision.** 18 candidates over the four latest EDGAR 10-Ks, in [`evals/datasets/edgar_narrative_candidates.csv`](../evals/datasets/edgar_narrative_candidates.csv):
+- **13 narrative questions**, such as segments, headcount, customer concentration, growth drivers and the medical care ratio.
+- **3 unanswerable questions**, which test whether the system declines instead of inventing an answer:
+  - Netflix's 2025 paid memberships: the 2025 10-K no longer reports them, though the 2024 one did.
+  - NVIDIA's fiscal 2027 revenue: that year hadn't ended when the 10-K was filed.
+  - UnitedHealth's 2026 guidance: the 10-K gives none.
+- **2 false-premise questions**: Walmart's Brazil sales (Brazil isn't among its markets) and "why did NVIDIA's revenue decline" (it rose 65%).
+
+**Grounded by construction.** The candidates are model-drafted from the filings' parsed text, not from memory.
+- **Narrative:** each answer comes with a supporting quote copied verbatim from its evidence page.
+- **Unanswerable:** each carries an `absent` pattern that must match nowhere in the filing.
+- **The check** (`python -m finrag.datasets.edgar_narrative` → [`evals/results/edgar/narrative_check.json`](../evals/results/edgar/narrative_check.json)) re-verifies both on every run. All 18 pass.
+
+**Kept only when verified (D-006).** Passing the check shows the quote exists, not that the answer is right or the question fair. The runner (`dataset = "edgar_narrative"`, [`edgar_narrative_answers.toml`](../evals/configs/edgar_narrative_answers.toml)) uses only candidates the author has marked `yes` or `edited`. Today there are none.
+
+**Scoring.**
+- The LLM judge grades these, since there is no exact value.
+- On unanswerable questions, a decline counts as correct; inventing an answer does not.
+- False-premise questions are graded normally: the right answer corrects the premise from the filing.
+- On FinanceBench nothing changes (an offline re-run reproduces every result).
+
+**How to verify a candidate.**
+1. Print the page: `python -m finrag.datasets.edgar page <doc_name> <page>`.
+2. Check that the question is fair and unambiguous, and that the answer is right and complete according to the page. For unanswerable questions, check that the filing truly doesn't answer it.
+3. Fill in `verified` (`yes`, `no` or `edited`, after fixing the question or answer in place), `verified_by` and `verified_on`, plus a `note` on anything changed.
+4. Re-run the check.
