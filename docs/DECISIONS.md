@@ -547,3 +547,47 @@ There are no arithmetic, reasoning or invented-number errors. Closed-book is wro
 4. **No generation change** until the test-split analysis shows a generation error.
 
 **Caveat.** At n=51 these are individual cases, not rates. The test split gets the same analysis once, after its runs.
+
+---
+
+## D-026 Two candidate arms, with the keep rule fixed before they run
+
+**The arms** (from D-025). Each is one run option on top of the main setting (RAG, 4,000 words).
+- **Abbreviation expansion** (`expand_abbreviations`; [`retrieve/expand.py`](../src/finrag/retrieve/expand.py)). The retrieval query gets each known finance abbreviation spelled out in parentheses: "PPNE" becomes "PPNE (property, plant and equipment)".
+  - The list covers 25 terms of general finance vocabulary, in 30 spellings. Only PPNE came from the error analysis. Abbreviations with common other meanings (CFO, AR, COS) are left out.
+  - Only the embedded query changes. Routing, reranking and the generator still see the question as asked.
+- **Fiscal-year note** (`fiscal_year_note`). One extra instruction for the generator: a question's "FY2023" may be the company's own fiscal 2023 or the year ending in calendar 2023. Prefer the company's naming, and use the other reading only when the excerpts don't cover the first, saying so. The prompt version is recorded as `answer-v1+fy-note`.
+
+**Which questions each arm touches,** counted offline before any run:
+- **Abbreviation expansion** changes 8 of 51 dev queries (PPNE among them) and 17 of 99 test queries. It changes none of the EDGAR questions, because their templates spell every term out. So the EDGAR set can't test this arm, and for it D-025's "dev and EDGAR" becomes dev only. A retrieval-only check ([`fb_dev_abbrev_retrieval`](../evals/configs/fb_dev_abbrev_retrieval.toml)) needs only query embeddings.
+- **The fiscal-year note** changes every prompt. On the EDGAR sets, it is a no-harm check: those questions use each company's own naming, and NVIDIA's fiscal year ends in January.
+
+**The keep rule,** written before any arm ran and applied by `python -m finrag.evals.compare`:
+1. Pooled over every baseline/arm pair, the arm wins more of the questions it touched than it loses. A win is right only with the arm; a loss is right only without it.
+2. It loses no EDGAR numeric question under the exact XBRL scorer, which needs no judge.
+
+The tool also reports:
+- flips on questions the arm didn't touch, which measure run-to-run noise;
+- paired differences with bootstrap intervals and exact McNemar p-values. These are not the rule: with 8 touched dev questions, no test could reach significance.
+
+An arm that passes joins the final configuration, and the test split then confirms it once, with no further changes.
+
+**Why a rule, not a fix.** Patching exactly the two dev failures and calling them fixed would be tuning to dev. The rule asks each arm to net-win across all the questions it touches, and requires the note not to break EDGAR, where it could easily misread NVIDIA's years.
+
+**Cost.**
+- Two 51-question dev runs at about $1.2 each (generation plus judge, from committed estimates).
+- One 32-question EDGAR numeric run, plus the narrative run once its candidates are reviewed.
+- 51 query embeddings for the retrieval check.
+
+**Status.** Built and unit-tested. Running it needs the API, in this order:
+
+```bash
+python -m finrag.evals.retrieval evals/configs/fb_dev_abbrev_retrieval.toml
+python -m finrag.evals.answers evals/configs/fb_dev_arms.toml
+python -m finrag.evals.answers evals/configs/edgar_numeric_arms.toml      # after edgar_numeric_answers
+python -m finrag.evals.answers evals/configs/edgar_narrative_arms.toml    # after edgar_narrative_answers
+python -m finrag.evals.compare abbrev fb_dev_answers/rag_w4000:fb_dev_arms/rag_w4000_abbrev
+python -m finrag.evals.compare fy_note fb_dev_answers/rag_w4000:fb_dev_arms/rag_w4000_fy_note \
+    edgar_numeric_answers/rag_w4000:edgar_numeric_arms/rag_w4000_fy_note \
+    edgar_narrative_answers/rag_w4000:edgar_narrative_arms/rag_w4000_fy_note
+```
