@@ -1,0 +1,106 @@
+{
+  "summary": {
+    "candidates": 18,
+    "by_kind": {
+      "narrative": 13,
+      "unanswerable": 3,
+      "false_premise": 2
+    },
+    "passing_check": 18,
+    "verified_by_author": 0,
+    "edited_and_verified_by_author": 0,
+    "in_eval": 0
+  },
+  "candidates": [
+    {
+      "id": "edgar_nar_001",
+      "kind": "narrative",
+      "problems": []
+    },
+    {
+      "id": "edgar_nar_002",
+      "kind": "narrative",
+      "problems": []
+    },
+    {
+      "id": "edgar_nar_003",
+      "kind": "narrative",
+      "problems": []
+    },
+    {
+      "id": "edgar_nar_004",
+      "kind": "narrative",
+      "problems": []
+    },
+    {
+      "id": "edgar_nar_005",
+      "kind": "narrative",
+      "problems": []
+    },
+    {
+      "id": "edgar_nar_006",
+      "kind": "narrative",
+      "problems": []
+    },
+    {
+      "id": "edgar_nar_007",
+      "kind": "narrative",
+      "problems": []
+    },
+    {
+      "id": "edgar_nar_008",
+      "kind": "narrative",
+      "problems": []
+    },
+    {
+      "id": "edgar_nar_009",
+      "kind": "narrative",
+      "problems": []
+    },
+    {
+      "id": "edgar_nar_010",
+      "kind": "narrative",
+      "problems": []
+    },
+    {
+      "id": "edgar_nar_011",
+      "kind": "narrative",
+      "problems": []
+    },
+    {
+      "id": "edgar_nar_012",
+      "kind": "narrative",
+      "problems": []
+    },
+    {
+      "id": "edgar_nar_013",
+      "kind": "narrative",
+      "problems": []
+    },
+    {
+      "id": "edgar_nar_014",
+      "kind": "unanswerable",
+      "problems": []
+    },
+    {
+      "id": "edgar_nar_015",
+      "kind": "unanswerable",
+      "problems": []
+    },
+    {
+      "id": "edgar_nar_016",
+      "kind": "unanswerable",
+      "problems": []
+    },
+    {
+      "id": "edgar_nar_017",
+      "kind": "false_premise",
+      "problems": []
+    },
+    {
+      "id": "edgar_nar_018",
+      "kind": "false_premise",
+      "problems": []
+    }
+  ]
+}

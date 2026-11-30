@@ -2,6 +2,7 @@
 
     python -m finrag.datasets.edgar                  # list and check filings (see below)
     python -m finrag.datasets.edgar fetch UNH 2024   # download one 10-K from SEC
+    python -m finrag.datasets.edgar page NVIDIA_2026_10K 10   # print a parsed page
 
 The listing doubles as the corpus check, saved to
 evals/results/edgar/corpus_check.json: per filing, the page count, how printed
@@ -204,8 +205,16 @@ def main() -> None:
     f = sub.add_parser("fetch", help="download one 10-K from SEC")
     f.add_argument("ticker", choices=sorted(COMPANIES))
     f.add_argument("fiscal_year", type=int)
+    pg = sub.add_parser("page", help="print one parsed page, e.g. to verify a question")
+    pg.add_argument("doc_name")
+    pg.add_argument("page", type=int, help="0-based page index, as in evidence_pages")
     args = parser.parse_args()
-    if args.command == "fetch":
+    if args.command == "page":
+        filing = {f.doc_name: f for f in filings()}[args.doc_name]
+        doc = pages(filing)
+        print(f"{filing.doc_name}, page index {args.page} of {len(doc)} ({filing.accession})\n")
+        print(doc[args.page].text)
+    elif args.command == "fetch":
         filing = fetch(args.ticker, args.fiscal_year)
         print(f"{filing.doc_name}: {filing.accession}, filed {filing.filed} -> {filing.path}")
     else:

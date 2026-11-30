@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 
 from finrag.evals import answers
-from finrag.evals.answers import ContextBuilder, summarize, within_budget
+from finrag.evals.answers import ContextBuilder, counts_as_correct, summarize, within_budget
 from finrag.ingest.chunk import Chunk
 
 
@@ -121,3 +121,24 @@ def test_summary_reports_numeric_score_and_judge_agreement() -> None:
 def test_financebench_summaries_have_no_numeric_fields() -> None:
     out = summarize([row("correct"), row("incorrect")], "gemini-3.8-flash", "gemini-4-argon")
     assert "numeric_correct" not in out and "judge_agrees_with_numeric" not in out
+
+
+def test_declining_is_correct_only_on_unanswerable_questions() -> None:
+    assert counts_as_correct("edgar-unanswerable", "declined")
+    assert counts_as_correct("edgar-unanswerable", "correct")  # e.g. says it isn't disclosed
+    assert not counts_as_correct("edgar-unanswerable", "incorrect")  # invented a number
+    assert not counts_as_correct("edgar-false_premise", "declined")
+    assert not counts_as_correct("metrics-generated", "declined")
+
+
+def test_declined_unanswerable_rows_are_counted_once() -> None:
+    rows = [
+        row("declined", "edgar-unanswerable", correct=1.0, declined=0.0),
+        row("incorrect", "edgar-unanswerable"),
+        row("declined", "edgar-narrative"),
+        row("correct", "edgar-narrative"),
+    ]
+    out = summarize(rows, "gemini-3.8-flash", "gemini-4-argon")
+    parts = (out["correct"]["mean"], out["declined"]["mean"], out["incorrect"])
+    assert parts == (0.5, 0.25, 0.25) and sum(parts) == 1.0 and min(parts) >= 0
+    assert out["declined_on_unanswerable"] == 1
