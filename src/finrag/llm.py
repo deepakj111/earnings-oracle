@@ -186,6 +186,10 @@ class LLM:
 
         if todo and self.offline:
             raise CacheMissError(f"offline: {len(todo)} texts not in the embedding cache")
+        if not todo:
+            # Everything was cached: don't create a client, which looks up credentials
+            # and a project (slow, and failing outright where there are none).
+            return [v for v in vectors if v is not None]
         batches: list[list[int]] = []
         current: list[int] = []
         current_tokens = 0

@@ -591,3 +591,39 @@ python -m finrag.evals.compare fy_note fb_dev_answers/rag_w4000:fb_dev_arms/rag_
     edgar_numeric_answers/rag_w4000:edgar_numeric_arms/rag_w4000_fy_note \
     edgar_narrative_answers/rag_w4000:edgar_narrative_arms/rag_w4000_fy_note
 ```
+
+---
+
+## D-027 The API and UI run the evaluated pipeline, and prove it by replay
+
+**What.**
+- **[`pipeline.py`](../src/finrag/pipeline.py)** holds the final configuration in one place:
+  - routing by company and fiscal year (D-013)
+  - dense search over 256-word chunks (D-011, D-012)
+  - the top 50 chunks, trimmed to a 4,000-word budget (D-018)
+
+  The eval runner's retrieval setting and the API both call it, and both answer with `generate/answer.py`.
+- **[`api.py`](../src/finrag/api.py)** (FastAPI):
+  - `POST /ask` returns the answer, whether the filings support one, and each cited excerpt with its filing and 1-based page.
+  - `GET /health` reports the loaded corpus.
+- **[`ui.py`](../src/finrag/ui.py)**: one Streamlit page that calls the API over HTTP.
+- **`compose.yaml`**: the API and the UI from one image, with data mounted at run time.
+
+**Choices.**
+- **Stateless.** No sessions and nothing stored about callers, and the index is read-only. v1's session store had an IDOR (V1_POSTMORTEM). Any number of instances can serve behind a load balancer.
+- **No vector database.** The index is an in-memory numpy matrix: 135,542 chunks × 768 floats, about 416 MB. Exact search takes about 30 ms per query here (D-008).
+- **The API never builds an index.** Building one embeds the whole corpus, so a missing index fails at startup rather than starting a paid job.
+- **Replay mode** (`FINRAG_API_OFFLINE`) answers only from the response cache, and an uncached question gets a 503. The demo runs with no cloud credentials, which keeps it working after the cloud credits expire.
+- **Localhost only.** There is no authentication, so compose binds both ports to 127.0.0.1. Question text is not logged, only lengths and timings.
+
+**The evidence that the service is the evaluated system.** `python -m finrag.evals.api_replay fb_dev_answers rag_w4000` starts the API in replay mode on the eval run's cache namespace and sends all 51 dev questions through `POST /ask`. Every response matches the eval run exactly in answer text, cited pages and context size ([`evals/results/api/replay_fb_dev_answers_rag_w4000.json`](../evals/results/api/replay_fb_dev_answers_rag_w4000.json): 51 of 51 identical). A cached answer is served only for a byte-identical prompt, so a changed context or prompt would have shown up as a 503 or a difference. The refactor can also be checked against the eval itself: `python -m finrag.evals.answers evals/configs/fb_dev_answers.toml --offline` regenerates every `answers.jsonl` from the cache, and `git diff` then shows no change to any answer, only run metadata in `summary.json`.
+
+**Found on the way.** In an environment with no credentials, the first request took 17 to 21 s. The embedding path created the Vertex client before noticing every text was cached. Without a project, the client goes looking for credentials and a project, which is slow. A cached call now never creates a client; `test_cached_calls_never_create_a_client` fails without the fix. In a hand-run check after the fix, without credentials, the first request took about 50 ms.
+
+**Measured locally** (replay mode, 358-filing index; recorded in the replay result):
+- startup about 10 s (loading the index)
+- retrieval about 30 ms per question (median)
+
+Live latency is dominated by generation and is not measured yet: it needs the API. A load test against one container comes next.
+
+**Not verified yet.** The Docker image itself. Docker isn't available in this development environment, so the image's install steps were reproduced by hand in a clean directory instead: the locked runtime dependencies, no dev tools and no credentials. Both services were served from it, and the compose healthcheck command was run against the API. That check isn't recorded; `docker compose up --build` is the real test.

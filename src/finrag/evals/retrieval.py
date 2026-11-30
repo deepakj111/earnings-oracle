@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import json
 import shutil
 import subprocess
@@ -32,9 +31,7 @@ from finrag.config import get_settings
 from finrag.datasets.financebench import (
     Question,
     default_dir,
-    load_documents,
     load_questions,
-    pdf_path,
     split,
 )
 from finrag.evals.evidence import EvidenceMatcher
@@ -45,13 +42,13 @@ from finrag.evals.metrics import (
     reciprocal_rank,
 )
 from finrag.evals.stats import bootstrap_ci
-from finrag.ingest.pdf import Page, load_or_parse
 from finrag.llm import LLM
 from finrag.retrieve.expand import expand
-from finrag.retrieve.index import DocInfo, Index, IndexConfig
+from finrag.retrieve.index import Index, IndexConfig
 from finrag.retrieve.rerank import Reranker, rerank
-from finrag.retrieve.route import Level, Router, filing_from_name
+from finrag.retrieve.route import Level, Router
 from finrag.retrieve.search import Mode, search
+from finrag.retrieve.store import get_index, make_router
 
 DEPTH = 50  # chunks retrieved per question
 K_VALUES = (1, 5, 10, 20)
@@ -82,59 +79,6 @@ def porcelain_paths(status: str) -> list[str]:
     return sorted(line.split(maxsplit=1)[1] for line in status.splitlines() if line.strip())
 
 
-def load_corpus(scope: str) -> tuple[dict[str, list[Page]], dict[str, DocInfo], list[str]]:
-    root = default_dir()
-    documents = {d.doc_name: d for d in load_documents(root)}
-    if scope == "question_docs":
-        names = sorted({q.doc_name for q in load_questions(root)})
-    elif scope == "all_docs":
-        names = sorted(documents)
-    elif scope == "edgar":
-        from finrag.datasets import edgar
-
-        filings = edgar.filings()
-        pages = {f.doc_name: edgar.pages(f) for f in filings}
-        return pages, {f.doc_name: DocInfo(f.doc_name, f.company) for f in filings}, []
-    else:
-        raise ValueError(f"unknown corpus scope {scope!r}")
-    pages, skipped = {}, []
-    for name in names:
-        try:
-            pages[name] = load_or_parse(pdf_path(name, root), root / "parsed")
-        except Exception:  # unreadable PDF; recorded in the summary
-            skipped.append(name)
-    docs = {n: DocInfo(n, documents[n].company) for n in pages}
-    return pages, docs, skipped
-
-
-def corpus_key(scope: str) -> str:
-    """Part of the index directory name that changes whenever the corpus does.
-
-    FinanceBench is pinned to one dataset commit, so its scopes need none. The
-    EDGAR corpus grows (a fetched 10-K, later 10-Qs), so its key hashes the
-    sorted (document, accession) list: a changed filing set builds a new index
-    instead of silently reusing one that lacks the new filings.
-    """
-    if scope != "edgar":
-        return ""
-    from finrag.datasets import edgar
-
-    filings = sorted((f.doc_name, f.accession) for f in edgar.filings())
-    return "_" + hashlib.sha256(json.dumps(filings).encode()).hexdigest()[:10]
-
-
-def get_index(config: IndexConfig, scope: str, llm: LLM) -> tuple[Index, list[str]]:
-    directory = get_settings().data_dir / "indexes" / f"{scope}{corpus_key(scope)}_{config.key()}"
-    if directory.exists():
-        skipped = json.loads((directory / "skipped.json").read_text())
-        return Index.load(directory), skipped
-    pages, docs, skipped = load_corpus(scope)
-    index = Index.build(config, pages, docs, llm)
-    index.save(directory)
-    (directory / "skipped.json").write_text(json.dumps(skipped))
-    return index, skipped
-
-
 _RERANKERS: dict[str, Reranker] = {}
 
 
@@ -144,20 +88,6 @@ def get_reranker(model: str | None) -> Reranker | None:
     if model not in _RERANKERS:
         _RERANKERS[model] = Reranker(model, get_settings().data_dir / "models")
     return _RERANKERS[model]
-
-
-def make_router(index: Index) -> Router:
-    """Router over the filings in this index, using the official metadata
-    (FinanceBench's document list, or the EDGAR registry's fiscal years)."""
-    in_index = set(index.doc_names)
-    periods = {d.doc_name: (d.company, d.period) for d in load_documents()}
-    if not in_index <= set(periods):
-        from finrag.datasets import edgar
-
-        periods |= {f.doc_name: (f.company, f.fiscal_year) for f in edgar.filings()}
-    return Router(
-        [filing_from_name(name, *periods[name]) for name in sorted(in_index) if name in periods]
-    )
 
 
 def evaluate(

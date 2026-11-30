@@ -1,0 +1,9 @@
+# Only pyproject.toml, uv.lock, README.md and src/ are copied into the image.
+# Everything else stays out of the build context: data is mounted at run time,
+# and local-only files must never reach an image.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src/
+**/__pycache__

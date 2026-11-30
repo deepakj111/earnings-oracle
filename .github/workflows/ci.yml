@@ -18,7 +18,7 @@ jobs:
           enable-cache: true
 
       # Installs the Python version from .python-version and the exact versions in uv.lock.
-      - run: uv sync --locked
+      - run: uv sync --locked --extra ui
 
       - name: Lint
         run: |
@@ -35,5 +35,5 @@ jobs:
       # installed in the CI environment), with hashes.
       - name: Dependency audit
         run: |
-          uv export --frozen --all-groups --no-emit-project --quiet -o requirements-audit.txt
+          uv export --frozen --all-groups --all-extras --no-emit-project --quiet -o requirements-audit.txt
           uv run pip-audit --disable-pip -r requirements-audit.txt

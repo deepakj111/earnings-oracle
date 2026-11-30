@@ -10,9 +10,10 @@ from typing import Any
 
 import pytest
 
-from finrag.evals import answers
-from finrag.evals.answers import ContextBuilder, counts_as_correct, summarize, within_budget
+from finrag import pipeline
+from finrag.evals.answers import counts_as_correct, summarize
 from finrag.ingest.chunk import Chunk
+from finrag.pipeline import within_budget
 
 
 def chunk(n_words: int, name: str = "c") -> Chunk:
@@ -86,16 +87,13 @@ def test_index_is_loaded_once_under_concurrency(monkeypatch: pytest.MonkeyPatch)
         time.sleep(0.05)  # wide window for a second thread to start a load too
         return object(), []
 
-    monkeypatch.setattr(answers, "get_index", slow_get_index)
-    monkeypatch.setattr(answers, "make_router", lambda index: ("router for", index))
-    builder = ContextBuilder.__new__(ContextBuilder)  # skip loading FinanceBench metadata
-    builder.llm = None  # type: ignore[assignment]
-    builder.scope = "all_docs"
-    builder._retriever = None
-    builder._retriever_lock = threading.Lock()
+    monkeypatch.setattr(pipeline, "get_index", slow_get_index)
+    monkeypatch.setattr(pipeline, "make_router", lambda index: ("router for", index))
+    monkeypatch.setattr(pipeline, "companies", lambda scope: {})
+    retriever = pipeline.Retriever(None, "all_docs")  # type: ignore[arg-type]
 
     with ThreadPoolExecutor(max_workers=8) as pool:
-        results = list(pool.map(lambda _: builder.retriever(), range(8)))
+        results = list(pool.map(lambda _: retriever.load(), range(8)))
     assert len(loads) == 1
     index, router = results[0]
     assert all(r is results[0] for r in results) and router == ("router for", index)

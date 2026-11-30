@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import threading
 import time
 import tomllib
 from collections import Counter
@@ -49,16 +48,13 @@ from finrag.datasets.financebench import (
 from finrag.evals.evidence import EvidenceMatcher
 from finrag.evals.judge import JUDGE_VERSION, Verdict, judge
 from finrag.evals.numeric import score as score_numeric
-from finrag.evals.retrieval import get_index, git_state, make_router
+from finrag.evals.retrieval import git_state
 from finrag.evals.stats import bootstrap_ci
 from finrag.generate.answer import PROMPT_VERSION, Excerpt, answer_question
-from finrag.ingest.chunk import Chunk
 from finrag.ingest.pdf import load_or_parse
 from finrag.llm import LLM, CacheMissError
+from finrag.pipeline import Retriever
 from finrag.retrieve.expand import expand
-from finrag.retrieve.index import Index, IndexConfig
-from finrag.retrieve.route import Router
-from finrag.retrieve.search import dense_search
 
 RESULTS_DIR = Path("evals/results/answers")
 # USD per 1M tokens (input, output). Deliberately high estimates; the official
@@ -97,23 +93,6 @@ def arm_applied(question: str, run: dict[str, Any]) -> bool | None:
     return None
 
 
-def within_budget(chunks: list[Chunk], word_budget: int) -> list[Chunk]:
-    """Chunks in rank order until the next one would exceed the word budget.
-
-    The first chunk is always kept, even if it alone exceeds the budget, so a
-    retrieval run never sends an empty context. Stops at the first chunk that
-    doesn't fit rather than skipping it, so the context is a rank prefix.
-    """
-    out: list[Chunk] = []
-    used = 0
-    for chunk in chunks:
-        if out and used + chunk.n_words > word_budget:
-            break
-        out.append(chunk)
-        used += chunk.n_words
-    return out
-
-
 class ContextBuilder:
     def __init__(self, llm: LLM, dataset: str = "financebench") -> None:
         self.dataset = dataset
@@ -128,8 +107,8 @@ class ContextBuilder:
         else:
             raise ValueError(f"unknown dataset {dataset!r}")
         self.llm = llm
-        self._retriever: tuple[Index, Router] | None = None
-        self._retriever_lock = threading.Lock()  # questions run in a thread pool
+        # Loads the shared index on first use, once across the thread pool.
+        self.retriever = Retriever(llm, self.scope)
 
     def pages(self, doc_name: str) -> list[str]:
         if self.dataset in ("edgar_numeric", "edgar_narrative"):
@@ -157,31 +136,9 @@ class ContextBuilder:
             if text.strip()
         ]
 
-    def retriever(self) -> tuple[Index, Router]:
-        """The shared index and router, loaded once on first use (only retrieval runs need it)."""
-        with self._retriever_lock:
-            if self._retriever is None:
-                s = get_settings()
-                config = IndexConfig(256, 0, True, s.embedding_model, s.embedding_dim, "finance")
-                index, _ = get_index(config, self.scope, self.llm)
-                self._retriever = (index, make_router(index))
-            return self._retriever
-
     def retrieval(self, q: Question, word_budget: int, query: str | None = None) -> list[Excerpt]:
-        """Retrieved chunks for `query` (default: the question). Routing always reads the
-        question as asked, so an arm that rewrites the query can't change the filings."""
-        s = get_settings()
-        index, router = self.retriever()
-        [vector] = self.llm.embed(
-            [query or q.question],
-            model=s.embedding_model,
-            task_type="RETRIEVAL_QUERY",
-            dim=s.embedding_dim,
-        )
-        docs = router.route(q.question, "company_year")
-        hits = dense_search(index, np.asarray(vector, dtype=np.float32), 50, index.doc_mask(docs))
-        chunks = within_budget([index.chunks[i] for i in hits], word_budget)
-        return [self.excerpt(c.doc_name, c.page, c.text) for c in chunks]
+        """The evaluated pipeline's retrieval (pipeline.py), the same code the API runs."""
+        return self.retriever.retrieve(q.question, word_budget, query).excerpts
 
     def build(self, q: Question, run: dict[str, Any]) -> list[Excerpt]:
         kind = run["context"]
