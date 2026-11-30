@@ -626,4 +626,11 @@ python -m finrag.evals.compare fy_note fb_dev_answers/rag_w4000:fb_dev_arms/rag_
 
 Live latency is dominated by generation and is not measured yet: it needs the API. A load test against one container comes next.
 
-**Not verified yet.** The Docker image itself. Docker isn't available in this development environment, so the image's install steps were reproduced by hand in a clean directory instead: the locked runtime dependencies, no dev tools and no credentials. Both services were served from it, and the compose healthcheck command was run against the API. That check isn't recorded; `docker compose up --build` is the real test.
+**The Docker stack, verified.**
+- `docker compose up --build` builds a 1.9 GB image, which holds only `src/`, the lock files and the virtual environment. Both containers run as a non-root user.
+- The API reports healthy within about 30 s.
+- `python -m finrag.evals.api_replay fb_dev_answers rag_w4000 --url http://localhost:8000` replays all 51 dev questions over HTTP against the container: 51 of 51 identical ([`replay_fb_dev_answers_rag_w4000_http.json`](../evals/results/api/replay_fb_dev_answers_rag_w4000_http.json)).
+- The Streamlit page was driven headless inside its container against the API, and showed the answer and its cited pages.
+- The live override (`compose.live.yaml`) renders the right environment and credential mount, but hasn't been run: it calls Vertex AI.
+
+**A second fix from running it.** uvicorn sets up only its own loggers, so the API's per-request line (lengths and timings, never the question) was silently dropped. The API now attaches a handler at startup, and a test checks that the line is written without the question text.

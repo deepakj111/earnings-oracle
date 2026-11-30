@@ -55,6 +55,12 @@ docker compose up --build    # then open http://localhost:8501
 
 The page asks the API, which runs the evaluated pipeline (D-027): routing, retrieval, then an answer with page citations, or a decline when the filings don't support one. By default it runs in **replay mode**, answering from the response cache with no cloud credentials, so the example questions work offline. Live answers from Vertex AI use `compose.live.yaml`, which mounts gcloud application-default credentials.
 
+To check that the running stack answers exactly as the evaluation did (51 of 51 dev questions, D-027):
+
+```bash
+uv run python -m finrag.evals.api_replay fb_dev_answers rag_w4000 --url http://localhost:8000
+```
+
 Both need the FinanceBench files and the shared index under `data/`:
 - `uv run python -m finrag.datasets.financebench download` fetches the files, pinned and hash-checked.
 - The first retrieval eval run builds the index; this embeds the corpus and needs Vertex AI.
