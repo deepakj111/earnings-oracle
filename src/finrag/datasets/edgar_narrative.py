@@ -1,22 +1,30 @@
 """Narrative, unanswerable and false-premise questions over the EDGAR corpus.
 
-    python -m finrag.datasets.edgar_narrative        # re-check every candidate
+    python -m finrag.datasets.edgar_narrative        # mechanical checks on every candidate
 
 Candidates live in evals/datasets/edgar_narrative_candidates.csv. They are
-model-drafted from the filings' text and enter the eval set only after the
-author checks each against the filing and fills in `verified` (yes / no /
-edited), `verified_by` and `verified_on` (D-006, D-023).
+model-drafted from the filings' parsed text and machine-verified, not
+human-verified (D-024). A candidate enters the eval only if it passes:
+1. the mechanical checks here, which need no model:
+   - every quote is verbatim on one of its evidence pages;
+   - every number in the answer appears in its quotes or its question;
+   - every capitalized name in the answer (segments, products, places)
+     appears in its quotes or its question;
+   - for unanswerable questions, the `absent` pattern matches nowhere in the
+     filing;
+2. a review by a model that is neither the generator nor the judge
+   (evals/review_candidates.py), whose verdicts are saved in
+   evals/results/edgar/narrative_review.json.
 
 Kinds:
 - narrative: answered by passages. `quote` holds one or more quotes, one per
-  line, each copied verbatim from an evidence page and together covering every
-  fact in the answer; the check fails if any quote isn't on those pages.
-- unanswerable: the filing doesn't contain the answer. `absent` is a regex
-  that must match nowhere in the filing; the right behaviour is to say so.
+  line, that together cover every fact in the answer.
+- unanswerable: the filing doesn't contain the answer, and the right
+  behaviour is to say so.
 - false_premise: the question assumes something the filing contradicts or
-  never states; `quote`, when given, shows what the filing says instead.
+  never states; `quote` shows what the filing says instead.
 
-The check writes evals/results/edgar/narrative_check.json.
+The mechanical checks write evals/results/edgar/narrative_check.json.
 """
 
 from __future__ import annotations
@@ -33,9 +41,14 @@ from finrag.datasets.financebench import Evidence, Question
 
 CANDIDATES = Path("evals/datasets/edgar_narrative_candidates.csv")
 OUT = Path("evals/results/edgar/narrative_check.json")
+REVIEW = Path("evals/results/edgar/narrative_review.json")
 KINDS = ("narrative", "unanswerable", "false_premise")
 FIELDS = ["id", "doc_name", "kind", "question", "answer", "evidence_pages", "quote", "absent",
-          "verified", "verified_by", "verified_on", "note"]  # fmt: skip
+          "note"]  # fmt: skip
+_FORM = re.compile(r"\b10-[KQ]s?\b")
+_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+_NAME = re.compile(r"[A-Z][\w&'.-]*")
+_SENTENCE_START = re.compile(r"(?:^|[.:;!?(]\s*)$")
 
 
 @dataclass(frozen=True)
@@ -48,9 +61,6 @@ class Candidate:
     evidence_pages: tuple[int, ...]
     quote: str
     absent: str
-    verified: str
-    verified_by: str
-    verified_on: str
     note: str
 
 
@@ -75,8 +85,32 @@ def _flat(text: str) -> str:
     return " ".join(text.split())
 
 
+def _numbers(text: str) -> set[str]:
+    return {n.replace(",", "").rstrip(".") for n in _NUMBER.findall(text)}
+
+
+def _names(text: str) -> set[str]:
+    """Capitalized words that don't start a sentence or clause: likely names."""
+    return {
+        m.group(0).rstrip(".,;:'")
+        for m in _NAME.finditer(text)
+        if not _SENTENCE_START.search(text[: m.start()])
+    }
+
+
+def unsupported(c: Candidate) -> list[str]:
+    """Numbers and names in the answer found in neither its quotes nor its question."""
+    answer = _FORM.sub("", c.answer)  # "10-K" is a document type, not a fact
+    source = c.quote + "\n" + c.question
+    source_words = {w.lower() for w in re.findall(r"[\w&'.-]+", source)}
+    source_words |= {w.rstrip(".,;:'") for w in source_words}
+    missing = [f"number {n}" for n in sorted(_numbers(answer) - _numbers(source))]
+    missing += [f"name {n!r}" for n in sorted(_names(answer)) if n.lower() not in source_words]
+    return missing
+
+
 def check_candidate(c: Candidate, pages: list[str]) -> list[str]:
-    """Problems with one candidate; empty if its quote and absence claims hold."""
+    """Problems with one candidate; empty if every mechanical check holds."""
     problems = []
     if c.kind not in KINDS:
         problems.append(f"unknown kind {c.kind!r}")
@@ -93,6 +127,7 @@ def check_candidate(c: Candidate, pages: list[str]) -> list[str]:
         hits = [i for i, text in enumerate(pages) if pattern.search(_flat(text))]
         if hits:
             problems.append(f"`absent` pattern matches pages {hits}")
+    problems += [f"answer states a {m} that its quotes don't" for m in unsupported(c)]
     return problems
 
 
@@ -109,11 +144,7 @@ def check(candidates: list[Candidate]) -> dict[str, Any]:
         "summary": {
             "candidates": len(rows),
             "by_kind": {k: sum(1 for c in candidates if c.kind == k) for k in KINDS},
-            "passing_check": sum(not r["problems"] for r in rows),
-            # The runner uses both: "edited" means fixed by the author, then verified.
-            "verified_by_author": sum(1 for c in candidates if c.verified == "yes"),
-            "edited_and_verified_by_author": sum(1 for c in candidates if c.verified == "edited"),
-            "in_eval": sum(1 for c in candidates if c.verified in ("yes", "edited")),
+            "passing_mechanical_checks": sum(not r["problems"] for r in rows),
         },
         "candidates": rows,
     }
@@ -133,9 +164,22 @@ def as_question(c: Candidate) -> Question:
     )
 
 
-def verified_questions(path: Path = CANDIDATES) -> list[Question]:
-    """Only candidates the author marked as verified."""
-    return [as_question(c) for c in load_candidates(path) if c.verified in ("yes", "edited")]
+def passed(check_path: Path = OUT, review_path: Path = REVIEW) -> set[str]:
+    """Candidate ids that pass both the mechanical checks and the model review."""
+    if not (check_path.exists() and review_path.exists()):
+        return set()
+    checked = json.loads(check_path.read_text())["candidates"]
+    reviewed = json.loads(review_path.read_text())["candidates"]
+    mechanical = {r["id"] for r in checked if not r["problems"]}
+    return mechanical & {r["id"] for r in reviewed if r["verdict"] == "pass"}
+
+
+def verified_questions(
+    path: Path = CANDIDATES, check_path: Path = OUT, review_path: Path = REVIEW
+) -> list[Question]:
+    """Candidates that pass the mechanical checks and the model review (D-024)."""
+    keep = passed(check_path, review_path)
+    return [as_question(c) for c in load_candidates(path) if c.id in keep]
 
 
 def main() -> None:

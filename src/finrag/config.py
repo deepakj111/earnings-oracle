@@ -26,6 +26,9 @@ class Settings(BaseSettings):
 
     generation_model: str = "gemini-3.8-flash"
     judge_model: str = "gemini-4-argon"
+    # Reviews model-drafted question candidates (D-024). Deliberately neither the
+    # generator nor the judge, so no model grades questions it wrote or answers.
+    review_model: str = "gemini-4-neon"
     embedding_model: str = "gemini-embedding-001"
     embedding_dim: int = 768
 
