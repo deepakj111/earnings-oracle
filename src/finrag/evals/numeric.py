@@ -15,7 +15,9 @@ Rules, matching the judge rubric (judge-v2):
   would reward an answer that lists both the right and the wrong year.
 - Tolerance comes from the question: relative for money (1%), absolute for
   percentages and per-share amounts (one unit of the stated decimal).
-- Parentheses or a leading minus make a number negative.
+- Negative numbers: accounting parentheses closed right after the number
+  ("(1,234)", "$(1,234)", "(11.8)%"), or a minus sign touching the digits.
+  A prose aside like "(11.8%)" and a spaced dash ("margin - 4.2%") stay positive.
 """
 
 from __future__ import annotations
@@ -23,8 +25,8 @@ from __future__ import annotations
 import re
 
 _NUMBER = re.compile(
-    r"(?P<open>\()?(?P<minus>[-\N{MINUS SIGN}])?\s*(?P<dollar>\$)?\s*"
-    r"(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
+    r"(?P<dollar1>\$)?\s*(?P<open>\()?(?P<minus>[-\N{MINUS SIGN}])?(?P<dollar2>\$)?"
+    r"(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?P<close>\))?"
     r"\s*(?P<scale>billion|million|thousand|bn|mn|[BMK](?![a-z]))?"
     r"\s*(?P<pct>%|percent\b)?",
     re.I,
@@ -39,8 +41,9 @@ def candidates(text: str, unit: str) -> list[float]:
     for m in _NUMBER.finditer(text):
         value = float(m["num"].replace(",", ""))
         scale = (m["scale"] or "").lower()
+        dollar = m["dollar1"] or m["dollar2"]
         if unit == "USD millions":
-            if not (m["dollar"] or scale) or m["pct"]:
+            if not (dollar or scale) or m["pct"]:
                 continue
             value *= _SCALE_TO_MILLIONS.get(scale, 1.0)
         elif unit == "percent":
@@ -48,11 +51,14 @@ def candidates(text: str, unit: str) -> list[float]:
                 continue
         elif unit == "USD/shares":
             two_decimals = re.fullmatch(r"\d+\.\d{2}", m["num"]) is not None
-            if not (m["dollar"] or two_decimals) or m["pct"] or scale:
+            if not (dollar or two_decimals) or m["pct"] or scale:
                 continue
         else:
             raise ValueError(f"unknown unit {unit!r}")
-        if m["open"] or m["minus"]:
+        # Accounting negatives close the parenthesis right after the number: (1,234),
+        # $(1,234), (11.8)%. A prose aside such as "(11.8%)" stays positive, and a
+        # minus counts only when it touches the number ("-3.2%", not "margin - 4.2%").
+        if (m["open"] and m["close"]) or m["minus"]:
             value = -value
         out.append(value)
     return out
