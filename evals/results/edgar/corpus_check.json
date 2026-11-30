@@ -1,10 +1,10 @@
 {
   "summary": {
-    "filings": 11,
-    "pages": 907,
-    "numbered_pages": 885,
-    "filings_with_one_footer_offset": 11,
-    "filings_with_revenue_printed": 11
+    "filings": 12,
+    "pages": 989,
+    "numbered_pages": 965,
+    "filings_with_one_footer_offset": 12,
+    "filings_with_revenue_printed": 12
   },
   "filings": [
     {
@@ -144,6 +144,25 @@
         28,
         40,
         66
+      ]
+    },
+    {
+      "doc_name": "UNITEDHEALTH_2024_10K",
+      "fiscal_year": 2024,
+      "period_end": "2024-12-31",
+      "filed": "2025-02-27",
+      "accession": "0000731766-25-000063",
+      "pages": 82,
+      "numbered_pages": 80,
+      "footer_offsets": {
+        "-1": 80
+      },
+      "revenue_usd_m": 400278.0,
+      "revenue_pages": [
+        28,
+        29,
+        42,
+        67
       ]
     },
     {

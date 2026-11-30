@@ -1,4 +1,4 @@
-"""End-to-end answer evaluation on FinanceBench.
+"""End-to-end answer evaluation on FinanceBench and the EDGAR numeric set.
 
     python -m finrag.evals.answers evals/configs/<name>.toml
 
@@ -9,7 +9,10 @@ Context settings per run:
                chunks in rank order up to `word_budget` words
 - full_filing: every page of the gold filing (long-context baseline)
 
-Each answer is graded by the LLM judge (correct / incorrect / declined).
+Each answer is graded by the LLM judge (correct / incorrect / declined). With
+`dataset = "edgar_numeric"` in the config, answers are also scored against the
+exact XBRL gold value (evals/numeric.py), and the summary reports how often the
+judge agrees with that score.
 Results go to evals/results/answers/<config>/<run>/ with per-question records
 and a summary including token counts and estimated cost.
 """
@@ -21,6 +24,7 @@ import json
 import threading
 import time
 import tomllib
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from pathlib import Path
@@ -30,6 +34,8 @@ import numpy as np
 
 from finrag.cache import ResponseCache
 from finrag.config import get_settings
+from finrag.datasets import edgar, edgar_questions
+from finrag.datasets.edgar_questions import NumericQuestion
 from finrag.datasets.financebench import (
     Question,
     default_dir,
@@ -40,6 +46,7 @@ from finrag.datasets.financebench import (
 )
 from finrag.evals.evidence import EvidenceMatcher
 from finrag.evals.judge import JUDGE_VERSION, Verdict, judge
+from finrag.evals.numeric import score as score_numeric
 from finrag.evals.retrieval import get_index, git_state, make_router
 from finrag.evals.stats import bootstrap_ci
 from finrag.generate.answer import PROMPT_VERSION, Excerpt, answer_question
@@ -79,14 +86,25 @@ def within_budget(chunks: list[Chunk], word_budget: int) -> list[Chunk]:
 
 
 class ContextBuilder:
-    def __init__(self, llm: LLM) -> None:
+    def __init__(self, llm: LLM, dataset: str = "financebench") -> None:
+        self.dataset = dataset
         self.root = default_dir()
-        self.companies = {d.doc_name: d.company for d in load_documents(self.root)}
+        if dataset == "financebench":
+            self.companies = {d.doc_name: d.company for d in load_documents(self.root)}
+            self.scope = "all_docs"
+        elif dataset == "edgar_numeric":
+            self._filings = {f.doc_name: f for f in edgar.filings()}
+            self.companies = {name: f.company for name, f in self._filings.items()}
+            self.scope = "edgar"
+        else:
+            raise ValueError(f"unknown dataset {dataset!r}")
         self.llm = llm
         self._retriever: tuple[Index, Router] | None = None
         self._retriever_lock = threading.Lock()  # questions run in a thread pool
 
     def pages(self, doc_name: str) -> list[str]:
+        if self.dataset == "edgar_numeric":
+            return [p.text for p in edgar.pages(self._filings[doc_name])]
         parsed = load_or_parse(pdf_path(doc_name, self.root), self.root / "parsed")
         return [p.text for p in parsed]
 
@@ -116,7 +134,7 @@ class ContextBuilder:
             if self._retriever is None:
                 s = get_settings()
                 config = IndexConfig(256, 0, True, s.embedding_model, s.embedding_dim, "finance")
-                index, _ = get_index(config, "all_docs", self.llm)
+                index, _ = get_index(config, self.scope, self.llm)
                 self._retriever = (index, make_router(index))
             return self._retriever
 
@@ -151,6 +169,7 @@ def evaluate_question(
     gen_llm: LLM,
     judge_llm: LLM,
     matcher: EvidenceMatcher,
+    numeric: dict[str, NumericQuestion] | None = None,
 ) -> dict[str, Any]:
     s = get_settings()
     excerpts = contexts.build(q, run)
@@ -167,6 +186,12 @@ def evaluate_question(
         )
     except CacheMissError:
         verdict = None  # offline and never judged; excluded from accuracy, counted
+    extra: dict[str, Any] = {}
+    if numeric and q.id in numeric:
+        gold = numeric[q.id]
+        declined = answer.answerable is False
+        label = score_numeric(answer.text, declined, gold.value, gold.unit, gold.tolerance)
+        extra = {"numeric_label": label, "numeric_correct": 1.0 if label == "correct" else 0.0}
     in_context = any(matcher.relevant((e.doc_name, e.page), q.evidence) for e in excerpts)
     cites_evidence = any(matcher.relevant(p, q.evidence) for p in answer.cited_pages)
     return {
@@ -190,6 +215,7 @@ def evaluate_question(
         "answer": answer.text,
         "cited_pages": answer.cited_pages,
         "judge_reason": verdict.reason if verdict else "",
+        **extra,
     }
 
 
@@ -215,6 +241,21 @@ def summarize(all_rows: list[dict[str, Any]], model: str, judge_model: str) -> d
         "judge": round(estimate_cost(judge_model, j_in, j_out), 3),
         "note": "high estimates from list prices; includes cached calls; check GCP billing",
     }
+    scored = [r for r in rows if "numeric_label" in r]
+    if scored:
+        values = [r["numeric_correct"] for r in scored]
+        lo, hi = bootstrap_ci(values)
+        out["numeric_correct"] = {"mean": round(float(np.mean(values)), 4),
+                                  "ci95": [round(lo, 4), round(hi, 4)]}  # fmt: skip
+        out["numeric_labels"] = dict(Counter(r["numeric_label"] for r in scored))
+        # The judge read the same answers. Where the scorer found a number, agreement
+        # on correct / not correct is a direct check on the judge.
+        parsed = [r for r in scored if r["numeric_label"] != "unparsed"]
+        if parsed:
+            agree = sum(
+                (r["label"] == "correct") == (r["numeric_label"] == "correct") for r in parsed
+            )
+            out["judge_agrees_with_numeric"] = round(agree / len(parsed), 4)
     out["mean_context_words"] = round(float(np.mean([r["context_words"] for r in rows])), 1)
     out["parse_failures"] = sum(1 for r in rows if r["parse_failed"])
     return out
@@ -245,13 +286,21 @@ def main() -> None:
     judge_llm = LLM(
         cache=cache, namespace=f"judge:{JUDGE_VERSION}:{s.judge_model}", offline=args.offline
     )
-    contexts = ContextBuilder(embed_llm)
+    dataset = spec.get("dataset", "financebench")
+    contexts = ContextBuilder(embed_llm, dataset)
     matcher = EvidenceMatcher(default_dir())
 
     git = git_state()  # captured before any run, so later edits can't change it
-    questions = load_questions()
-    assignment = split(questions)
-    questions = [q for q in questions if assignment[q.id] == spec["split"]][: args.limit]
+    numeric: dict[str, NumericQuestion] | None = None
+    if dataset == "edgar_numeric":
+        # No dev/test split: nothing is tuned on this set, so every question is held out.
+        gold = edgar_questions.load_questions()
+        numeric = {q.id: q for q in gold}
+        questions = [edgar_questions.as_question(q) for q in gold][: args.limit]
+    else:
+        questions = load_questions()
+        assignment = split(questions)
+        questions = [q for q in questions if assignment[q.id] == spec["split"]][: args.limit]
 
     for run in spec["run"]:
         started = time.time()
@@ -269,6 +318,7 @@ def main() -> None:
             gen_llm=gen_llm,
             judge_llm=judge_llm,
             matcher=matcher,
+            numeric=numeric,
         )
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
             rows = list(pool.map(task, questions))

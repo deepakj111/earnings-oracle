@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from finrag.datasets.edgar import Filing, filings, pages
+from finrag.datasets.financebench import Evidence, Question
 from finrag.evals.check_companyfacts import printed
 from finrag.facts.companyfacts import REVENUE, Fact, annual_values, load
 from finrag.ingest.pdf import Page
@@ -185,6 +186,40 @@ def generate() -> tuple[list[NumericQuestion], list[str]]:
     for i, q in enumerate(questions, 1):
         q.id = f"edgar_num_{i:03d}"
     return questions, dropped
+
+
+def load_questions(path: Path = OUT) -> list[NumericQuestion]:
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        record = json.loads(line)
+        record["inputs"] = [Input(**i) for i in record["inputs"]]
+        out.append(NumericQuestion(**record))
+    return out
+
+
+def as_question(q: NumericQuestion) -> Question:
+    """The same question in the runner's FinanceBench form.
+
+    Evidence pages carry no snippet, so evidence matching is strict: the pages
+    where the input numbers are printed. The justification tells the judge where
+    the gold value comes from, as FinanceBench's justifications do.
+    """
+    parts = [
+        f"{i.concept} FY{i.fiscal_year} = {i.value:,.2f}" if q.unit == "USD/shares"
+        else f"{i.concept} FY{i.fiscal_year} = {i.value / 1e6:,.1f} million"
+        for i in q.inputs
+    ]  # fmt: skip
+    return Question(
+        id=q.id,
+        company=NAMES[q.ticker],
+        doc_name=q.doc_name,
+        question=q.question,
+        answer=q.answer,
+        question_type=f"edgar-{q.kind}",
+        question_reasoning=None,
+        evidence=tuple(Evidence(q.doc_name, page, "") for page in q.evidence_pages),
+        justification=f"SEC XBRL, as reported in {q.doc_name}: " + "; ".join(parts),
+    )
 
 
 def main() -> None:

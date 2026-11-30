@@ -1,6 +1,7 @@
 """The 4-company EDGAR corpus: NVIDIA, Walmart, Netflix and UnitedHealth 10-Ks.
 
-    python -m finrag.datasets.edgar        # list and check filings; writes the check below
+    python -m finrag.datasets.edgar                  # list and check filings (see below)
+    python -m finrag.datasets.edgar fetch UNH 2024   # download one 10-K from SEC
 
 The listing doubles as the corpus check, saved to
 evals/results/edgar/corpus_check.json: per filing, the page count, how printed
@@ -20,8 +21,10 @@ filings' own page breaks (ingest/html.py).
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
+import time
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date
@@ -29,11 +32,13 @@ from pathlib import Path
 from typing import Any
 
 from finrag.config import get_settings
-from finrag.facts.companyfacts import COMPANIES, REVENUE, annual_values, load
+from finrag.facts.companyfacts import COMPANIES, REVENUE, annual_values, load, sec_get
 from finrag.ingest.html import load_or_parse_html
 from finrag.ingest.pdf import Page
 
 FILE_NAME = re.compile(r"(?P<ticker>[A-Z]+)_(?P<form>10-K)_(?P<filed>\d{4}-\d{2}-\d{2})_\d{10}")
+SUBMISSIONS = "https://data.sec.gov/submissions/CIK{cik}.json"
+ARCHIVE = "https://www.sec.gov/Archives/edgar/data/{cik}/{folder}/{document}"
 CHECK_OUT = Path("evals/results/edgar/corpus_check.json")
 DOC_NAME_COMPANY = {"NVDA": "NVIDIA", "WMT": "WALMART", "NFLX": "NETFLIX", "UNH": "UNITEDHEALTH"}
 
@@ -123,7 +128,48 @@ def revenue_pages(filing: Filing, data: dict, doc: list[Page]) -> tuple[float | 
     return None, []
 
 
-def main() -> None:
+def annual_report(data: dict[str, Any], fiscal_year: int) -> tuple[str, date]:
+    """Accession and filing date of the 10-K for `fiscal_year`, from companyfacts."""
+    ends: dict[tuple[str, date], date] = {}
+    for f in annual_values(data, "Assets") + annual_values(data, "NetIncomeLoss"):
+        if f.form == "10-K":
+            key = (f.accession, f.filed)
+            ends[key] = max(ends.get(key, f.end), f.end)
+    matches = [key for key, end in ends.items() if end.year == fiscal_year]
+    if len(matches) != 1:
+        raise ValueError(f"expected one 10-K for fiscal year {fiscal_year}, found {matches}")
+    return matches[0]
+
+
+def primary_document(submissions: dict[str, Any], accession: str) -> str:
+    """The main document's file name for `accession`, from SEC's submissions index."""
+    recent = submissions["filings"]["recent"]
+    if accession not in recent["accessionNumber"]:
+        raise ValueError(f"{accession} is not among the recent filings in the index")
+    i = recent["accessionNumber"].index(accession)
+    if recent["form"][i] != "10-K":
+        raise ValueError(f"{accession} is a {recent['form'][i]}, not a 10-K")
+    document: str = recent["primaryDocument"][i]
+    return document
+
+
+def fetch(ticker: str, fiscal_year: int, root: Path | None = None) -> Filing:
+    root = root or default_dir()
+    _, cik = COMPANIES[ticker]
+    data = load(ticker)
+    accession, filed = annual_report(data, fiscal_year)
+    submissions = json.loads(sec_get(SUBMISSIONS.format(cik=cik)))
+    document = primary_document(submissions, accession)
+    time.sleep(0.5)  # well under SEC's 10 requests/second limit
+    url = ARCHIVE.format(cik=int(cik), folder=accession.replace("-", ""), document=document)
+    html = sec_get(url)
+    path = root / "filings" / f"{ticker}_10-K_{filed}_{cik}.htm"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(html)
+    return identify(path, data)  # fails if the file isn't the filing companyfacts describes
+
+
+def check() -> None:
     data = {ticker: load(ticker) for ticker in COMPANIES}
     report: list[dict[str, Any]] = []
     for f in filings():
@@ -150,6 +196,20 @@ def main() -> None:
     CHECK_OUT.parent.mkdir(parents=True, exist_ok=True)
     CHECK_OUT.write_text(json.dumps({"summary": summary, "filings": report}, indent=2) + "\n")
     print(summary)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="EDGAR 10-K corpus")
+    sub = parser.add_subparsers(dest="command")
+    f = sub.add_parser("fetch", help="download one 10-K from SEC")
+    f.add_argument("ticker", choices=sorted(COMPANIES))
+    f.add_argument("fiscal_year", type=int)
+    args = parser.parse_args()
+    if args.command == "fetch":
+        filing = fetch(args.ticker, args.fiscal_year)
+        print(f"{filing.doc_name}: {filing.accession}, filed {filing.filed} -> {filing.path}")
+    else:
+        check()
 
 
 if __name__ == "__main__":

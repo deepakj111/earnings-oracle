@@ -399,18 +399,19 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 
 ## D-021 The EDGAR corpus and a numeric question set with gold from XBRL
 
-**Corpus.** 11 10-Ks from NVIDIA, Walmart, Netflix and UnitedHealth, covering FY2023–26. They are SEC's primary HTML documents, kept in `data/edgar/filings`.
+**Corpus.** 12 10-Ks from NVIDIA, Walmart, Netflix and UnitedHealth, covering FY2023–26 (three per company). They are SEC's primary HTML documents, kept in `data/edgar/filings`.
+- `python -m finrag.datasets.edgar fetch UNH 2024` downloads a 10-K: the accession comes from companyfacts, the file name from SEC's submissions index, and the result is checked against companyfacts. Eleven files came from v1's downloads. UnitedHealth's FY2024 10-K, which v1 never fetched, came from this command.
 - `datasets/edgar.py` ties each file to its SEC accession number, fiscal year and period end, using companyfacts. Every fact there carries the accession, form and filing date of the filing that reported it.
 - Documents are named like FinanceBench's (`NVIDIA_2026_10K`), so the router, chunker, index and page-level metrics work unchanged.
 
 **Parsing** (`ingest/html.py`).
 - **Pages** are split at the filings' own page-break rules: 72–87 pages per 10-K. Answers cite pages exactly as on FinanceBench.
-  - **Check:** on all 885 of the 907 pages that carry a printed page number, that number is the page index plus one fixed offset per filing. So no page break was missed or invented.
+  - **Check:** on all 965 of the 989 pages that carry a printed page number, that number is the page index plus one fixed offset per filing. So no page break was missed or invented.
 - **One block, one line.** In inline XBRL every paragraph is a `<div>`, so flattening the tree, as v1 did, runs paragraphs together.
 - **Tables** come out one row per line. The `$`, `)` and `%` cells SEC tables split off are merged and empty spacer cells dropped. NVIDIA's income statement reads `Revenue | $215,938 | $130,497 | $60,922`.
 - **Hidden content is dropped:** the `ix:header` XBRL metadata and anything styled `display:none`.
 - **Standard-library parser only.** It tolerates malformed markup, never resolves external entities and adds no dependency.
-- **Check:** in all 11 filings, that year's companyfacts revenue (as reported in the filing itself) appears in the parsed text, on 2–6 pages each.
+- **Check:** in all 12 filings, that year's companyfacts revenue (as reported in the filing itself) appears in the parsed text, on 2–6 pages each.
 - Both checks come from `python -m finrag.datasets.edgar`, written to [`evals/results/edgar/corpus_check.json`](../evals/results/edgar/corpus_check.json).
 
 **Numeric questions** (`datasets/edgar_questions.py` → [`evals/datasets/edgar_numeric.jsonl`](../evals/datasets/edgar_numeric.jsonl)): 32 questions with no model involved in writing or answering them.
@@ -425,7 +426,31 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 3. **Routing within one company.** It tests period routing across a company's own years, where FinanceBench mostly has one filing per question.
 
 **Gaps.**
-- UnitedHealth's FY2024 10-K is not in the corpus (v1 never downloaded it), so its "previous year" questions use FY2023.
 - 10-Qs are on disk but not yet in the corpus.
 - Narrative and unanswerable questions are still to come: model-drafted, and kept only after the author checks each against the filing (D-006).
-- Nothing has run yet. The corpus needs embedding (about 0.55M words, cheap) once API access returns.
+- Nothing has run yet. The corpus needs embedding (about 0.6M words, cheap) once API access returns.
+
+---
+
+## D-022 Running the EDGAR set: same runner, plus an exact numeric score
+
+**Decision.** The EDGAR numeric set runs through the same answer runner, prompts, judge and metrics as FinanceBench. Only the corpus and the questions change: `dataset = "edgar_numeric"` in [`evals/configs/edgar_numeric_answers.toml`](../evals/configs/edgar_numeric_answers.toml) selects them.
+- **Corpus.** Retrieval uses its own index over the 12 EDGAR 10-Ks (scope `edgar`), with the same chunking, embeddings and company + fiscal-year routing.
+  - Unlike FinanceBench, which is pinned to one dataset commit, the EDGAR corpus grows. So its index directory name includes a hash of the sorted (document, accession) list: adding or refetching a filing builds a new index instead of silently reusing one that lacks it. The router learned the names "NVIDIA" / "NVDA" / "Nvidia" and "UnitedHealth Group" / "UNH" / "UnitedHealth".
+- **Checks before any model call** (`python -m finrag.evals.check_edgar_questions` → [`evals/results/edgar/questions_check.json`](../evals/results/edgar/questions_check.json)):
+  - Routing keeps the question's own filing for 32 of 32 questions. 24 route to exactly one filing. The other 8, previous-year questions, also keep the next year's 10-K, which repeats the figures as comparatives.
+  - Every gold input is printed in the oracle context for 32 of 32 questions (4.5 pages on average).
+
+**Every answer gets two scores.**
+1. The LLM judge, as on FinanceBench.
+2. An exact numeric score against the XBRL value ([`evals/numeric.py`](../src/finrag/evals/numeric.py)):
+   - Only numbers carrying the question's unit count (`$` or a scale word for money, `%` for percentages), so years and page numbers are ignored.
+   - Negatives are read only in accounting form (`(1,234)`, `$(1,234)`, `(11.8)%`) or from a minus sign touching the digits. A prose aside like "(11.8%)" stays positive.
+   - The first such number is the answer, so an answer that lists both the right and the wrong year doesn't get credit.
+   - Tolerances follow judge-v2.
+
+**Why two scores.** Where the scorer finds a number, the summary reports how often the judge agrees with it on correct vs not correct. That checks the judge on every EDGAR answer, with no extra labelling.
+
+**Unchanged results.** An offline re-run of the FinanceBench dev answers after these changes reproduces every committed answer and metric.
+
+**Still to do.** The runs need API access: embedding the 12 filings (about 0.6M words) and 96 generation and judge calls for the three settings.

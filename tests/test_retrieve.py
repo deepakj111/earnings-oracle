@@ -117,3 +117,43 @@ def test_rerank_reorders_only_the_head() -> None:
     texts = {i: f"t{i}" for i in hits}
     out = rerank(ReverseRanker(), "q", hits, [texts.get(i, "") for i in range(14)], depth=3)  # type: ignore[arg-type]
     assert out == [12, 11, 10, 13]
+
+
+def test_edgar_index_is_rebuilt_when_the_filing_set_changes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    from finrag.datasets import edgar
+    from finrag.evals import retrieval
+
+    def filings(*names: str) -> list[SimpleNamespace]:
+        return [SimpleNamespace(doc_name=n, accession=f"acc-{n}") for n in names]
+
+    built: list[str] = []
+
+    class FakeIndex:
+        def save(self, directory: Path) -> None:
+            directory.mkdir(parents=True)
+
+    def build(config: object, pages: object, docs: object, llm: object) -> FakeIndex:
+        built.append("build")
+        return FakeIndex()
+
+    monkeypatch.setattr(retrieval, "get_settings", lambda: SimpleNamespace(data_dir=tmp_path))
+    monkeypatch.setattr(retrieval, "load_corpus", lambda scope: ({}, {}, []))
+    monkeypatch.setattr(retrieval.Index, "build", build)
+    monkeypatch.setattr(retrieval.Index, "load", lambda directory: "loaded")
+    config = retrieval.IndexConfig(256, 0, True, "emb", 8, "finance")
+
+    monkeypatch.setattr(edgar, "filings", lambda: filings("A_2025_10K", "B_2025_10K"))
+    retrieval.get_index(config, "edgar", None)  # type: ignore[arg-type]
+    assert retrieval.get_index(config, "edgar", None)[0] == "loaded"  # type: ignore[arg-type]
+    # The same filings in another order are the same corpus.
+    monkeypatch.setattr(edgar, "filings", lambda: filings("B_2025_10K", "A_2025_10K"))
+    assert retrieval.get_index(config, "edgar", None)[0] == "loaded"  # type: ignore[arg-type]
+    # A newly fetched filing means a new index, not the old one.
+    monkeypatch.setattr(edgar, "filings", lambda: filings("A_2025_10K", "B_2025_10K", "C_2025_10K"))
+    assert retrieval.get_index(config, "edgar", None)[0] != "loaded"  # type: ignore[arg-type]
+    assert built == ["build", "build"]
+    assert retrieval.corpus_key("all_docs") == ""

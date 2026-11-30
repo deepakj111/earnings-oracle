@@ -1,0 +1,18 @@
+# The 32 EDGAR numeric questions (D-021): gold values from SEC XBRL, scored both by
+# the LLM judge and by exact numeric match (evals/numeric.py). No dev/test split:
+# nothing is tuned on this set. Retrieval uses an index over the 12 EDGAR 10-Ks
+# (built and embedded on first use) with company + fiscal-year routing.
+dataset = "edgar_numeric"
+
+[[run]]
+name = "closed_book"
+context = "none"
+
+[[run]]
+name = "oracle"
+context = "oracle"
+
+[[run]]
+name = "rag_w4000"
+context = "retrieval"
+word_budget = 4000

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import shutil
 import subprocess
@@ -87,6 +88,12 @@ def load_corpus(scope: str) -> tuple[dict[str, list[Page]], dict[str, DocInfo], 
         names = sorted({q.doc_name for q in load_questions(root)})
     elif scope == "all_docs":
         names = sorted(documents)
+    elif scope == "edgar":
+        from finrag.datasets import edgar
+
+        filings = edgar.filings()
+        pages = {f.doc_name: edgar.pages(f) for f in filings}
+        return pages, {f.doc_name: DocInfo(f.doc_name, f.company) for f in filings}, []
     else:
         raise ValueError(f"unknown corpus scope {scope!r}")
     pages, skipped = {}, []
@@ -99,8 +106,24 @@ def load_corpus(scope: str) -> tuple[dict[str, list[Page]], dict[str, DocInfo], 
     return pages, docs, skipped
 
 
+def corpus_key(scope: str) -> str:
+    """Part of the index directory name that changes whenever the corpus does.
+
+    FinanceBench is pinned to one dataset commit, so its scopes need none. The
+    EDGAR corpus grows (a fetched 10-K, later 10-Qs), so its key hashes the
+    sorted (document, accession) list: a changed filing set builds a new index
+    instead of silently reusing one that lacks the new filings.
+    """
+    if scope != "edgar":
+        return ""
+    from finrag.datasets import edgar
+
+    filings = sorted((f.doc_name, f.accession) for f in edgar.filings())
+    return "_" + hashlib.sha256(json.dumps(filings).encode()).hexdigest()[:10]
+
+
 def get_index(config: IndexConfig, scope: str, llm: LLM) -> tuple[Index, list[str]]:
-    directory = get_settings().data_dir / "indexes" / f"{scope}_{config.key()}"
+    directory = get_settings().data_dir / "indexes" / f"{scope}{corpus_key(scope)}_{config.key()}"
     if directory.exists():
         skipped = json.loads((directory / "skipped.json").read_text())
         return Index.load(directory), skipped
@@ -123,14 +146,17 @@ def get_reranker(model: str | None) -> Reranker | None:
 
 
 def make_router(index: Index) -> Router:
-    """Router over the filings in this index, using the official metadata."""
+    """Router over the filings in this index, using the official metadata
+    (FinanceBench's document list, or the EDGAR registry's fiscal years)."""
     in_index = set(index.doc_names)
-    filings = {
-        d.doc_name: filing_from_name(d.doc_name, d.company, d.period)
-        for d in load_documents()
-        if d.doc_name in in_index
-    }
-    return Router(list(filings.values()))
+    periods = {d.doc_name: (d.company, d.period) for d in load_documents()}
+    if not in_index <= set(periods):
+        from finrag.datasets import edgar
+
+        periods |= {f.doc_name: (f.company, f.fiscal_year) for f in edgar.filings()}
+    return Router(
+        [filing_from_name(name, *periods[name]) for name in sorted(in_index) if name in periods]
+    )
 
 
 def evaluate(

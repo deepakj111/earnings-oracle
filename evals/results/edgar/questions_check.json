@@ -1,0 +1,515 @@
+{
+  "summary": {
+    "questions": 32,
+    "own_filing_kept_by_routing": 32,
+    "routed_to_one_filing": 24,
+    "oracle_contexts_with_all_inputs": 32,
+    "mean_oracle_pages": 4.5
+  },
+  "questions": [
+    {
+      "id": "edgar_num_001",
+      "doc_name": "NVIDIA_2026_10K",
+      "routed_to": [
+        "NVIDIA_2026_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        36,
+        39,
+        50,
+        76,
+        77,
+        78
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_002",
+      "doc_name": "NVIDIA_2026_10K",
+      "routed_to": [
+        "NVIDIA_2026_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        36,
+        50,
+        51,
+        53,
+        54,
+        62
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_003",
+      "doc_name": "NVIDIA_2026_10K",
+      "routed_to": [
+        "NVIDIA_2026_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        36,
+        50,
+        62
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_004",
+      "doc_name": "NVIDIA_2026_10K",
+      "routed_to": [
+        "NVIDIA_2026_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        42,
+        54
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_005",
+      "doc_name": "NVIDIA_2026_10K",
+      "routed_to": [
+        "NVIDIA_2026_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        36,
+        39,
+        50,
+        76,
+        77,
+        78
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_006",
+      "doc_name": "NVIDIA_2026_10K",
+      "routed_to": [
+        "NVIDIA_2026_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        36,
+        39,
+        50,
+        76,
+        77,
+        78
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_007",
+      "doc_name": "NVIDIA_2025_10K",
+      "routed_to": [
+        "NVIDIA_2025_10K",
+        "NVIDIA_2026_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        37,
+        40,
+        51,
+        77,
+        78,
+        79
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_008",
+      "doc_name": "NVIDIA_2025_10K",
+      "routed_to": [
+        "NVIDIA_2025_10K",
+        "NVIDIA_2026_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        37,
+        51,
+        52,
+        54,
+        55,
+        64
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_009",
+      "doc_name": "WALMART_2026_10K",
+      "routed_to": [
+        "WALMART_2026_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        37,
+        51,
+        76,
+        77
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_010",
+      "doc_name": "WALMART_2026_10K",
+      "routed_to": [
+        "WALMART_2026_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        51,
+        52,
+        54,
+        62
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_011",
+      "doc_name": "WALMART_2026_10K",
+      "routed_to": [
+        "WALMART_2026_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        38,
+        51,
+        62
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_012",
+      "doc_name": "WALMART_2026_10K",
+      "routed_to": [
+        "WALMART_2026_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        36,
+        41,
+        55
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_013",
+      "doc_name": "WALMART_2026_10K",
+      "routed_to": [
+        "WALMART_2026_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        37,
+        51,
+        76,
+        77
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_014",
+      "doc_name": "WALMART_2026_10K",
+      "routed_to": [
+        "WALMART_2026_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        34,
+        35,
+        37,
+        51,
+        76,
+        77
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_015",
+      "doc_name": "WALMART_2025_10K",
+      "routed_to": [
+        "WALMART_2025_10K",
+        "WALMART_2026_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        38,
+        52,
+        77,
+        78
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_016",
+      "doc_name": "WALMART_2025_10K",
+      "routed_to": [
+        "WALMART_2025_10K",
+        "WALMART_2026_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        52,
+        53,
+        55,
+        64
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_017",
+      "doc_name": "NETFLIX_2025_10K",
+      "routed_to": [
+        "NETFLIX_2025_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        21,
+        22,
+        40,
+        49,
+        59,
+        70
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_018",
+      "doc_name": "NETFLIX_2025_10K",
+      "routed_to": [
+        "NETFLIX_2025_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        21,
+        40,
+        41,
+        42,
+        44,
+        50,
+        70
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_019",
+      "doc_name": "NETFLIX_2025_10K",
+      "routed_to": [
+        "NETFLIX_2025_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        40,
+        50
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_020",
+      "doc_name": "NETFLIX_2025_10K",
+      "routed_to": [
+        "NETFLIX_2025_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        28,
+        42
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_021",
+      "doc_name": "NETFLIX_2025_10K",
+      "routed_to": [
+        "NETFLIX_2025_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        21,
+        22,
+        40,
+        49,
+        59,
+        60,
+        70
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_022",
+      "doc_name": "NETFLIX_2025_10K",
+      "routed_to": [
+        "NETFLIX_2025_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        21,
+        22,
+        40,
+        49,
+        59,
+        70
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_023",
+      "doc_name": "NETFLIX_2024_10K",
+      "routed_to": [
+        "NETFLIX_2024_10K",
+        "NETFLIX_2025_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        20,
+        21,
+        38,
+        56,
+        65
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_024",
+      "doc_name": "NETFLIX_2024_10K",
+      "routed_to": [
+        "NETFLIX_2024_10K",
+        "NETFLIX_2025_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        38,
+        39,
+        40,
+        42,
+        48,
+        65
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_025",
+      "doc_name": "UNITEDHEALTH_2025_10K",
+      "routed_to": [
+        "UNITEDHEALTH_2025_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        29,
+        30,
+        43,
+        72
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_026",
+      "doc_name": "UNITEDHEALTH_2025_10K",
+      "routed_to": [
+        "UNITEDHEALTH_2025_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        29,
+        43,
+        45,
+        82
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_027",
+      "doc_name": "UNITEDHEALTH_2025_10K",
+      "routed_to": [
+        "UNITEDHEALTH_2025_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        28,
+        29,
+        43
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_028",
+      "doc_name": "UNITEDHEALTH_2025_10K",
+      "routed_to": [
+        "UNITEDHEALTH_2025_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        33,
+        46
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_029",
+      "doc_name": "UNITEDHEALTH_2025_10K",
+      "routed_to": [
+        "UNITEDHEALTH_2025_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        29,
+        30,
+        43,
+        72
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_030",
+      "doc_name": "UNITEDHEALTH_2025_10K",
+      "routed_to": [
+        "UNITEDHEALTH_2025_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        29,
+        30,
+        43,
+        72
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_031",
+      "doc_name": "UNITEDHEALTH_2024_10K",
+      "routed_to": [
+        "UNITEDHEALTH_2024_10K",
+        "UNITEDHEALTH_2025_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        28,
+        29,
+        42,
+        67
+      ],
+      "all_inputs_in_oracle_context": true
+    },
+    {
+      "id": "edgar_num_032",
+      "doc_name": "UNITEDHEALTH_2024_10K",
+      "routed_to": [
+        "UNITEDHEALTH_2024_10K",
+        "UNITEDHEALTH_2025_10K"
+      ],
+      "own_filing_kept": true,
+      "oracle_pages": [
+        28,
+        42,
+        44,
+        77,
+        78
+      ],
+      "all_inputs_in_oracle_context": true
+    }
+  ]
+}

@@ -90,6 +90,7 @@ def test_index_is_loaded_once_under_concurrency(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr(answers, "make_router", lambda index: ("router for", index))
     builder = ContextBuilder.__new__(ContextBuilder)  # skip loading FinanceBench metadata
     builder.llm = None  # type: ignore[assignment]
+    builder.scope = "all_docs"
     builder._retriever = None
     builder._retriever_lock = threading.Lock()
 
@@ -98,3 +99,25 @@ def test_index_is_loaded_once_under_concurrency(monkeypatch: pytest.MonkeyPatch)
     assert len(loads) == 1
     index, router = results[0]
     assert all(r is results[0] for r in results) and router == ("router for", index)
+
+
+def test_summary_reports_numeric_score_and_judge_agreement() -> None:
+    def scored(judge: str, numeric: str) -> dict[str, Any]:
+        return row(judge, numeric_label=numeric, numeric_correct=float(numeric == "correct"))
+
+    rows = [
+        scored("correct", "correct"),
+        scored("correct", "incorrect"),  # the judge was more lenient than the gold value
+        scored("incorrect", "incorrect"),
+        scored("declined", "declined"),
+        scored("correct", "unparsed"),  # no number with the right unit: left out of agreement
+    ]
+    out = summarize(rows, "gemini-3.8-flash", "gemini-4-argon")
+    assert out["numeric_correct"]["mean"] == 0.2
+    assert out["numeric_labels"] == {"correct": 1, "incorrect": 2, "declined": 1, "unparsed": 1}
+    assert out["judge_agrees_with_numeric"] == 0.75
+
+
+def test_financebench_summaries_have_no_numeric_fields() -> None:
+    out = summarize([row("correct"), row("incorrect")], "gemini-3.8-flash", "gemini-4-argon")
+    assert "numeric_correct" not in out and "judge_agrees_with_numeric" not in out
