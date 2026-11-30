@@ -115,3 +115,26 @@ def test_revenue_check_uses_the_filing_s_own_year_and_accession() -> None:
     assert revenue_pages(new, DATA, doc) == (215_938e6, [0])
     missing = filing("C-27", "2027-02-24", "2027-01-31")
     assert revenue_pages(missing, DATA, doc) == (None, [])
+
+
+def test_annual_report_finds_the_10k_whose_own_year_matches() -> None:
+    from finrag.datasets.edgar import annual_report
+
+    assert annual_report(DATA, 2026) == ("A-26", date(2026, 2, 25))
+    assert annual_report(DATA, 2025) == ("B-25", date(2025, 2, 26))  # not A-26's comparative
+    with pytest.raises(ValueError, match="expected one 10-K"):
+        annual_report(DATA, 2024)
+
+
+def test_primary_document_checks_the_form() -> None:
+    from finrag.datasets.edgar import primary_document
+
+    subs = {"filings": {"recent": {
+        "accessionNumber": ["A-26", "Q-26"], "form": ["10-K", "10-Q"],
+        "primaryDocument": ["nvda-20260125.htm", "nvda-20260426.htm"],
+    }}}  # fmt: skip
+    assert primary_document(subs, "A-26") == "nvda-20260125.htm"
+    with pytest.raises(ValueError, match="not a 10-K"):
+        primary_document(subs, "Q-26")
+    with pytest.raises(ValueError, match="not among"):
+        primary_document(subs, "Z-99")

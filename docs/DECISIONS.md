@@ -399,18 +399,19 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 
 ## D-021 The EDGAR corpus and a numeric question set with gold from XBRL
 
-**Corpus.** 11 10-Ks from NVIDIA, Walmart, Netflix and UnitedHealth, covering FY2023–26. They are SEC's primary HTML documents, kept in `data/edgar/filings`.
+**Corpus.** 12 10-Ks from NVIDIA, Walmart, Netflix and UnitedHealth, covering FY2023–26 (three per company). They are SEC's primary HTML documents, kept in `data/edgar/filings`.
+- `python -m finrag.datasets.edgar fetch UNH 2024` downloads a 10-K: the accession comes from companyfacts, the file name from SEC's submissions index, and the result is checked against companyfacts. Eleven files came from v1's downloads. UnitedHealth's FY2024 10-K, which v1 never fetched, came from this command.
 - `datasets/edgar.py` ties each file to its SEC accession number, fiscal year and period end, using companyfacts. Every fact there carries the accession, form and filing date of the filing that reported it.
 - Documents are named like FinanceBench's (`NVIDIA_2026_10K`), so the router, chunker, index and page-level metrics work unchanged.
 
 **Parsing** (`ingest/html.py`).
 - **Pages** are split at the filings' own page-break rules: 72–87 pages per 10-K. Answers cite pages exactly as on FinanceBench.
-  - **Check:** on all 885 of the 907 pages that carry a printed page number, that number is the page index plus one fixed offset per filing. So no page break was missed or invented.
+  - **Check:** on all 965 of the 989 pages that carry a printed page number, that number is the page index plus one fixed offset per filing. So no page break was missed or invented.
 - **One block, one line.** In inline XBRL every paragraph is a `<div>`, so flattening the tree, as v1 did, runs paragraphs together.
 - **Tables** come out one row per line. The `$`, `)` and `%` cells SEC tables split off are merged and empty spacer cells dropped. NVIDIA's income statement reads `Revenue | $215,938 | $130,497 | $60,922`.
 - **Hidden content is dropped:** the `ix:header` XBRL metadata and anything styled `display:none`.
 - **Standard-library parser only.** It tolerates malformed markup, never resolves external entities and adds no dependency.
-- **Check:** in all 11 filings, that year's companyfacts revenue (as reported in the filing itself) appears in the parsed text, on 2–6 pages each.
+- **Check:** in all 12 filings, that year's companyfacts revenue (as reported in the filing itself) appears in the parsed text, on 2–6 pages each.
 - Both checks come from `python -m finrag.datasets.edgar`, written to [`evals/results/edgar/corpus_check.json`](../evals/results/edgar/corpus_check.json).
 
 **Numeric questions** (`datasets/edgar_questions.py` → [`evals/datasets/edgar_numeric.jsonl`](../evals/datasets/edgar_numeric.jsonl)): 32 questions with no model involved in writing or answering them.
@@ -425,7 +426,6 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 3. **Routing within one company.** It tests period routing across a company's own years, where FinanceBench mostly has one filing per question.
 
 **Gaps.**
-- UnitedHealth's FY2024 10-K is not in the corpus (v1 never downloaded it), so its "previous year" questions use FY2023.
 - 10-Qs are on disk but not yet in the corpus.
 - Narrative and unanswerable questions are still to come: model-drafted, and kept only after the author checks each against the filing (D-006).
-- Nothing has run yet. The corpus needs embedding (about 0.55M words, cheap) once API access returns.
+- Nothing has run yet. The corpus needs embedding (about 0.6M words, cheap) once API access returns.
