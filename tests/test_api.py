@@ -124,3 +124,17 @@ def test_health_reports_the_loaded_corpus() -> None:
     assert c.get("/health").json() == {
         "status": "ok", "scope": "all_docs", "filings": 1, "chunks": 3, "replay": False,
     }  # fmt: skip
+
+
+def test_replay_check_compares_answer_pages_and_context() -> None:
+    from finrag.evals.api_replay import compare
+
+    row = {"answer": "A", "cited_pages": [["3M_2018_10K", 59]], "context_words": 10}
+    body = {"answer": "A", "citations": [{"doc_name": "3M_2018_10K", "page": 60}],
+            "context_words": 10}  # fmt: skip
+    assert compare(row, body) == []
+    assert compare(row, {**body, "answer": "B", "context_words": 11}) == [
+        "answer", "context_words",
+    ]  # fmt: skip
+    off_by_one = {**body, "citations": [{"doc_name": "3M_2018_10K", "page": 59}]}
+    assert compare(row, off_by_one) == ["cited_pages"]
