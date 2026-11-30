@@ -88,8 +88,9 @@ def margin(part: float, whole: float) -> float:
 
 
 def millions(value: float) -> str:
-    m = value / 1e6
-    return f"${m:,.0f} million" if m == round(m) else f"${m:,.1f} million"
+    """Display text in whole millions; the exact value (Netflix reports in thousands) stays in
+    the question's `value` field, and scoring uses a 1% tolerance."""
+    return f"${value / 1e6:,.0f} million"
 
 
 # metric -> (concepts per input, unit, kind, question template, combine)

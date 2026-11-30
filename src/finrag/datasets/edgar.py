@@ -16,6 +16,7 @@ filings' own page breaks (ingest/html.py).
 from __future__ import annotations
 
 import re
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -89,12 +90,28 @@ def pages(filing: Filing, root: Path | None = None) -> list[Page]:
     return load_or_parse_html(filing.path, root / "parsed")
 
 
+def footer_offsets(doc: list[Page]) -> Counter[int]:
+    """Printed page number minus page index, over pages whose last line is a number.
+
+    A single offset per filing means the page splits match the printed pages:
+    a missed or extra break would shift the offset partway through.
+    """
+    offsets: Counter[int] = Counter()
+    for p in doc:
+        lines = p.text.strip().splitlines()
+        if lines and lines[-1].isdigit():
+            offsets[int(lines[-1]) - p.index] += 1
+    return offsets
+
+
 def main() -> None:
     for f in filings():
-        n = len(pages(f))
+        doc = pages(f)
+        offsets = footer_offsets(doc)
         print(
             f"{f.doc_name:22} FY{f.fiscal_year} ended {f.period_end}  filed {f.filed}  "
-            f"{f.accession}  {n} pages"
+            f"{f.accession}  {len(doc)} pages, {sum(offsets.values())} numbered, "
+            f"footer offsets {dict(offsets)}"
         )
 
 
