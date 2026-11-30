@@ -13,7 +13,7 @@ Each answer is graded by the LLM judge (correct / incorrect / declined). With
 `dataset = "edgar_numeric"` in the config, answers are also scored against the
 exact XBRL gold value (evals/numeric.py), and the summary reports how often the
 judge agrees with that score. `dataset = "edgar_narrative"` runs the narrative,
-unanswerable and false-premise questions the author has verified; on
+unanswerable and false-premise questions that are machine-verified (D-024); on
 unanswerable ones a decline counts as correct.
 Results go to evals/results/answers/<config>/<run>/ with per-question records
 and a summary including token counts and estimated cost.
@@ -309,10 +309,10 @@ def main() -> None:
     git = git_state()  # captured before any run, so later edits can't change it
     numeric: dict[str, NumericQuestion] | None = None
     if dataset == "edgar_narrative":
-        # Only candidates the author has checked against the filing (D-023).
+        # Only candidates passing the mechanical checks and the model review (D-024).
         questions = edgar_narrative.verified_questions()[: args.limit]
         if not questions:
-            raise SystemExit("no verified narrative questions yet; see D-023")
+            raise SystemExit("no machine-verified narrative questions yet; see D-024")
     elif dataset == "edgar_numeric":
         # No dev/test split: nothing is tuned on this set, so every question is held out.
         gold = edgar_questions.load_questions()

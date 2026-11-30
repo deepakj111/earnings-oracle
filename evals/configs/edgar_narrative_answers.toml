@@ -1,5 +1,5 @@
 # Narrative, unanswerable and false-premise questions over the EDGAR 10-Ks (D-023).
-# Runs only the candidates the author has verified against the filing. On
+# Runs only candidates that pass the mechanical checks and the model review (D-024). On
 # unanswerable questions a decline is the correct answer. Unanswerable questions
 # have no evidence pages, so their oracle context is empty.
 dataset = "edgar_narrative"
