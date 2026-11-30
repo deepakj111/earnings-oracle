@@ -28,7 +28,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 3
-      start_period: 90s  # loading the 358-filing index takes ~15 s
+      start_period: 90s  # loading the 358-filing index took 18.8 s locally (D-027)
 
   ui:
     image: earnings-oracle:local
