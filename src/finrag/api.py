@@ -85,8 +85,19 @@ def get_pipeline() -> Pipeline:
 PipelineDep = Annotated[Pipeline, Depends(get_pipeline)]
 
 
+def configure_logging() -> None:
+    """uvicorn sets up only its own loggers; without a handler, request lines are dropped."""
+    if not logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s:     %(name)s %(message)s"))
+        logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
+        logger.propagate = False
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    configure_logging()
     get_pipeline().retriever.load()  # fail at startup, not on the first request
     yield
 

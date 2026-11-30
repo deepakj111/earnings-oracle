@@ -138,3 +138,12 @@ def test_replay_check_compares_answer_pages_and_context() -> None:
     ]  # fmt: skip
     off_by_one = {**body, "citations": [{"doc_name": "3M_2018_10K", "page": 59}]}
     assert compare(row, off_by_one) == ["cited_pages"]
+
+
+def test_requests_are_logged_without_the_question(capsys: pytest.CaptureFixture[str]) -> None:
+    api.configure_logging()
+    c = client({"answer": "x", "citations": [1], "answerable": True})
+    c.post("/ask", json={"question": "What was 3M's FY2018 capex?"})
+    err = capsys.readouterr().err
+    assert "ask chars=27 excerpts=2 cited=1 answerable=True" in err
+    assert "capex" not in err
