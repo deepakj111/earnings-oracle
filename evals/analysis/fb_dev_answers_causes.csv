@@ -1,0 +1,15 @@
+id,run,cause,explanation
+financebench_id_00080,oracle,gold_error,"Gold uses non-cash working capital ($1.6B); the answer computes standard working capital from the balance sheet ($12,416M). Disputed in evals/gold_disputes.csv."
+financebench_id_00080,rag_w2000,gold_error,Same as oracle: standard working capital from the balance sheet vs the gold's non-cash definition.
+financebench_id_00080,rag_w4000,gold_error,Same as oracle: standard working capital from the balance sheet vs the gold's non-cash definition.
+financebench_id_00283,oracle,gold_error,Answer $70M matches the filing (the remaining 10% of about $700M); the gold's 77.78 divides by 9. Disputed in evals/gold_disputes.csv.
+financebench_id_00283,rag_w2000,period_unspecified,"The question names no period, so routing keeps every Pfizer filing; retrieval used the 2019 10-K, where about $355M remained."
+financebench_id_00283,rag_w4000,gold_error,"Answer gives both the 2019 10-K figure ($355M) and the later $70M, a defensible hedge for a question with no period; neither matches the disputed 77.78."
+financebench_id_00302,rag_w2000,retrieval_miss_vocabulary,"The question abbreviates PP&E as 'PPNE'; the balance-sheet page was not retrieved, and the model declined rather than guess."
+financebench_id_00302,rag_w4000,retrieval_miss_vocabulary,Same as rag_w2000: 'PPNE' did not retrieve the balance sheet; declined.
+financebench_id_00606,oracle,fiscal_year_convention,"The gold's FY2023 is the 12 months ended January 28, 2023, which Ulta calls fiscal 2022; the model declined, saying FY2023 data is not there."
+financebench_id_00606,rag_w2000,fiscal_year_convention,Same as oracle: declined because the filing labels that year fiscal 2022.
+financebench_id_00606,rag_w4000,fiscal_year_convention,Same as oracle: declined because the filing labels that year fiscal 2022.
+financebench_id_00460,rag_w2000,ambiguous_question,'Best Buy stores' read as Best Buy-branded stores (930 to 907); the gold uses all domestic stores (982 to 969). Correct under the other reading.
+financebench_id_03620,rag_w2000,context_budget,"The income statement (operating income) did not fit in 2,000 words; declined. Correct at 4,000 words."
+financebench_id_00839,rag_w4000,unjudged,No cached judge verdict (the run was rebuilt offline); the answer matches the gold.
