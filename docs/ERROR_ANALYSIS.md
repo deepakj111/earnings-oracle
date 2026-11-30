@@ -1,0 +1,72 @@
+# Error analysis: FinanceBench dev answers
+
+Every wrong or declined answer in the dev answer runs has a cause, and every number here is reproducible:
+
+```bash
+python -m finrag.evals.error_analysis fb_dev_answers
+```
+
+- **Cause tags:** [`evals/analysis/fb_dev_answers_causes.csv`](../evals/analysis/fb_dev_answers_causes.csv), one row per miss, written by reading the question, the answer, the judge's reason and the filing.
+- **Output:** [`evals/results/error_analysis/fb_dev_answers.json`](../evals/results/error_analysis/fb_dev_answers.json).
+- **The script refuses** to run if a miss has no cause, or if a cause is recorded for an answer that is now correct.
+
+**Scope.** These are 51 dev questions over four settings (closed-book, oracle evidence, and retrieval at 2,000 and 4,000 words; D-018), so every figure below is a handful of cases. This analysis says where to look, not how often each failure happens in general. The test split (99 questions) gets the same analysis once, after its runs.
+
+## Outcomes per question
+
+One letter per setting, in the order closed-book / oracle / RAG 2,000 / RAG 4,000: **c** correct, **i** incorrect, **d** declined, **u** unjudged.
+
+| Pattern | Questions | Reading |
+|---|---|---|
+| `cccc` | 28 | right everywhere, closed-book included |
+| `iccc`, `dccc` | 8 + 8 | wrong or declined closed-book, right with any context: what retrieval buys |
+| `iiii`, `diii` | 1 + 1 | wrong even with the gold pages: both are disputed gold answers |
+| `dddd` | 1 | declined everywhere: a fiscal-year naming mismatch |
+| `icdd` | 1 | retrieval missed the evidence; the model declined instead of guessing |
+| `icic`, `ccdc` | 1 + 1 | missed only at 2,000 words |
+| `cccu` | 1 | no cached verdict at 4,000 words; the answer looks right |
+
+## Causes in the main setting (RAG, 4,000 words)
+
+There are 5 non-correct answers out of 51:
+
+| Cause | Count | Question |
+|---|---|---|
+| Gold error (disputed, `evals/gold_disputes.csv`) | 2 | PayPal working capital: the gold uses a non-standard definition, and the answer computes the standard one from the balance sheet. Pfizer's remaining Upjohn costs: $70M per the filing, not 77.78 |
+| Retrieval miss on an abbreviation | 1 | "Did Pfizer grow its **PPNE**…": the filing says "Property, plant and equipment", the balance sheet wasn't retrieved, and the model declined |
+| Fiscal-year naming | 1 | Ulta "FY2023" in the gold is the year Ulta itself calls fiscal 2022; the model declined, saying FY2023 isn't in the filing |
+| Unjudged | 1 | Foot Locker CEO: no cached verdict after the offline rebuild (D-018) |
+
+**No arithmetic, reasoning or invented-number errors** appear in this setting on dev. At 2,000 words, two more misses come from the smaller context:
+- **Context budget:** PepsiCo's income-statement page didn't fit.
+- **Ambiguous question:** "Best Buy stores" was read as branded stores rather than all domestic stores.
+
+A third, Pfizer's Upjohn question, names no period, so retrieval used the 2019 10-K.
+
+## Calibration: wrong when it answers
+
+| Setting | Answered | Wrong when answering |
+|---|---|---|
+| Closed-book | 41 of 51 | **27%** (11) |
+| Oracle | 50 of 51 | 4% (2, both disputed gold) |
+| RAG, 2,000 words | 48 of 51 | 6% (3) |
+| RAG, 4,000 words | 48 of 50 judged | **4%** (2, both disputed gold) |
+
+Without documents, the model declines only 10 times. When it does answer, more than a quarter of its answers are wrong: misremembered or invented figures stated as fact. With retrieval, it either finds the evidence or says it can't answer. Its two "wrong" answers are the two disputed gold answers.
+
+## What the evidence metric misses
+
+At 4,000 words, three answers are correct without the gold evidence page in context:
+- 3M's dividend record, found in other 10-Ks.
+- JPMorgan's lack of a gross margin, read from its income statement.
+- Pfizer's 2019 joint-venture gain, from the 2019 10-K, while the gold cites the 2021 one.
+
+All three cite real filing pages. So `evidence_in_context` slightly understates retrieval when filings repeat each other (D-014).
+
+## What this changes (D-025)
+
+1. **Re-judge the two disputed answers** with corrected gold once API access returns, and report raw and adjusted accuracy side by side (D-019). They account for both "wrong" answers in the main setting.
+2. **Abbreviation-aware retrieval**, as a candidate arm: expand finance abbreviations (PPNE → PP&E, D&A, COGS, SG&A) in the query before embedding. It's tested on dev and the EDGAR set, never tuned on test.
+3. **Fiscal-year naming**, as a candidate arm: tell the generator that a fiscal year may be named by the calendar year it ends in. It's tested the same way. Ulta-style 52-week years ending in January are common in retail.
+4. **The 4,000-word budget stands.** Both 2,000-word-only misses come from too little context.
+5. **No generation fix is warranted yet.** With no arithmetic or reasoning errors among 51 questions, the test-split analysis has to show one first.

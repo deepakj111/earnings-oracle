@@ -525,3 +525,25 @@ This supersedes the "a person checks it" part of D-006 for narrative items, and 
 - The numeric check covers numeric questions only, so judge errors peculiar to narrative answers go unmeasured.
 - The reviewer, judge and generator are all Gemini models and may share blind spots.
 - Narrative results are reported as machine-verified, alongside FinanceBench's expert-written gold rather than in place of it.
+
+---
+
+## D-025 What the dev error analysis changes
+
+**Evidence.** Every miss in the four dev answer settings is tagged with a cause ([`docs/ERROR_ANALYSIS.md`](ERROR_ANALYSIS.md); `python -m finrag.evals.error_analysis fb_dev_answers`). In the main setting (RAG, 4,000 words), the 5 non-correct answers out of 51 are:
+- 2 disputed gold answers
+- 1 retrieval miss on an abbreviation ("PPNE")
+- 1 fiscal-year naming mismatch (Ulta)
+- 1 unjudged
+
+There are no arithmetic, reasoning or invented-number errors. Closed-book is wrong on 27% of the questions it answers; RAG at 4,000 words on 4%, and both of those are the disputed gold.
+
+**Decisions.**
+1. **Adjusted accuracy:** re-judge the two disputed answers with corrected gold when the API returns, and report raw and adjusted accuracy together.
+2. **Two candidate arms, each kept only if it helps on dev and on the EDGAR set** (never tuned on test):
+   - abbreviation expansion in the query (PPNE → PP&E, D&A, COGS, SG&A)
+   - a generator note that a fiscal year may be named by the calendar year it ends in
+3. **The 4,000-word budget stays.** The only misses specific to 2,000 words are a page that didn't fit and an ambiguity the larger context resolved.
+4. **No generation change** until the test-split analysis shows a generation error.
+
+**Caveat.** At n=51 these are individual cases, not rates. The test split gets the same analysis once, after its runs.
