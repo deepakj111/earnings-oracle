@@ -47,6 +47,7 @@ from finrag.evals.metrics import (
 from finrag.evals.stats import bootstrap_ci
 from finrag.ingest.pdf import Page, load_or_parse
 from finrag.llm import LLM
+from finrag.retrieve.expand import expand
 from finrag.retrieve.index import DocInfo, Index, IndexConfig
 from finrag.retrieve.rerank import Reranker, rerank
 from finrag.retrieve.route import Level, Router, filing_from_name
@@ -171,9 +172,13 @@ def evaluate(
     matcher: EvidenceMatcher | None = None,
     reranker: Reranker | None = None,
     rerank_depth: int = DEPTH,
+    queries: list[str] | None = None,
 ) -> list[dict[str, Any]]:
+    """`queries` are the search texts for BM25 (default: the questions); routing and
+    reranking always read the question as asked."""
     rows = []
-    for q, qv in zip(questions, query_vectors, strict=True):
+    texts = queries or [q.question for q in questions]
+    for q, qv, text in zip(questions, query_vectors, texts, strict=True):
         gold = {(e.doc_name, e.page_num) for e in q.evidence}
         gold_docs = {e.doc_name for e in q.evidence}
         if single_doc:
@@ -182,7 +187,7 @@ def evaluate(
             docs = router.route(q.question, level)
         else:
             docs = None
-        hits = search(index, q.question, qv, mode, k=DEPTH, docs=docs, bm25_weight=bm25_weight)
+        hits = search(index, text, qv, mode, k=DEPTH, docs=docs, bm25_weight=bm25_weight)
         if not hits:
             raise RuntimeError(f"{mode} returned nothing for {q.id}; refusing to report")
         rerank_ms = 0.0
@@ -258,7 +263,10 @@ def main() -> None:
         missing = {q.doc_name for q in questions} - set(index.doc_names)
         if missing:
             raise RuntimeError(f"index lacks filings that questions need: {sorted(missing)}")
-        query_texts = [q.question for q in questions]
+        # The abbreviation arm (D-026) spells out finance abbreviations in the query.
+        query_texts = [
+            expand(q.question) if run.get("expand_abbreviations") else q.question for q in questions
+        ]
         vectors = np.asarray(
             llm.embed(
                 query_texts,
@@ -286,6 +294,7 @@ def main() -> None:
                 matcher=matcher,
                 reranker=get_reranker(run.get("reranker")),
                 rerank_depth=int(run.get("rerank_depth", DEPTH)),
+                queries=query_texts,
             )
             all_rows.extend(rows)
             summary_by_mode[mode] = summarize(rows)

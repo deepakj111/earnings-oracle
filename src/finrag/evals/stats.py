@@ -1,7 +1,8 @@
-"""Bootstrap confidence intervals for per-question scores."""
+"""Bootstrap confidence intervals and paired tests for per-question scores."""
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 
 import numpy as np
@@ -33,3 +34,16 @@ def paired_bootstrap_diff(
     d = np.asarray(b, dtype=float) - np.asarray(a, dtype=float)
     lo, hi = bootstrap_ci(d.tolist(), n_resamples, alpha)
     return (float(d.mean()), lo, hi)
+
+
+def mcnemar_exact(wins: int, losses: int) -> float:
+    """Two-sided exact McNemar p-value from the discordant pairs.
+
+    `wins` are questions only the second system gets right, `losses` those only
+    the first does. Under no difference each discordant pair is a fair coin.
+    """
+    n = wins + losses
+    if n == 0:
+        return 1.0
+    tail = sum(math.comb(n, i) for i in range(min(wins, losses) + 1)) / (1 << n)
+    return min(1.0, 2 * tail)

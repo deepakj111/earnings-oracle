@@ -1,0 +1,9 @@
+# The fiscal-year note (D-026) on the machine-verified narrative set (D-024).
+# Baseline: edgar_narrative_answers rag_w4000.
+dataset = "edgar_narrative"
+
+[[run]]
+name = "rag_w4000_fy_note"
+context = "retrieval"
+word_budget = 4000
+fiscal_year_note = true

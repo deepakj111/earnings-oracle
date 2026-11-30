@@ -1,0 +1,11 @@
+# The fiscal-year note (D-026) on the EDGAR numeric set: a check that it does no harm
+# where questions name the company's own fiscal year (NVIDIA's ends in January). The
+# abbreviation arm isn't run here: these questions spell every term out, so it would
+# change nothing. Baseline: edgar_numeric_answers rag_w4000.
+dataset = "edgar_numeric"
+
+[[run]]
+name = "rag_w4000_fy_note"
+context = "retrieval"
+word_budget = 4000
+fiscal_year_note = true
