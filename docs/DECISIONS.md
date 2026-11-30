@@ -405,12 +405,13 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 
 **Parsing** (`ingest/html.py`).
 - **Pages** are split at the filings' own page-break rules: 72–87 pages per 10-K. Answers cite pages exactly as on FinanceBench.
-  - **Check:** on all 885 of the 907 pages that carry a printed page number, that number is the page index plus one fixed offset per filing. So no page break was missed or invented (`python -m finrag.datasets.edgar` prints this).
+  - **Check:** on all 885 of the 907 pages that carry a printed page number, that number is the page index plus one fixed offset per filing. So no page break was missed or invented.
 - **One block, one line.** In inline XBRL every paragraph is a `<div>`, so flattening the tree, as v1 did, runs paragraphs together.
 - **Tables** come out one row per line. The `$`, `)` and `%` cells SEC tables split off are merged and empty spacer cells dropped. NVIDIA's income statement reads `Revenue | $215,938 | $130,497 | $60,922`.
 - **Hidden content is dropped:** the `ix:header` XBRL metadata and anything styled `display:none`.
 - **Standard-library parser only.** It tolerates malformed markup, never resolves external entities and adds no dependency.
-- **Check:** for each of the 11 filings, that year's companyfacts revenue appears in the parsed text on several pages, including the income statement.
+- **Check:** in all 11 filings, that year's companyfacts revenue (as reported in the filing itself) appears in the parsed text, on 2–6 pages each.
+- Both checks come from `python -m finrag.datasets.edgar`, written to [`evals/results/edgar/corpus_check.json`](../evals/results/edgar/corpus_check.json).
 
 **Numeric questions** (`datasets/edgar_questions.py` → [`evals/datasets/edgar_numeric.jsonl`](../evals/datasets/edgar_numeric.jsonl)): 32 questions with no model involved in writing or answering them.
 - **Coverage.** For each company's latest 10-K: revenue, net income, diluted EPS, operating cash flow, revenue growth and operating margin. For the 10-K before it: revenue and net income.

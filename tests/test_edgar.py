@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from finrag.datasets.edgar import Filing, footer_offsets, identify
+from finrag.datasets.edgar import Filing, footer_offsets, identify, revenue_pages
 from finrag.datasets.edgar_questions import build, margin, pages_with, pct_change, reported
 from finrag.ingest.pdf import Page
 
@@ -107,3 +107,11 @@ def test_footer_offsets_reveal_a_missed_page_break() -> None:
     assert dict(footer_offsets(good)) == {0: 2}
     merged = [Page(0, "Text\n1"), Page(1, "Two pages run together\n3")]
     assert dict(footer_offsets(merged)) == {1: 1, 2: 1}
+
+
+def test_revenue_check_uses_the_filing_s_own_year_and_accession() -> None:
+    new = filing(*NEW, FY26[1])
+    doc = [Page(0, "Revenue | $215,938 | $130,497"), Page(1, "Prior year only: 130,497")]
+    assert revenue_pages(new, DATA, doc) == (215_938e6, [0])
+    missing = filing("C-27", "2027-02-24", "2027-01-31")
+    assert revenue_pages(missing, DATA, doc) == (None, [])
