@@ -436,13 +436,15 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 
 **Decision.** The EDGAR numeric set runs through the same answer runner, prompts, judge and metrics as FinanceBench. Only the corpus and the questions change: `dataset = "edgar_numeric"` in [`evals/configs/edgar_numeric_answers.toml`](../evals/configs/edgar_numeric_answers.toml) selects them.
 - **Corpus.** Retrieval uses its own index over the 12 EDGAR 10-Ks (scope `edgar`), with the same chunking, embeddings and company + fiscal-year routing. The router learned the names "NVIDIA" / "NVDA" / "Nvidia" and "UnitedHealth Group" / "UNH" / "UnitedHealth".
-- **Routing check.** Routing keeps the right filing for all 32 questions. For a previous-year question it also keeps the next year's 10-K, which repeats the figures as comparatives.
-- **Oracle check.** All 32 oracle contexts contain every gold input.
+- **Checks before any model call** (`python -m finrag.evals.check_edgar_questions` → [`evals/results/edgar/questions_check.json`](../evals/results/edgar/questions_check.json)):
+  - Routing keeps the question's own filing for 32 of 32 questions. 24 route to exactly one filing. The other 8, previous-year questions, also keep the next year's 10-K, which repeats the figures as comparatives.
+  - Every gold input is printed in the oracle context for 32 of 32 questions (4.5 pages on average).
 
 **Every answer gets two scores.**
 1. The LLM judge, as on FinanceBench.
 2. An exact numeric score against the XBRL value ([`evals/numeric.py`](../src/finrag/evals/numeric.py)):
    - Only numbers carrying the question's unit count (`$` or a scale word for money, `%` for percentages), so years and page numbers are ignored.
+   - Negatives are read only in accounting form (`(1,234)`, `$(1,234)`, `(11.8)%`) or from a minus sign touching the digits. A prose aside like "(11.8%)" stays positive.
    - The first such number is the answer, so an answer that lists both the right and the wrong year doesn't get credit.
    - Tolerances follow judge-v2.
 
