@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import shutil
 import subprocess
@@ -105,8 +106,24 @@ def load_corpus(scope: str) -> tuple[dict[str, list[Page]], dict[str, DocInfo], 
     return pages, docs, skipped
 
 
+def corpus_key(scope: str) -> str:
+    """Part of the index directory name that changes whenever the corpus does.
+
+    FinanceBench is pinned to one dataset commit, so its scopes need none. The
+    EDGAR corpus grows (a fetched 10-K, later 10-Qs), so its key hashes the
+    sorted (document, accession) list: a changed filing set builds a new index
+    instead of silently reusing one that lacks the new filings.
+    """
+    if scope != "edgar":
+        return ""
+    from finrag.datasets import edgar
+
+    filings = sorted((f.doc_name, f.accession) for f in edgar.filings())
+    return "_" + hashlib.sha256(json.dumps(filings).encode()).hexdigest()[:10]
+
+
 def get_index(config: IndexConfig, scope: str, llm: LLM) -> tuple[Index, list[str]]:
-    directory = get_settings().data_dir / "indexes" / f"{scope}_{config.key()}"
+    directory = get_settings().data_dir / "indexes" / f"{scope}{corpus_key(scope)}_{config.key()}"
     if directory.exists():
         skipped = json.loads((directory / "skipped.json").read_text())
         return Index.load(directory), skipped

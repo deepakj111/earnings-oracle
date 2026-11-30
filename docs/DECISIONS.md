@@ -435,7 +435,8 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 ## D-022 Running the EDGAR set: same runner, plus an exact numeric score
 
 **Decision.** The EDGAR numeric set runs through the same answer runner, prompts, judge and metrics as FinanceBench. Only the corpus and the questions change: `dataset = "edgar_numeric"` in [`evals/configs/edgar_numeric_answers.toml`](../evals/configs/edgar_numeric_answers.toml) selects them.
-- **Corpus.** Retrieval uses its own index over the 12 EDGAR 10-Ks (scope `edgar`), with the same chunking, embeddings and company + fiscal-year routing. The router learned the names "NVIDIA" / "NVDA" / "Nvidia" and "UnitedHealth Group" / "UNH" / "UnitedHealth".
+- **Corpus.** Retrieval uses its own index over the 12 EDGAR 10-Ks (scope `edgar`), with the same chunking, embeddings and company + fiscal-year routing.
+  - Unlike FinanceBench, which is pinned to one dataset commit, the EDGAR corpus grows. So its index directory name includes a hash of the sorted (document, accession) list: adding or refetching a filing builds a new index instead of silently reusing one that lacks it. The router learned the names "NVIDIA" / "NVDA" / "Nvidia" and "UnitedHealth Group" / "UNH" / "UnitedHealth".
 - **Checks before any model call** (`python -m finrag.evals.check_edgar_questions` → [`evals/results/edgar/questions_check.json`](../evals/results/edgar/questions_check.json)):
   - Routing keeps the question's own filing for 32 of 32 questions. 24 route to exactly one filing. The other 8, previous-year questions, also keep the next year's 10-K, which repeats the figures as comparatives.
   - Every gold input is printed in the oracle context for 32 of 32 questions (4.5 pages on average).
