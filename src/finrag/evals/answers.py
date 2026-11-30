@@ -12,7 +12,9 @@ Context settings per run:
 Each answer is graded by the LLM judge (correct / incorrect / declined). With
 `dataset = "edgar_numeric"` in the config, answers are also scored against the
 exact XBRL gold value (evals/numeric.py), and the summary reports how often the
-judge agrees with that score.
+judge agrees with that score. `dataset = "edgar_narrative"` runs the narrative,
+unanswerable and false-premise questions the author has verified; on
+unanswerable ones a decline counts as correct.
 Results go to evals/results/answers/<config>/<run>/ with per-question records
 and a summary including token counts and estimated cost.
 """
@@ -34,7 +36,7 @@ import numpy as np
 
 from finrag.cache import ResponseCache
 from finrag.config import get_settings
-from finrag.datasets import edgar, edgar_questions
+from finrag.datasets import edgar, edgar_narrative, edgar_questions
 from finrag.datasets.edgar_questions import NumericQuestion
 from finrag.datasets.financebench import (
     Question,
@@ -68,6 +70,13 @@ def estimate_cost(model: str, input_tokens: int, output_tokens: int) -> float:
     return (input_tokens * price_in + output_tokens * price_out) / 1e6
 
 
+def counts_as_correct(question_type: str, label: str) -> bool:
+    """On an unanswerable question, declining is the right answer (D-023)."""
+    if question_type == "edgar-unanswerable":
+        return label in ("correct", "declined")
+    return label == "correct"
+
+
 def within_budget(chunks: list[Chunk], word_budget: int) -> list[Chunk]:
     """Chunks in rank order until the next one would exceed the word budget.
 
@@ -92,7 +101,7 @@ class ContextBuilder:
         if dataset == "financebench":
             self.companies = {d.doc_name: d.company for d in load_documents(self.root)}
             self.scope = "all_docs"
-        elif dataset == "edgar_numeric":
+        elif dataset in ("edgar_numeric", "edgar_narrative"):
             self._filings = {f.doc_name: f for f in edgar.filings()}
             self.companies = {name: f.company for name, f in self._filings.items()}
             self.scope = "edgar"
@@ -103,7 +112,7 @@ class ContextBuilder:
         self._retriever_lock = threading.Lock()  # questions run in a thread pool
 
     def pages(self, doc_name: str) -> list[str]:
-        if self.dataset == "edgar_numeric":
+        if self.dataset in ("edgar_numeric", "edgar_narrative"):
             return [p.text for p in edgar.pages(self._filings[doc_name])]
         parsed = load_or_parse(pdf_path(doc_name, self.root), self.root / "parsed")
         return [p.text for p in parsed]
@@ -198,7 +207,7 @@ def evaluate_question(
         "id": q.id,
         "question_type": q.question_type,
         "label": verdict.label if verdict else "unjudged",
-        "correct": 1.0 if verdict and verdict.label == "correct" else 0.0,
+        "correct": 1.0 if verdict and counts_as_correct(q.question_type, verdict.label) else 0.0,
         "declined": 1.0 if verdict and verdict.label == "declined" else 0.0,
         "evidence_in_context": 1.0 if in_context else 0.0,
         "cites_evidence": 1.0 if cites_evidence else 0.0,
@@ -292,7 +301,12 @@ def main() -> None:
 
     git = git_state()  # captured before any run, so later edits can't change it
     numeric: dict[str, NumericQuestion] | None = None
-    if dataset == "edgar_numeric":
+    if dataset == "edgar_narrative":
+        # Only candidates the author has checked against the filing (D-023).
+        questions = edgar_narrative.verified_questions()[: args.limit]
+        if not questions:
+            raise SystemExit("no verified narrative questions yet; see D-023")
+    elif dataset == "edgar_numeric":
         # No dev/test split: nothing is tuned on this set, so every question is held out.
         gold = edgar_questions.load_questions()
         numeric = {q.id: q for q in gold}

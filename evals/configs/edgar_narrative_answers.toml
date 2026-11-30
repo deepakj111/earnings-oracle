@@ -1,0 +1,18 @@
+# Narrative, unanswerable and false-premise questions over the EDGAR 10-Ks (D-023).
+# Runs only the candidates the author has verified against the filing. On
+# unanswerable questions a decline is the correct answer. Unanswerable questions
+# have no evidence pages, so their oracle context is empty.
+dataset = "edgar_narrative"
+
+[[run]]
+name = "closed_book"
+context = "none"
+
+[[run]]
+name = "oracle"
+context = "oracle"
+
+[[run]]
+name = "rag_w4000"
+context = "retrieval"
+word_budget = 4000
