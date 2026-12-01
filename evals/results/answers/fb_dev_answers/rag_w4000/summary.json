@@ -54,24 +54,25 @@
       "novel-generated": 0.8125
     },
     "tokens": {
-      "gen_in": 448759,
-      "gen_out": 44735,
+      "gen_in": 455420,
+      "gen_out": 45297,
       "judge_in": 43744,
       "judge_out": 3368
     },
     "estimated_cost_usd": {
-      "generation": 1.076,
+      "generation": 1.091,
       "judge": 0.121,
       "note": "high estimates from list prices; includes cached calls; check GCP billing"
     },
     "mean_context_words": 3872.2,
+    "no_context": 0,
     "parse_failures": 0
   },
   "git": {
-    "commit": "a02687221beb1a3865687739ec76ddfbaf19a9e4",
+    "commit": "3bbf2ac7b0348ffe04226bebd9cd43254497a7d3",
     "uncommitted": []
   },
-  "seconds": 2.1,
+  "seconds": 1.7,
   "api_retries": {
     "generation": {},
     "judge": {}

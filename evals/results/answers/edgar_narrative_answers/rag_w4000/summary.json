@@ -66,18 +66,17 @@
       "note": "high estimates from list prices; includes cached calls; check GCP billing"
     },
     "mean_context_words": 3883.3,
+    "no_context": 0,
     "parse_failures": 0
   },
   "git": {
-    "commit": "2e5a5b4e60c48ab1414285c7831cf6a4d1cb4e45",
+    "commit": "3bbf2ac7b0348ffe04226bebd9cd43254497a7d3",
     "uncommitted": []
   },
-  "seconds": 777.9,
+  "seconds": 0.6,
   "api_retries": {
     "generation": {},
-    "judge": {
-      "504": 1
-    }
+    "judge": {}
   },
-  "offline": false
+  "offline": true
 }
