@@ -74,16 +74,17 @@
     },
     "judge_agrees_with_numeric": 1.0,
     "mean_context_words": 1995.4,
+    "no_context": 0,
     "parse_failures": 0
   },
   "git": {
-    "commit": "30425fb8378f2350d5128e3e57766d047636fb0d",
+    "commit": "3bbf2ac7b0348ffe04226bebd9cd43254497a7d3",
     "uncommitted": []
   },
-  "seconds": 0.2,
+  "seconds": 0.3,
   "api_retries": {
     "generation": {},
     "judge": {}
   },
-  "offline": false
+  "offline": true
 }

@@ -17,7 +17,7 @@ from typing import Any
 
 from finrag.llm import LLM
 
-PROMPT_VERSION = "answer-v1"  # part of the cache key; bump when prompts change
+PROMPT_VERSION = "answer-v1"  # recorded in run summaries; the prompt text itself is cache-keyed
 
 
 @dataclass(frozen=True)
@@ -40,6 +40,8 @@ class Answer:
     input_tokens: int = 0
     output_tokens: int = 0
     parse_failed: bool = False
+    finish_reason: str = ""
+    latency_s: float | None = None  # generation call only; None if never timed
 
 
 SYSTEM = """You are a careful financial analyst answering questions about company filings.
@@ -136,4 +138,6 @@ def answer_question(
     answer = parse_answer(completion.text, excerpts)
     answer.input_tokens = completion.input_tokens
     answer.output_tokens = completion.output_tokens
+    answer.finish_reason = completion.finish_reason
+    answer.latency_s = completion.latency_s
     return answer

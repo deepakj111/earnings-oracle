@@ -1,13 +1,15 @@
-"""Check the LLM judge against human labels.
+"""Check the LLM judge against reference labels from an independent labeller.
 
     python -m finrag.evals.judge_validation sample evals/results/answers/<config> -n 50
     python -m finrag.evals.judge_validation score --labeler "<who labelled>"
 
 `sample` writes evals/labels/judge_validation.csv: a blind sheet with the
 question, gold answer and candidate answer, in shuffled order, with no judge
-verdict and no hint of which setting produced the answer. A person fills in
-`human_label` (correct / incorrect / declined) using the same rubric as the
-judge. `score` compares the two and writes agreement, Cohen's kappa and the
+verdict and no hint of which setting produced the answer. The labeller (a
+person, or a different model, recorded with --labeler) fills in
+`reference_label` (correct / incorrect / declined) using the same rubric as the
+judge. Round 1 used a different model, so it measures cross-model agreement
+(D-019, D-024). `score` compares the two and writes agreement, Cohen's kappa and the
 confusion matrix to evals/results/judge_validation/summary.json.
 """
 
@@ -49,7 +51,7 @@ def quotas(population: dict[str, int], n: int) -> dict[str, int]:
     return quota
 
 
-def agreement(human: list[str], judge: list[str], population: dict[str, int]) -> dict[str, Any]:
+def agreement(reference: list[str], judge: list[str], population: dict[str, int]) -> dict[str, Any]:
     """Human-judge agreement on a sample stratified by judge verdict.
 
     Each item is weighted by how common its judge verdict is in the full set of
@@ -58,12 +60,12 @@ def agreement(human: list[str], judge: list[str], population: dict[str, int]) ->
     """
     sampled = Counter(judge)
     weights = [population[j] / sampled[j] for j in judge]
-    pairs = list(zip(human, judge, strict=True))
+    pairs = list(zip(reference, judge, strict=True))
     weighted = sum(w for w, (h, j) in zip(weights, pairs, strict=True) if h == j) / sum(weights)
     return {
         "agreement_in_sample": round(sum(h == j for h, j in pairs) / len(pairs), 4),
         "agreement_weighted_to_population": round(weighted, 4),
-        "human_agrees_when_judge_says": {
+        "reference_agrees_when_judge_says": {
             v: round(sum(1 for h, j in pairs if j == v and h == v) / sampled[v], 4) for v in sampled
         },
     }
@@ -94,7 +96,9 @@ def sample(results_dir: Path, n: int) -> None:
     SHEET.parent.mkdir(parents=True, exist_ok=True)
     with SHEET.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["item", "question", "gold_answer", "candidate_answer", "human_label", "note"])
+        w.writerow(
+            ["item", "question", "gold_answer", "candidate_answer", "reference_label", "note"]
+        )
         for item_id, _, row in items:
             w.writerow([item_id, row["question"], row["gold"], row["answer"], "", ""])
     key = {
@@ -105,7 +109,7 @@ def sample(results_dir: Path, n: int) -> None:
         json.dumps({"source": str(results_dir), "population": population, "items": key}, indent=2)
         + "\n"
     )
-    print(f"wrote {len(items)} items to {SHEET} (fill in human_label: {', '.join(LABELS)})")
+    print(f"wrote {len(items)} items to {SHEET} (fill in reference_label: {', '.join(LABELS)})")
 
 
 def score(labeler: str) -> None:
@@ -113,42 +117,42 @@ def score(labeler: str) -> None:
     key, population = key_data["items"], key_data["population"]
     with SHEET.open(newline="", encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f)]
-    labelled = [r for r in rows if r["human_label"].strip()]
-    bad = [r["item"] for r in labelled if r["human_label"].strip().lower() not in LABELS]
+    labelled = [r for r in rows if r["reference_label"].strip()]
+    bad = [r["item"] for r in labelled if r["reference_label"].strip().lower() not in LABELS]
     if bad:
         raise SystemExit(f"unknown labels on items {bad}; use {LABELS}")
-    human = [r["human_label"].strip().lower() for r in labelled]
+    reference = [r["reference_label"].strip().lower() for r in labelled]
     judge = [key[r["item"]]["judge_label"] for r in labelled]
 
     confusion = {h: {j: 0 for j in LABELS} for h in LABELS}
-    for h, j in zip(human, judge, strict=True):
+    for h, j in zip(reference, judge, strict=True):
         confusion[h][j] += 1
     as_binary = [
-        ["correct" if x == "correct" else "not_correct" for x in v] for v in (human, judge)
+        ["correct" if x == "correct" else "not_correct" for x in v] for v in (reference, judge)
     ]
     disagreements = [
         {
             "item": r["item"],
             "run": key[r["item"]]["run"],
-            "human": h,
+            "reference": h,
             "judge": j,
             "note": r["note"],
         }
-        for r, h, j in zip(labelled, human, judge, strict=True)
+        for r, h, j in zip(labelled, reference, judge, strict=True)
         if h != j
     ]
     summary = {
-        # Who produced human_label. Independent human labels are the stronger
+        # Who produced reference_label. Independent human labels are the stronger
         # evidence; labels from another model measure cross-model agreement.
         "labeler": labeler,
         "labelled": len(labelled),
         "unlabelled": len(rows) - len(labelled),
-        **agreement(human, judge, population),
+        **agreement(reference, judge, population),
         "population_judge_labels": population,
-        "cohen_kappa": round(cohen_kappa(human, judge), 4),
+        "cohen_kappa": round(cohen_kappa(reference, judge), 4),
         "cohen_kappa_correct_vs_not": round(cohen_kappa(*as_binary), 4),
-        "confusion_human_rows_judge_columns": confusion,
-        "human_label_counts": dict(Counter(human)),
+        "confusion_reference_rows_judge_columns": confusion,
+        "reference_label_counts": dict(Counter(reference)),
         "judge_label_counts": dict(Counter(judge)),
         "disagreements": disagreements,
     }

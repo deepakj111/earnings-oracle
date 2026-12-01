@@ -10,6 +10,7 @@ import json
 from types import SimpleNamespace
 from typing import Any
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from google.genai import errors
@@ -99,7 +100,7 @@ def test_the_api_applies_the_pipeline_options() -> None:
     assert retriever.questions == [("What was COGS?", "What was COGS (cost of goods sold)?")]
 
 
-@pytest.mark.parametrize("question", ["", "ab", "x" * 1001])
+@pytest.mark.parametrize("question", ["", "ab", "   ", "  a  ", "x" * 1001])
 def test_questions_are_validated(question: str) -> None:
     c = client({"answer": "x", "citations": [], "answerable": True})
     assert c.post("/ask", json={"question": question}).status_code == 422
@@ -117,6 +118,24 @@ def test_a_provider_error_is_a_502() -> None:
     c = client(errors.APIError(400, {"error": {"message": "bad"}}))
     r = c.post("/ask", json={"question": "What was 3M's FY2018 capex?"})
     assert r.status_code == 502
+
+
+def test_a_provider_timeout_is_a_504_and_frees_its_slot() -> None:
+    c = client(httpx.ReadTimeout("slow"))
+    for _ in range(api.get_settings().max_concurrency + 1):  # a leaked slot would block
+        assert c.post("/ask", json={"question": "What was 3M's capex?"}).status_code == 504
+
+
+def test_an_unparsed_reply_is_flagged() -> None:
+    llm = LLM(client=SimpleNamespace(models=SimpleNamespace(
+        generate_content=lambda **kw: SimpleNamespace(
+            text="not json [1]", usage_metadata=None)
+    )), max_retries=0)  # fmt: skip
+    pipeline = Pipeline(StubRetriever(), llm, model="gen")  # type: ignore[arg-type]
+    api.app.dependency_overrides[api.get_pipeline] = lambda: pipeline
+    body = TestClient(api.app).post("/ask", json={"question": "What was 3M's capex?"}).json()
+    assert body["parse_failed"] is True and body["answer"] == "not json [1]"
+    assert [c["excerpt"] for c in body["citations"]] == [1]
 
 
 def test_health_reports_the_loaded_corpus() -> None:

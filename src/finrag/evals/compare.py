@@ -17,9 +17,10 @@ either run is left out and counted. Per pair, the report gives:
 
 The keep rule (D-026) was fixed before any arm ran: pooled over every pair,
 the arm must win more touched questions than it loses, and it must lose no
-question under the exact numeric scorer. With so few touched questions, the
-p-values are reported but are not the rule. The report goes to
-evals/results/compare/<arm>.json.
+question under the exact numeric scorer. A comparison with a failed question
+in either run gives no decision (`incomplete`) until that question is re-run.
+With so few touched questions, the p-values are reported but are not the rule.
+The report goes to evals/results/compare/<arm>.json.
 """
 
 from __future__ import annotations
@@ -51,6 +52,8 @@ def flips(
 def compare_metric(
     base: dict[str, dict[str, Any]], arm: dict[str, dict[str, Any]], ids: list[str], metric: str
 ) -> dict[str, Any]:
+    if not ids:
+        return {"n": 0, "wins": 0, "losses": 0, "touched": {"n": 0, "wins": 0, "losses": 0}}
     a = [base[i][metric] for i in ids]
     b = [arm[i][metric] for i in ids]
     diff, lo, hi = paired_bootstrap_diff(a, b)
@@ -75,12 +78,21 @@ def compare_pair(base: dict[str, dict[str, Any]], arm: dict[str, dict[str, Any]]
         raise SystemExit("the two runs answer different questions; not a paired comparison")
     if not any("arm_applied" in r for r in arm.values()):
         raise SystemExit("the second run has no `arm_applied` field; is it an arm run?")
-    ids = sorted(i for i in base if "unjudged" not in (base[i]["label"], arm[i]["label"]))
-    out: dict[str, Any] = {"paired": len(ids), "unjudged": len(base) - len(ids)}
+    unscored = ("unjudged", "error")
+    ids = sorted(i for i in base if base[i]["label"] not in unscored
+                 and arm[i]["label"] not in unscored)  # fmt: skip
+    out: dict[str, Any] = {"paired": len(ids), "unjudged_or_failed": len(base) - len(ids)}
+    # Questions that raised in either run: their outcome is unknown, so a decision
+    # made without them could pass an arm on the very question it broke.
+    out["failed"] = sum(1 for i in base if "error" in (base[i]["label"], arm[i]["label"]))
     out["correct"] = compare_metric(base, arm, ids, "correct")
-    if all("numeric_correct" in base[i] and "numeric_correct" in arm[i] for i in base):
-        every = sorted(base)  # the numeric scorer needs no judge, so nothing is left out
+    if any("numeric_correct" in r for r in (*base.values(), *arm.values())):
+        # The numeric scorer needs no judge, so only a failed question is left out. A
+        # failure must not silently drop this check, which is the keep rule's veto.
+        every = sorted(i for i in base if "numeric_correct" in base[i]
+                       and "numeric_correct" in arm[i])  # fmt: skip
         out["numeric_correct"] = compare_metric(base, arm, every, "numeric_correct")
+        out["numeric_correct"]["missing"] = len(base) - len(every)
     return out
 
 
@@ -91,13 +103,23 @@ def keep(pairs: dict[str, dict[str, Any]]) -> dict[str, Any]:
     numeric_losses = sum(
         p["numeric_correct"]["losses"] for p in pairs.values() if "numeric_correct" in p
     )
-    return {
+    failed = sum(p.get("failed", 0) for p in pairs.values())
+    numeric_missing = sum(
+        p["numeric_correct"].get("missing", 0) for p in pairs.values() if "numeric_correct" in p
+    )
+    out = {
         "touched_wins": wins,
         "touched_losses": losses,
         "numeric_losses": numeric_losses,
         "keep": wins > losses and numeric_losses == 0,
         "rule": "touched wins > touched losses, pooled; no loss under the exact numeric scorer",
     }
+    if failed or numeric_missing:
+        # No decision on partial evidence: re-run the failed questions (cached replies
+        # are reused) and compare again.
+        out["keep"] = False
+        out["incomplete"] = f"{failed} failed questions, {numeric_missing} numeric scores missing"
+    return out
 
 
 def main() -> None:

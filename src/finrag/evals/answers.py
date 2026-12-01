@@ -83,10 +83,11 @@ def retrieval_query(question: str, run: dict[str, Any]) -> str:
 def arm_applied(question: str, run: dict[str, Any]) -> bool | None:
     """Whether this run's candidate arm changed this question's input; None if no arm.
 
-    The fiscal-year note changes every prompt; abbreviation expansion only queries
-    with a known abbreviation. Comparisons split flips by this flag (evals/compare.py).
+    The fiscal-year note and a thinking budget change every question; abbreviation
+    expansion only queries with a known abbreviation. Comparisons split flips by this
+    flag (evals/compare.py).
     """
-    if run.get("fiscal_year_note"):
+    if run.get("fiscal_year_note") or run.get("thinking_budget") is not None:
         return True
     if run.get("expand_abbreviations"):
         return retrieval_query(question, run) != question
@@ -120,13 +121,16 @@ class ContextBuilder:
         return Excerpt(doc_name, self.companies.get(doc_name, ""), page, text)
 
     def oracle(self, q: Question) -> list[Excerpt]:
+        """The gold evidence pages. Empty for a question with no evidence page (an
+        unanswerable EDGAR question), which then runs with the closed-book prompt."""
         seen, out = set(), []
         for ev in q.evidence:
-            if (ev.doc_name, ev.page_num) not in seen:
-                seen.add((ev.doc_name, ev.page_num))
-                out.append(
-                    self.excerpt(ev.doc_name, ev.page_num, self.pages(ev.doc_name)[ev.page_num])
-                )
+            if (ev.doc_name, ev.page_num) in seen:
+                continue
+            seen.add((ev.doc_name, ev.page_num))
+            pages = self.pages(ev.doc_name)
+            if 0 <= ev.page_num < len(pages):  # a gold page past the parsed end is skipped
+                out.append(self.excerpt(ev.doc_name, ev.page_num, pages[ev.page_num]))
         return out
 
     def full_filing(self, q: Question) -> list[Excerpt]:
@@ -202,6 +206,10 @@ def evaluate_question(
         "excerpts": len(excerpts),
         "answerable_flag": answer.answerable,
         "parse_failed": answer.parse_failed,
+        "finish_reason": answer.finish_reason,
+        # Wall time of the generation call when it was made; a cached reply keeps the
+        # original call's time, and replies cached before timing was added have None.
+        "latency_s": answer.latency_s,
         "gen_input_tokens": answer.input_tokens,
         "gen_output_tokens": answer.output_tokens,
         "judge_input_tokens": verdict.input_tokens if verdict else 0,
@@ -216,9 +224,38 @@ def evaluate_question(
     }
 
 
+def error_row(q: Question, exc: BaseException) -> dict[str, Any]:
+    """A question that failed (an API error, an offline cache miss). It is written with
+    the others and counted, so one failure doesn't discard a whole paid run."""
+    return {
+        "id": q.id,
+        "question_type": q.question_type,
+        "label": "error",
+        "error": f"{type(exc).__name__}: {exc}"[:500],
+        "question": q.question,
+        "gold": q.answer,
+    }
+
+
+def evaluate_safely(q: Question, **kwargs: Any) -> dict[str, Any]:
+    try:
+        return evaluate_question(q, **kwargs)
+    except Exception as exc:
+        return error_row(q, exc)
+
+
+def _percentile(values: list[float], q: float) -> float:
+    return round(float(np.percentile(values, q)), 2)
+
+
 def summarize(all_rows: list[dict[str, Any]], model: str, judge_model: str) -> dict[str, Any]:
-    rows = [r for r in all_rows if r["label"] != "unjudged"]
-    out: dict[str, Any] = {"n": len(rows), "unjudged": len(all_rows) - len(rows)}
+    answered = [r for r in all_rows if r["label"] != "error"]
+    rows = [r for r in answered if r["label"] != "unjudged"]
+    out: dict[str, Any] = {"n": len(rows), "unjudged": len(answered) - len(rows)}
+    if len(answered) < len(all_rows):
+        out["errors"] = len(all_rows) - len(answered)
+    if not rows:
+        return out  # nothing judged: no rates to report (and no NaN in the JSON)
     for m in ("correct", "declined", "evidence_in_context", "cites_evidence"):
         values = [r[m] for r in rows]
         lo, hi = bootstrap_ci(values)
@@ -231,10 +268,11 @@ def summarize(all_rows: list[dict[str, Any]], model: str, judge_model: str) -> d
     for r in rows:
         by_type.setdefault(r["question_type"], []).append(r["correct"])
     out["correct_by_type"] = {t: round(float(np.mean(v)), 4) for t, v in sorted(by_type.items())}
-    gen_in = sum(r["gen_input_tokens"] for r in rows)
-    gen_out = sum(r["gen_output_tokens"] for r in rows)
-    j_in = sum(r["judge_input_tokens"] for r in rows)
-    j_out = sum(r["judge_output_tokens"] for r in rows)
+    # Generation was paid for on unjudged rows too, so they count toward cost.
+    gen_in = sum(r["gen_input_tokens"] for r in answered)
+    gen_out = sum(r["gen_output_tokens"] for r in answered)
+    j_in = sum(r["judge_input_tokens"] for r in answered)
+    j_out = sum(r["judge_output_tokens"] for r in answered)
     out["tokens"] = {"gen_in": gen_in, "gen_out": gen_out, "judge_in": j_in, "judge_out": j_out}
     out["estimated_cost_usd"] = {
         "generation": round(estimate_cost(model, gen_in, gen_out), 3),
@@ -257,7 +295,15 @@ def summarize(all_rows: list[dict[str, Any]], model: str, judge_model: str) -> d
             )
             out["judge_agrees_with_numeric"] = round(agree / len(parsed), 4)
     out["mean_context_words"] = round(float(np.mean([r["context_words"] for r in rows])), 1)
+    # Rows given no excerpts at all; outside closed-book, these ran with the closed-book
+    # prompt (an oracle question with no evidence page, or retrieval finding nothing).
+    out["no_context"] = sum(1 for r in rows if r["excerpts"] == 0)
     out["parse_failures"] = sum(1 for r in rows if r["parse_failed"])
+    timed = [r["latency_s"] for r in answered if r.get("latency_s") is not None]
+    if timed:
+        out["generation_latency_s"] = {
+            "n": len(timed), "p50": _percentile(timed, 50), "p95": _percentile(timed, 95)
+        }  # fmt: skip
     return out
 
 
@@ -321,7 +367,7 @@ def main() -> None:
             offline=args.offline,
         )
         task = partial(
-            evaluate_question,
+            evaluate_safely,
             run=run,
             contexts=contexts,
             gen_llm=gen_llm,
@@ -347,8 +393,7 @@ def main() -> None:
             "api_retries": {"generation": dict(gen_llm.retries), "judge": dict(judge_llm.retries)},
             "offline": args.offline,
         }
-        suffix = f"_first{args.limit}" if args.limit else ""
-        out_dir = RESULTS_DIR / (args.config.stem + suffix) / run["name"]
+        out_dir = output_dir(args.config.stem, run, args.limit)
         out_dir.mkdir(parents=True, exist_ok=True)
         with (out_dir / "answers.jsonl").open("w", encoding="utf-8") as f:
             for row in rows:
@@ -356,6 +401,17 @@ def main() -> None:
         (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
         r = summarize_line(results)
         print(f"[{run['name']}] {r}")
+        if results.get("errors"):
+            print(f"[{run['name']}] {results['errors']} questions failed; see 'error' in "
+                  f"{out_dir / 'answers.jsonl'}. A re-run reuses every cached reply.")  # fmt: skip
+
+
+def output_dir(config_stem: str, run: dict[str, Any], limit: int | None = None) -> Path:
+    """Repeats of one run get their own directory, as they get their own cache namespace."""
+    suffix = f"_first{limit}" if limit else ""
+    repeat = int(run.get("repeat", 0))
+    name = str(run["name"]) + (f"_r{repeat}" if repeat else "")
+    return RESULTS_DIR / (config_stem + suffix) / name
 
 
 if __name__ == "__main__":

@@ -25,7 +25,9 @@ def test_only_disputed_judged_answers_are_rejudged() -> None:
 
     out = adjust_run(rows, disputes, rejudge)
     assert asked == ["b"]  # "d" has no verdict to adjust
-    assert out["rejudged"] == [{"id": "b", "raw": "incorrect", "adjusted": "correct"}]
+    assert out["rejudged"] == [
+        {"id": "b", "raw": "incorrect", "adjusted": "correct", "changed": True}
+    ]
     assert (out["raw"]["n"], out["raw"]["mean"]) == (3, round(1 / 3, 4))
     assert out["adjusted"]["mean"] == round(2 / 3, 4)
 
@@ -33,6 +35,13 @@ def test_only_disputed_judged_answers_are_rejudged() -> None:
 def test_a_rejudge_can_also_lower_accuracy() -> None:
     out = adjust_run([row("a", "correct")], {"a": {}}, lambda r, d: "incorrect")
     assert (out["raw"]["mean"], out["adjusted"]["mean"]) == (1.0, 0.0)
+
+
+def test_failed_rows_are_left_out_and_an_empty_run_has_no_mean() -> None:
+    out = adjust_run([row("a", "error"), row("b", "correct")], {"a": {}}, lambda r, d: "correct")
+    assert out["rejudged"] == [] and out["raw"]["n"] == 1
+    empty = adjust_run([row("a", "error")], {}, lambda r, d: "correct")
+    assert empty["raw"] == {"n": 0, "mean": None, "ci95": None}
 
 
 def test_every_dispute_quotes_its_listed_page() -> None:

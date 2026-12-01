@@ -15,7 +15,7 @@ import random
 import threading
 import time
 from array import array
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from typing import Any
 
@@ -72,6 +72,17 @@ class Completion:
     input_tokens: int
     output_tokens: int  # includes thinking tokens, which are billed as output
     cached: bool
+    # Fields added later have defaults, so entries cached before them still load.
+    finish_reason: str = ""  # e.g. "STOP", "MAX_TOKENS"; "" when the SDK gave none
+    latency_s: float | None = None  # wall time of the API call that produced it
+
+
+def _finish_reason(response: Any) -> str:
+    candidates = getattr(response, "candidates", None) or []
+    reason = getattr(candidates[0], "finish_reason", None) if candidates else None
+    if reason is None:
+        return ""
+    return str(getattr(reason, "name", reason))
 
 
 class LLM:
@@ -94,6 +105,7 @@ class LLM:
         self._base_delay = base_delay
         self.embedded_chars = 0  # characters actually sent for embedding (cache misses)
         self.retries: dict[int, int] = {}  # HTTP status -> retries, e.g. 429 rate limits
+        self._counts_lock = threading.Lock()  # retries and embedded_chars change across threads
 
     def _client_for(self, location: str) -> Any:
         if self._injected_client is not None:
@@ -149,11 +161,13 @@ class LLM:
         if thinking_budget is not None:
             config.thinking_config = types.ThinkingConfig(thinking_budget=thinking_budget)
 
+        started = time.perf_counter()
         response = self._with_retries(
             lambda: self._client_for(get_settings().generation_location).models.generate_content(
                 model=model, contents=prompt, config=config
             )
         )
+        latency_s = round(time.perf_counter() - started, 3)
         usage = response.usage_metadata
         result = Completion(
             text=response.text or "",
@@ -165,10 +179,13 @@ class LLM:
                 else 0
             ),
             cached=False,
+            finish_reason=_finish_reason(response),
+            latency_s=latency_s,
         )
-        # An empty reply (e.g. thinking used the whole output budget) is never cached:
-        # a cached failure would come back on every re-run, even with the cause fixed.
-        if self._cache is not None and result.text:
+        # An empty or cut-off reply (thinking used the output budget, a safety block, a
+        # reply truncated mid-JSON at MAX_TOKENS) is never cached: a cached failure would
+        # come back on every re-run, even with the cause fixed.
+        if self._cache is not None and result.text and result.finish_reason in ("", "STOP"):
             stored = {k: v for k, v in result.__dict__.items() if k != "cached"}
             self._cache.put(key, self.namespace, stored)
         return result
@@ -228,7 +245,8 @@ class LLM:
             current_tokens += tokens
         if current:
             batches.append(current)
-        self.embedded_chars += sum(len(texts[i]) for i in todo)
+        with self._counts_lock:
+            self.embedded_chars += sum(len(texts[i]) for i in todo)
 
         config = types.EmbedContentConfig(task_type=task_type, output_dimensionality=dim)
         client = self._client_for(get_settings().embedding_location)
@@ -241,12 +259,22 @@ class LLM:
             )
             return batch, [list(e.values) for e in response.embeddings]
 
+        # Each batch is cached as soon as it finishes, so one failed batch doesn't
+        # throw away the batches that completed after it (they were paid for).
+        failure: BaseException | None = None
         with ThreadPoolExecutor(max_workers=workers or get_settings().max_concurrency) as pool:
-            for batch, batch_vectors in pool.map(run, batches):
+            for future in as_completed([pool.submit(run, b) for b in batches]):
+                try:
+                    batch, batch_vectors = future.result()
+                except Exception as exc:
+                    failure = failure or exc
+                    continue
                 for i, vector in zip(batch, batch_vectors, strict=True):
                     vectors[i] = vector
                     if self._cache is not None:
                         self._cache.put(keys[i], self.namespace, {"vector": _pack(vector)})
+        if failure is not None:
+            raise failure
 
         result = [v for v in vectors if v is not None]
         if len(result) != len(texts):
@@ -261,7 +289,8 @@ class LLM:
                 code = exc.code if isinstance(exc, errors.APIError) else NO_RESPONSE
                 if code not in _RETRYABLE_STATUS | {NO_RESPONSE} or attempt == self._max_retries:
                     raise
-                self.retries[code] = self.retries.get(code, 0) + 1
+                with self._counts_lock:
+                    self.retries[code] = self.retries.get(code, 0) + 1
                 reason = f"HTTP {code}" if code else type(exc).__name__
                 logger.warning("retrying after %s (attempt %d)", reason, attempt + 1)
                 delay = self._base_delay * 2**attempt * (0.5 + random.random())  # noqa: S311 (retry jitter)

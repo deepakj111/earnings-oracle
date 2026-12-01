@@ -69,6 +69,7 @@ def test_arm_flags_follow_what_the_arm_changes() -> None:
     assert arm_applied("What was COGS?", abbrev) is True
     assert arm_applied("What was revenue?", abbrev) is False
     assert arm_applied("What was revenue?", {"fiscal_year_note": True}) is True
+    assert arm_applied("What was revenue?", {"thinking_budget": 0}) is True  # 0 is a setting
     assert arm_applied("What was COGS?", {}) is None  # not an arm run
 
 
@@ -110,7 +111,7 @@ def test_flips_are_split_by_whether_the_arm_touched_the_question() -> None:
                 "c": ("incorrect", 0, False), "d": ("unjudged", 0, True),
                 "e": ("correct", 1, False)})  # fmt: skip
     out = compare_pair(base, arm)
-    assert (out["paired"], out["unjudged"]) == (4, 1)
+    assert (out["paired"], out["unjudged_or_failed"]) == (4, 1)
     c = out["correct"]
     assert c["touched"] == {"n": 2, "wins": 1, "losses": 0, "win_ids": ["a"], "loss_ids": []}
     assert c["untouched"]["loss_ids"] == ["c"]  # run-to-run noise, not the arm
@@ -126,6 +127,34 @@ def test_keep_rule_rejects_any_exact_numeric_loss() -> None:
     decision = keep({"edgar": compare_pair(base, arm)})
     assert (decision["touched_wins"], decision["numeric_losses"]) == (1, 1)
     assert decision["keep"] is False
+
+
+def test_a_failed_question_does_not_switch_off_the_numeric_veto() -> None:
+    base = rows({"a": ("correct", 1, None), "b": ("correct", 1, None), "c": ("correct", 1, None)})
+    arm = rows({"a": ("correct", 1, True), "b": ("incorrect", 0, True), "c": ("error", 0, True)})
+    for r in (base, arm):
+        for i in ("a", "b"):
+            r[i]["numeric_correct"] = r[i]["correct"]
+    base["c"]["numeric_correct"] = 1.0  # the arm's "c" failed, so it has no score
+    out = compare_pair(base, arm)
+    assert out["numeric_correct"]["losses"] == 1 and out["numeric_correct"]["missing"] == 1
+    assert keep({"edgar": out})["keep"] is False
+
+
+def test_a_failed_question_alone_blocks_the_decision() -> None:
+    base = rows({"a": ("incorrect", 0, None), "b": ("correct", 1, None)})
+    arm = rows({"a": ("correct", 1, True), "b": ("error", 0, True)})
+    base["a"]["numeric_correct"], arm["a"]["numeric_correct"] = 0.0, 1.0
+    base["b"]["numeric_correct"] = 1.0  # the only possible numeric loss is the failed one
+    decision = keep({"edgar": compare_pair(base, arm)})
+    assert (decision["touched_wins"], decision["numeric_losses"]) == (1, 0)
+    assert decision["keep"] is False and "1 failed" in decision["incomplete"]
+
+
+def test_nothing_paired_gives_an_empty_comparison() -> None:
+    base = rows({"a": ("unjudged", 0, None)})
+    out = compare_pair(base, rows({"a": ("correct", 1, True)}))
+    assert out["paired"] == 0 and out["correct"]["touched"]["wins"] == 0
 
 
 def test_comparison_refuses_runs_that_are_not_a_pair() -> None:

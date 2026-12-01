@@ -1,4 +1,4 @@
-# One-time test-split evaluation of the final retrieval setup (D-009):
+# One-time test-split evaluation of the final retrieval setup (D-016; split in D-009):
 # dense, 256-word chunks, company + fiscal-year routing, no BM25, no reranker.
 split = "test"
 setting = "shared"

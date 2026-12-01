@@ -11,7 +11,8 @@ from typing import Any
 import pytest
 
 from finrag import pipeline
-from finrag.evals.answers import counts_as_correct, summarize
+from finrag.evals import answers
+from finrag.evals.answers import counts_as_correct, evaluate_safely, output_dir, summarize
 from finrag.ingest.chunk import Chunk
 from finrag.pipeline import within_budget
 
@@ -45,6 +46,7 @@ def row(label: str, qtype: str = "metrics", tokens: int = 10, **kw: Any) -> dict
         "evidence_in_context": 1.0,
         "cites_evidence": 0.0,
         "context_words": 1000,
+        "excerpts": 3,
         "parse_failed": False,
         "gen_input_tokens": tokens,
         "gen_output_tokens": tokens,
@@ -68,8 +70,8 @@ def test_summary_excludes_unjudged_answers() -> None:
     assert out["declined"]["mean"] == 0.25
     assert out["incorrect"] == 0.25  # 1 - correct - declined
     assert out["correct_by_type"] == {"metrics": 0.5, "novel": 0.5}
-    # Token counts and cost cover the judged answers only.
-    assert out["tokens"] == {"gen_in": 40, "gen_out": 40, "judge_in": 40, "judge_out": 40}
+    # Generation was paid for on the unjudged answer too, so its tokens count.
+    assert out["tokens"] == {"gen_in": 1040, "gen_out": 1040, "judge_in": 40, "judge_out": 40}
 
 
 def test_summary_ci_brackets_the_mean() -> None:
@@ -140,3 +142,57 @@ def test_declined_unanswerable_rows_are_counted_once() -> None:
     parts = (out["correct"]["mean"], out["declined"]["mean"], out["incorrect"])
     assert parts == (0.5, 0.25, 0.25) and sum(parts) == 1.0 and min(parts) >= 0
     assert out["declined_on_unanswerable"] == 1
+
+
+def test_failed_questions_are_counted_not_scored() -> None:
+    rows = [row("correct"), {"id": "x", "question_type": "metrics", "label": "error",
+                             "error": "ClientError: 400"}]  # fmt: skip
+    out = summarize(rows, "gemini-3.8-flash", "gemini-4-argon")
+    assert (out["n"], out["unjudged"], out["errors"]) == (1, 0, 1)
+    assert out["correct"]["mean"] == 1.0
+    only_failures = summarize(rows[1:], "gemini-3.8-flash", "gemini-4-argon")
+    assert only_failures == {"n": 0, "unjudged": 0, "errors": 1}
+
+
+def test_one_failing_question_does_not_stop_the_run(monkeypatch: pytest.MonkeyPatch) -> None:
+    from finrag.datasets.financebench import Question
+
+    def evaluate(q: Question, **kwargs: Any) -> dict[str, Any]:
+        if q.id == "bad":
+            raise RuntimeError("prompt too long")
+        return {"id": q.id, "label": "correct"}
+
+    monkeypatch.setattr(answers, "evaluate_question", evaluate)
+    qs = [Question(id=i, company="C", doc_name="D", question="?", answer="",
+                   question_type="t", question_reasoning=None, evidence=())
+          for i in ("ok", "bad")]  # fmt: skip
+    out = [evaluate_safely(q) for q in qs]
+    assert out[0]["label"] == "correct"
+    assert out[1]["label"] == "error" and "prompt too long" in out[1]["error"]
+
+
+def test_summary_reports_no_context_rows_and_latency() -> None:
+    rows = [row("correct", latency_s=1.0), row("correct", excerpts=0, latency_s=3.0),
+            row("incorrect", latency_s=None)]  # fmt: skip
+    out = summarize(rows, "gemini-3.8-flash", "gemini-4-argon")
+    assert out["no_context"] == 1
+    assert out["generation_latency_s"] == {"n": 2, "p50": 2.0, "p95": 2.9}
+    assert "generation_latency_s" not in summarize([row("correct")], "m", "j")
+
+
+def test_repeats_write_to_their_own_directory() -> None:
+    assert output_dir("cfg", {"name": "rag"}).parts[-2:] == ("cfg", "rag")
+    assert output_dir("cfg", {"name": "rag", "repeat": 1}).name == "rag_r1"
+    assert output_dir("cfg", {"name": "rag"}, limit=5).parts[-2] == "cfg_first5"
+
+
+def test_oracle_skips_a_gold_page_past_the_end() -> None:
+    from finrag.datasets.financebench import Evidence, Question
+
+    builder = answers.ContextBuilder.__new__(answers.ContextBuilder)
+    builder.companies = {"D": "C"}
+    builder.pages = lambda doc_name: ["p0", "p1"]  # type: ignore[method-assign]
+    evidence = (Evidence("D", 1, "x"), Evidence("D", 7, "y"), Evidence("D", 1, "x"))
+    q = Question(id="q", company="C", doc_name="D", question="?", answer="",
+                 question_type="t", question_reasoning=None, evidence=evidence)  # fmt: skip
+    assert [(e.page, e.text) for e in builder.oracle(q)] == [(1, "p1")]

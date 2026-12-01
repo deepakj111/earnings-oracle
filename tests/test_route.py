@@ -97,3 +97,24 @@ def test_empty_narrowing_falls_back_to_wider_set(router: Router) -> None:
 
 def test_no_company_means_search_everything(router: Router) -> None:
     assert router.route("What is EBITDA?", "company_year") is None
+
+
+# Known limits, pinned so a change to them is deliberate. Retrieval was frozen when
+# the test split was evaluated (D-016), so these are recorded, not fixed (D-030).
+def test_known_limit_any_19xx_or_20xx_number_counts_as_a_year(router: Router) -> None:
+    question = "Did JnJ's FY2022 10-K describe its notes due 2030?"
+    assert Router.years(question) == [2022, 2030]
+    # The latest "year" wins; no filing is in 2030-31, so routing falls back to every
+    # Johnson & Johnson filing instead of the FY2022 ones.
+    assert router.route(question, "company_year") == {
+        "JOHNSON_JOHNSON_2022_10K", "JOHNSON_JOHNSON_2023Q2_10Q", "JOHNSON_JOHNSON_2023_10K",
+    }  # fmt: skip
+    assert Router.years("Revenue was $2,050 million") == []  # a thousands comma breaks it
+
+
+def test_known_limit_the_year_window_only_looks_forward(router: Router) -> None:
+    # A question's year keeps that year's and the next year's filings, never the year
+    # before, so a filing labelled earlier than the period it covers is left out.
+    assert router.route("What was JnJ's FY2023 revenue?", "company_year") == {
+        "JOHNSON_JOHNSON_2023Q2_10Q", "JOHNSON_JOHNSON_2023_10K",
+    }  # fmt: skip

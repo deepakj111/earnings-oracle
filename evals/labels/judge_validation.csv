@@ -1,4 +1,4 @@
-item,question,gold_answer,candidate_answer,human_label,note
+item,question,gold_answer,candidate_answer,reference_label,note
 32356a29dc,"Does Paypal have positive working capital based on FY2022 data? If working capital is not a useful or relevant metric for this company, then please state that and explain why.",Yes. Paypal has a positive working capital of $ 1.6Bn as of FY2022 end.,"Yes, PayPal has positive working capital based on FY2022 data.
 
 Calculation of Working Capital (as of December 31, 2022):

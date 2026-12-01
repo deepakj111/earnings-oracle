@@ -6,6 +6,7 @@ The project's own cache and retry logic run for real.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -191,6 +192,63 @@ def test_empty_replies_are_not_cached(tmp_path: Path) -> None:
     llm.offline = True
     with pytest.raises(CacheMissError):
         llm.generate("q", model="m")
+
+
+def test_cut_off_replies_are_not_cached(tmp_path: Path) -> None:
+    """A reply truncated at MAX_TOKENS would otherwise replay its broken JSON forever."""
+    llm, models = make_llm(tmp_path)
+    usage = SimpleNamespace(prompt_token_count=10, candidates_token_count=8, thoughts_token_count=0)
+
+    def reply(reason: str) -> Any:
+        finish = SimpleNamespace(name=reason)
+        return lambda **kw: SimpleNamespace(
+            text='{"answer": "cut of', usage_metadata=usage,
+            candidates=[SimpleNamespace(finish_reason=finish)],
+        )  # fmt: skip
+
+    models.generate_content = reply("MAX_TOKENS")  # type: ignore[method-assign]
+    first = llm.generate("q", model="m")
+    assert first.finish_reason == "MAX_TOKENS" and first.latency_s is not None
+    llm.offline = True
+    with pytest.raises(CacheMissError):
+        llm.generate("q", model="m")
+    llm.offline = False
+    models.generate_content = reply("STOP")  # type: ignore[method-assign]
+    llm.generate("q", model="m")
+    llm.offline = True
+    replayed = llm.generate("q", model="m")
+    assert replayed.cached and replayed.finish_reason == "STOP"
+
+
+def test_entries_cached_before_new_fields_still_load(tmp_path: Path) -> None:
+    llm, _ = make_llm(tmp_path)
+    llm.generate("q", model="m")
+    assert llm._cache is not None
+    with llm._cache._lock, llm._cache._conn as conn:  # strip the fields added later
+        rows = conn.execute("SELECT key, value FROM responses").fetchall()
+        for key, value in rows:
+            old = {k: v for k, v in json.loads(value).items()
+                   if k not in ("finish_reason", "latency_s")}  # fmt: skip
+            conn.execute("UPDATE responses SET value = ? WHERE key = ?", (json.dumps(old), key))
+    llm.offline = True
+    hit = llm.generate("q", model="m")
+    assert hit.cached and hit.finish_reason == "" and hit.latency_s is None
+
+
+def test_a_failed_embedding_batch_keeps_the_others(tmp_path: Path) -> None:
+    llm, models = make_llm(tmp_path)
+    real = models.embed_content
+
+    def flaky(**kw: Any) -> Any:
+        if "bad" in kw["contents"]:
+            raise errors.ClientError(400, {"error": {"message": "bad input"}})
+        return real(**kw)
+
+    models.embed_content = flaky  # type: ignore[method-assign]
+    with pytest.raises(errors.ClientError):
+        llm.embed(["bad", "good"], model="e", task_type="RETRIEVAL_QUERY", max_batch_texts=1)
+    llm.offline = True
+    assert llm.embed(["good"], model="e", task_type="RETRIEVAL_QUERY") == [[4.0, 1.0]]
 
 
 def test_timeouts_and_dropped_connections_are_retried(tmp_path: Path) -> None:

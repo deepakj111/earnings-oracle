@@ -30,7 +30,7 @@ decision is made and updated when measurements arrive.
 
 **Decision.** Cache a model response only under a hash of the exact request (model, parameters, full input) plus a run namespace.
 
-**Why.** In v1, a similarity-based cache returned answers for questions that differed in company or year, and it contaminated the ablations. An exact cache makes reruns free and deterministic without ever returning an answer to a different question. Different repeats of one configuration use different namespaces, so run-to-run variance is measured, not hidden.
+**Why.** In v1, a similarity-based cache returned answers for questions that differed in company or year, and it contaminated the ablations. An exact cache makes reruns free and deterministic without ever returning an answer to a different question. Different repeats of one configuration use different namespaces, so run-to-run variance can be measured rather than hidden. No separate repeat run has been made (D-030): each arm run regenerates the questions its arm doesn't touch, and flips on those measure the noise (D-026).
 
 **Revisit if** serving cost ever needs a semantic cache. That cache's key would have to include filters, corpus version and user, and it would need its own tests.
 
@@ -54,7 +54,7 @@ decision is made and updated when measurements arrive.
 - The document-information file lists 360 unique filings (one row is duplicated), matching the paper's 360.
 - The upstream `pdfs/` folder holds 8 more PDFs with no metadata. These are excluded.
 - Two listed filings (Intel 8-Ks dated 2023-02-10 and 2023-08-16) cannot be parsed by PDFium. Neither is referenced by any question.
-- The shared index therefore covers **358 filings** (53k pages, about 27M words), and every filing a question needs is included.
+- The shared index therefore covers **358 filings** (53,180 pages, about 27M words; [`corpus_stats.json`](../evals/results/corpus_stats.json)), and every filing a question needs is included.
 
 **Limits.** n=150 gives roughly ±8 percentage points of 95% confidence interval on accuracy, so paired tests are needed to compare configurations. The data is CC-BY-NC-4.0 (per its Hugging Face release) and is not redistributed here.
 
@@ -76,11 +76,11 @@ decision is made and updated when measurements arrive.
 
 **Alternatives.**
 - PyMuPDF: fast and table-aware, but AGPL-licensed, which is a real constraint for a product.
-- pdfplumber: good table geometry, but slow at about 55k pages.
+- pdfplumber: good table geometry, but slow at about 53k pages.
 - pypdf: slower, with weaker layout handling.
 - Vision models or layout-aware parsers: possibly better on tables, but cost and latency are much higher.
 
-**Validated (2026-11-28).** `python -m finrag.evals.check_financebench_pages` compares each of the 189 evidence snippets with every extracted page of its filing:
+**Validated (2026-11-28).** `python -m finrag.evals.check_financebench_pages` ([`page_check.json`](../evals/results/financebench/page_check.json)) compares each of the 189 evidence snippets with every extracted page of its filing:
 - All 189 match best on the labelled page, so FinanceBench page numbers are **0-based** and line up with our page indices.
 - 8 of them have word overlap below 80% even on the correct page. FinanceBench's own snippet text is missing spaces ("cashandcashequivalents"), so the gap is in the gold text, not our extraction.
 
@@ -92,7 +92,7 @@ Error analysis will show whether table extraction is a significant failure sourc
 
 **Decision.** Store normalized embeddings in a numpy array and score every chunk with one matrix product. Filters are boolean masks.
 
-**Why.** The FinanceBench index has about 10^5 chunks × 768 dimensions (about 0.3 GB as float32). An exact search over all of it takes milliseconds on a CPU. Approximate (ANN) indexes such as HNSW trade recall for speed, which is the wrong trade when the goal is to measure retrieval quality, and a vector database adds a service to run.
+**Why.** The FinanceBench index has 135,542 chunks × 768 dimensions (about 416 MB as float32). An exact search over all of it takes milliseconds on a CPU. Approximate (ANN) indexes such as HNSW trade recall for speed, which is the wrong trade when the goal is to measure retrieval quality, and a vector database adds a service to run.
 
 **Revisit when** the corpus grows past roughly 10^6–10^7 chunks, or when serving needs concurrent writes or replication. At that point, use Qdrant or pgvector with HNSW, and measure ANN recall against this exact search.
 
@@ -102,7 +102,7 @@ Error analysis will show whether table extraction is a significant failure sourc
 
 **Decision.** Split the 150 questions deterministically by a hash of each question ID, stratified by question type. That gives 51 dev questions (17 per type) and 99 test questions. Tuning (chunk size, k, fusion weights, prompts) uses dev only, and reported numbers use test only.
 
-**Why.** Choosing settings on the questions you report on overstates performance. The cost is a smaller test set, with a 95% CI of roughly ±10 percentage points on accuracy, so configuration comparisons use paired tests on the same questions.
+**Why.** Choosing settings on the questions you report on overstates performance. The cost is a smaller test set, with a 95% CI of roughly ±10 percentage points on accuracy near 50% (about ±6 near 90%), so configuration comparisons use paired tests on the same questions.
 
 ---
 
@@ -122,6 +122,8 @@ Error analysis will show whether table extraction is a significant failure sourc
 **Self-checks.** A run fails instead of reporting if any question gets no results or if the index lacks a needed filing. Each result records which components actually executed.
 
 **Fair chunk comparison.** Retrieval quality is reported both at k chunks and within a fixed word budget. Larger chunks cover more text per slot, so at equal k they look better for a reason that costs the generator context space.
+
+**Tests.** The project's own code runs for real in tests. Replacements are kept to I/O boundaries: the model client, index loading and file locations. A few tests patch a module function that does I/O (`pipeline.get_index`, `store.load_corpus`) rather than inject it; that is recorded here instead of refactored. Every committed answer summary is recomputed from its committed rows in CI (`tests/test_committed_results.py`).
 
 ---
 
@@ -309,7 +311,7 @@ So with a 4,000-word context, a reranker can add at most about 4 points, and it 
 
 ---
 
-## D-018 Answer generation and the LLM judge (dev results pending judge validation)
+## D-018 Answer generation and the LLM judge
 
 **Generation.**
 - **Model:** `gemini-3.8-flash` at temperature 0.
@@ -329,10 +331,10 @@ So with a 4,000-word context, a reranker can add at most about 4 points, and it 
 | Retrieval, 2,000 words | 0.88 | 0.06 | 0.88 |
 | Retrieval, 4,000 words | 0.92 | 0.04 | 0.92 |
 
-These numbers are **provisional.** Round-1 judge validation is cross-model agreement only (κ = 0.94, D-019). Further judge validation comes from exact numeric scores on the EDGAR set rather than human labels (D-024), and two gold answers are disputed (D-019).
+The judge is validated by cross-model agreement (κ = 0.94, D-019) and by exact numeric scores on the EDGAR set, where it agrees on 96 of 96 answers (D-024). Three gold answers are disputed (D-019, D-029); raw accuracy is the headline.
 
 **Closed-book is high (0.59).** Closed-book answers quote exact figures (for example General Mills FY2020 free cash flow of $3,215.2M). Either the model knows widely published financials, or FinanceBench (public since late 2023) is in its training data. FinanceBench alone can't separate the two.
-- **Control:** the EDGAR set (D-021) leans on FY2025–26 filings. These are likely newer than the generator's training data, but its cutoff isn't published, so results will be split by filing date rather than assumed. If closed-book falls on the newest filings while retrieval holds, retrieval's value is not an artifact of contamination.
+- **Control:** the EDGAR set (D-021) uses fiscal 2023–26 filings, filed January 2024 to March 2026. These are likely newer than the generator's training data, but its cutoff isn't published, so results will be split by filing date rather than assumed. If closed-book falls on the newest filings while retrieval holds, retrieval's value is not an artifact of contamination.
 - **A related limitation:** closed-book answers reflect the model's present knowledge, while gold answers reflect the filing's date. For "does 3M maintain a stable dividend?", the model cited a 2024 cut against a gold answer written from the 2023 filing.
 
 **Provenance.** The GCP project was suspended before this run finished, but every answer was already cached. The results were rebuilt with `--offline`, which serves only cached responses. One of 204 answers had no cached verdict and is reported as unjudged.
@@ -343,7 +345,7 @@ These numbers are **provisional.** Round-1 judge validation is cross-model agree
 
 ## D-019 Judge validation, round 1: cross-model agreement; gold disputes logged
 
-**What was measured.** 52 dev answers, sampled blind and stratified by judge verdict (19 correct, 17 incorrect, 16 declined), were labelled by `gemini-4-neon` (high reasoning). The author reviewed every label and note. **These are not independent human labels**, and the result is recorded as cross-model agreement (`evals/results/judge_validation/summary.json`, field `labeler`).
+**What was measured.** 52 dev answers, sampled blind and stratified by judge verdict (19 correct, 17 incorrect, 16 declined), were labelled by `gemini-4-neon` (high reasoning). The author read every label and note for obvious errors, without relabelling. **These are not independent human labels**, and the result is recorded as cross-model agreement (`evals/results/judge_validation/summary.json`, field `labeler`).
 
 **Result.**
 - Cohen's κ = 0.94 over three classes (0.92 for correct vs not).
@@ -357,13 +359,13 @@ These numbers are **provisional.** Round-1 judge validation is cross-model agree
 **What this does and doesn't show.**
 - It shows the judge is consistent with a second strong model on clear and borderline cases alike.
 - It does *not* rule out errors shared by both models. Both are Gemini, and models from the same family tend to share biases.
-- ~~Independent validation comes next: about 30 test-split answers labelled by hand and blind.~~ Dropped (D-024). Instead, once the EDGAR numeric runs exist, the judge will be checked automatically against exact numeric scores on every answer. Pending: those runs need the API.
+- ~~Independent validation comes next: about 30 test-split answers labelled by hand and blind.~~ Dropped (D-024). Instead the judge is checked automatically against exact numeric scores on every EDGAR numeric answer: 96 of 96 agree (D-024).
 
-**Gold disputes** (`evals/gold_disputes.csv`), found from the labelling notes and verified against the filings:
+**Gold disputes** (`evals/gold_disputes.csv`), found from the labelling notes. Each quotes the filing text that contradicts the gold, and a test checks every quote is on its listed page. A third, Boeing 00585, came later from the gold check (D-029):
 - `financebench_id_00283` (Pfizer, Upjohn separation cost). The filing says about $700M total, of which about 90% has been incurred, so about **$70M** remains. The gold's 77.78 (700/9) is an arithmetic error.
 - `financebench_id_00080` (PayPal working capital). The gold's $1.6B uses a non-standard definition that excludes cash and investments. The standard measure is $57,517M − $45,101M = **$12,416M**, and the yes/no conclusion is unchanged.
 
-Results will be reported **raw** (FinanceBench as published) and **adjusted** (affected answers re-judged against the corrected gold). The adjusted numbers need a few judge calls and wait until API access returns.
+Results will be reported **raw** (FinanceBench as published) and **adjusted** (affected answers re-judged against the corrected gold, `python -m finrag.evals.adjusted`). The script exists; its run is queued (D-028, D-030).
 
 ---
 
@@ -430,7 +432,7 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 **Gaps.**
 - 10-Qs are on disk but not yet in the corpus.
 - Narrative and unanswerable questions are still to come: model-drafted, and kept only after the author checks each against the filing (D-006). *Superseded by D-024: they are machine-verified instead.*
-- Nothing has run yet. The corpus needs embedding (about 0.6M words, cheap) once API access returns.
+- ~~Nothing has run yet.~~ Ran 2026-12-01 (D-022, D-024).
 
 ---
 
@@ -455,7 +457,7 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 
 **Unchanged results.** An offline re-run of the FinanceBench dev answers after these changes reproduces every committed answer and metric.
 
-**Still to do.** The runs need API access: embedding the 12 filings (about 0.6M words) and 96 generation and judge calls for the three settings.
+**Ran 2026-12-01.** Closed-book 5/32, oracle 32/32, retrieval 32/32; the judge agrees with the numeric score on 96 of 96 ([`DATA_AND_EVAL.md`](DATA_AND_EVAL.md)).
 
 ---
 
@@ -488,7 +490,7 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 
 ## D-024 The narrative set is machine-verified, and human labels are dropped
 
-**Decision.** No hand verification anywhere:
+**Decision.** No hand-labelled gold and no hand-verified questions. (The author still reads failures and disputes and writes up what they show; that is analysis, named as such, never a label the scores depend on.)
 - The 18 narrative, unanswerable and false-premise candidates (D-023) enter the eval only if they pass **mechanical checks** and a **review by a third model**. They are reported as *machine-verified*, separately from FinanceBench.
 - The planned hand labels for judge validation (D-019) are dropped. The judge will be checked against **exact numeric scores** instead, once the EDGAR numeric runs exist.
 
@@ -502,7 +504,7 @@ This supersedes the "a person checks it" part of D-006 for narrative items, and 
 **What still holds from D-006:** no gold answer comes from a model alone.
 - Numeric gold is SEC XBRL (D-021).
 - Narrative gold is quoted verbatim from the filing and checked mechanically.
-- The model review (pending) adds a second, independent check on top.
+- The model review adds a second, independent check on top.
 
 **Mechanical checks** (`python -m finrag.datasets.edgar_narrative`, no model) → [`narrative_check.json`](../evals/results/edgar/narrative_check.json):
 - Every quote is verbatim on one of its evidence pages.
@@ -525,7 +527,7 @@ This supersedes the "a person checks it" part of D-006 for narrative items, and 
 - The numeric check covers numeric questions only, so judge errors peculiar to narrative answers go unmeasured.
 
 **Narrative results (2026-12-01).** Closed-book 4/16, oracle 15/16, retrieval 16/16 ([`edgar_narrative_answers`](../evals/results/answers/edgar_narrative_answers/)). Two limits showed up, both in answers with no filing in context:
-- **The oracle is empty for 014 and 016.** An unanswerable question has no gold page, so its oracle run is closed-book. The oracle is a ceiling only for questions whose answer is on a page.
+- **The oracle is empty for 014 and 016.** An unanswerable question has no gold page, so its oracle run gets no excerpts and the generator falls back to the closed-book prompt (summaries count these rows as `no_context`). The oracle is a ceiling only for questions whose answer is on a page.
 - **The judge labels a wrong-reason decline inconsistently.** Three near-identical "that period hasn't happened yet" answers were labelled correct, incorrect and declined. Retrieval answers never took that form, so the retrieval result stands, but it is a judge error peculiar to narrative answers, the kind the numeric check can't see.
 - The reviewer, judge and generator are all Gemini models and may share blind spots.
 - Narrative results are reported as machine-verified, alongside FinanceBench's expert-written gold rather than in place of it.
@@ -534,7 +536,7 @@ This supersedes the "a person checks it" part of D-006 for narrative items, and 
 
 ## D-025 What the dev error analysis changes
 
-**Evidence.** Every miss in the four dev answer settings is tagged with a cause ([`docs/ERROR_ANALYSIS.md`](ERROR_ANALYSIS.md); `python -m finrag.evals.error_analysis fb_dev_answers`). In the main setting (RAG, 4,000 words), the 5 non-correct answers out of 51 are:
+**Evidence.** Every miss in the three dev settings that have documents (oracle and both retrieval budgets) is tagged with a cause; closed-book's misses are not ([`docs/ERROR_ANALYSIS.md`](ERROR_ANALYSIS.md); `python -m finrag.evals.error_analysis fb_dev_answers`). In the main setting (RAG, 4,000 words), the 5 non-correct answers out of 51 are:
 - 2 disputed gold answers
 - 1 retrieval miss on an abbreviation ("PPNE")
 - 1 fiscal-year naming mismatch (Ulta)
@@ -543,7 +545,7 @@ This supersedes the "a person checks it" part of D-006 for narrative items, and 
 There are no arithmetic, reasoning or invented-number errors. Closed-book is wrong on 27% of the questions it answers; RAG at 4,000 words on 4%, and both of those are the disputed gold.
 
 **Decisions.**
-1. **Adjusted accuracy:** re-judge the two disputed answers with corrected gold when the API returns, and report raw and adjusted accuracy together.
+1. **Adjusted accuracy:** re-judge the disputed answers (now three, D-029) with corrected gold, and report raw and adjusted accuracy together (`evals/adjusted.py`; run queued in D-030).
 2. **Two candidate arms, each kept only if it helps on dev and on the EDGAR set** (never tuned on test):
    - abbreviation expansion in the query (PPNE → PP&E, D&A, COGS, SG&A)
    - a generator note that a fiscal year may be named by the calendar year it ends in
@@ -563,7 +565,7 @@ There are no arithmetic, reasoning or invented-number errors. Closed-book is wro
 - **Fiscal-year note** (`fiscal_year_note`). One extra instruction for the generator: a question's "FY2023" may be the company's own fiscal 2023 or the year ending in calendar 2023. Prefer the company's naming, and use the other reading only when the excerpts don't cover the first, saying so. The prompt version is recorded as `answer-v1+fy-note`.
 
 **Which questions each arm touches,** counted offline before any run:
-- **Abbreviation expansion** changes 8 of 51 dev queries (PPNE among them) and 17 of 99 test queries. It changes none of the EDGAR questions, because their templates spell every term out. So the EDGAR set can't test this arm, and for it D-025's "dev and EDGAR" becomes dev only. A retrieval-only check ([`fb_dev_abbrev_retrieval`](../evals/configs/fb_dev_abbrev_retrieval.toml)) needs only query embeddings.
+- **Abbreviation expansion** changes 8 of 51 dev queries (PPNE among them) and 17 of 99 test queries ([`corpus_stats.json`](../evals/results/corpus_stats.json)). It changes none of the EDGAR questions, because their templates spell every term out. So the EDGAR set can't test this arm, and for it D-025's "dev and EDGAR" becomes dev only. A retrieval-only check ([`fb_dev_abbrev_retrieval`](../evals/configs/fb_dev_abbrev_retrieval.toml)) needs only query embeddings.
 - **The fiscal-year note** changes every prompt. On the EDGAR sets, it is a no-harm check: those questions use each company's own naming, and NVIDIA's fiscal year ends in January.
 
 **The keep rule,** written before any arm ran and applied by `python -m finrag.evals.compare`:
@@ -580,7 +582,7 @@ An arm that passes joins the final configuration, and the test split then confir
 
 **Cost.**
 - Two 51-question dev runs at about $1.2 each (generation plus judge, from committed estimates).
-- One 32-question EDGAR numeric run, plus the narrative run once its candidates are reviewed.
+- One 32-question EDGAR numeric run and one 16-question narrative run.
 - 51 query embeddings for the retrieval check.
 
 **Status.** Built and unit-tested. Running it needs the API, in this order:
@@ -658,9 +660,11 @@ Live latency is dominated by generation and is not measured yet: it needs the AP
 | 4 | Arms (D-026): abbreviation retrieval check, `fb_dev_arms`, the EDGAR arm runs, then `compare` | about 300 | about $4 |
 | 5 | `fb_test_answers`: the test split's one run (99 questions × 4 settings, D-016) | about 800 | about $6 |
 | 6 | `fb_dev_long_context` (1 run) and `fb_dev_thinking` (2 runs), 51 questions each | about 300 with judging | about $10 |
-| 7 | Re-judge the unjudged dev answer, and the disputed gold answers with corrected gold (a small script, still to write) | 3 | < $0.1 |
+| 7 | Re-judge the unjudged dev answer, and every answer to a disputed gold question with corrected gold (`evals/adjusted.py`, written 2026-12-01) | about 15 | < $0.1 |
 
 The total is about $24 at these estimates, out of roughly $210 in credits that expire 2026-12-23.
+
+*Revised by D-030 (2026-12-01): row 6 now runs before row 5, so every dev decision is made before the test split is seen, and row 5 adds a long-context run on test (about $15–20 more).*
 
 **Order rationale.**
 - EDGAR first: its runs check the judge against exact XBRL scores (D-022, D-024), and the arms' no-harm check needs them.
@@ -703,3 +707,41 @@ Both fixes have tests. Answers cached before each failure were reused on restart
 - **00585 is now the third dispute** in `gold_disputes.csv`, with the filing quote. It won't move dev accuracy, since our answer is already judged correct; it records a gold error the miss-only review could not find. A test checks that every dispute's quote is on its listed page.
 
 **Run notes.** One reply came back empty and stopped the first pass after 98 verdicts. Empty replies are never cached, so no bad verdict was stored. A later pass hit HTTP 429 on the review model at 2 concurrent requests and finished at 1. All 150 verdicts are cached, and `--offline` rebuilds the report for free.
+
+---
+
+## D-030 An end-to-end review before the test run: fixes, a new run order, and what v2 won't do
+
+**Context.** On 2026-12-01, with retrieval final and the dev, EDGAR and gold-check runs committed, the code, the docs against every result file, the repo and the progress against the original plan were all reviewed. Every headline number matched its result file. What didn't hold up is below.
+
+**Fixed before any further paid run.** Each would have hit the long-context or test runs:
+- **A cut-off reply was cached like a good one.** Only empty replies were kept out of the cache, so a reply stopped at MAX_TOKENS mid-JSON would replay on every re-run: a judge error that could never clear, or a broken answer served as normal. Now only replies that finish with STOP are cached.
+- **One failing question discarded the whole run.** Rows were written only after every question finished, so a single 400 (likely on a whole-filing prompt) or an offline cache miss lost every answer. A failure is now an `error` row, counted in the summary, and a re-run reuses every cached reply.
+- **Smaller ones:** the oracle crashed on a gold page past the parsed end; repeats of a run overwrote each other's results; generation cost left out unjudged answers; a failed question could silently drop the comparison's exact-numeric veto (now any failed question makes the keep decision `incomplete` until it is re-run, caught by the pre-push review); embedding batches that finished after a failed one were paid for but not cached.
+- **New in the summaries:** `no_context` (rows that ran with the closed-book prompt, such as the two EDGAR oracle questions with no evidence page), and generation latency p50/p95, so long context can be compared with retrieval on time as well as cost and accuracy.
+
+Every committed summary was rebuilt offline from the cache: every rate and interval is unchanged. A CI test now recomputes each committed summary from its rows.
+
+**Run order changed: every dev run before the one test run.** D-028 had long context and the thinking budget after the test run, which meant neither could change the configuration the test split confirms. The order is now:
+1. The arms and their comparison (D-026), unchanged.
+2. **Thinking budget** on dev (`fb_dev_thinking`), with this rule written before it runs, from D-010: `rag_w4000_think0` replaces the default budget only if its paired 95% interval on correct includes zero, it loses no more questions than it wins, and its generation costs less. `rag_w4000_think8k` replaces it only if its interval excludes zero in its favour, since it costs more.
+3. **Long context** on dev (`fb_dev_long_context`), descriptive only.
+4. The test configuration is frozen: kept arms and the thinking choice go into `fb_test_answers.toml`, which is committed before the run.
+5. `fb_test_answers`, once, now **with a long-context run** (99 questions, roughly $16–26 for all five settings), so "why retrieval at all?" is answered on test, not just on 51 dev questions.
+6. The unjudged dev answer, then adjusted accuracy for dev and test.
+
+**What the original plan promised that v2 won't do.**
+
+| Item | Decision | Why |
+|---|---|---|
+| A second generator tier (Pro) | Not run | Flash gets 0.92 on dev against an oracle of 0.94, and the dev misses are gold, retrieval and naming issues, not generation. A stronger generator has little to fix. |
+| Separate repeat runs | Not run | Each arm run regenerates the questions its arm doesn't touch; flips on those are the run-to-run noise (D-026). |
+| Agentic search, query rewriting / HyDE | Not run | Dev error analysis found one retrieval miss (an abbreviation, which has its own arm) and no generation errors (D-025). |
+| A second embedding model | Not run | Retrieval was fixed when the test split was scored (D-016). Changing it now would mean tuning on test. |
+| Managed RAG service baseline | Not run | Build-vs-buy will be argued in PRODUCT.md from cost and control, not measured. |
+| Human-labelled judge validation | Replaced | Cross-model agreement plus exact XBRL scores (D-024). |
+
+**Known limits, recorded rather than fixed** (retrieval is frozen):
+- The router reads any 19xx/20xx number as a year and the latest wins ("notes due 2030"), and its year window only looks forward. Both are pinned by tests in `tests/test_route.py`.
+- An index directory is written in place, not atomically, and its key has no parser or chunker version. A crash mid-build, or a parser change without a new config, would reuse a stale index.
+- The API is a local demo. It now caps live model calls at `max_concurrency`, flags unparsed replies and maps timeouts to 504. Several instances sharing one SQLite cache file are not supported.
