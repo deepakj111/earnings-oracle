@@ -634,3 +634,30 @@ Live latency is dominated by generation and is not measured yet: it needs the AP
 - The live override (`compose.live.yaml`) renders the right environment and credential mount, but hasn't been run: it calls Vertex AI.
 
 **A second fix from running it.** uvicorn sets up only its own loggers, so the API's per-request line (lengths and timings, never the question) was silently dropped. The API now attaches a handler at startup, and a test checks that the line is written without the question text.
+
+---
+
+## D-028 Resuming Vertex AI calls after the reinstatement: throttled, in a fixed order
+
+**Context.** Google suspended the project on 2026-11-29 with no specifics and reinstated it on 2026-11-30, after an appeal. The likely trigger was a new account's burst of about 210k embedding requests, sent 4 at a time. That is unconfirmed.
+
+**Decision.**
+- **One setting caps concurrency.** `max_concurrency` (`FINRAG_MAX_CONCURRENCY`, default 2) bounds embedding batches in flight and the questions the answer runner handles at once. Both were hard-coded at 4.
+- **Everything already cached stays free.** Only cache misses reach the API.
+- **The queue runs in this order,** so the runs that unblock the most come first. Estimates are deliberately high, from list prices and the committed run summaries; the GCP billing report is the real number.
+
+| # | Run | Calls | Estimate |
+|---|---|---|---|
+| 1 | `pytest -m live`: one call per model | 2 | < $0.01 |
+| 2 | EDGAR index (3,157 chunks), then `edgar_numeric_answers` (32 questions × 3 settings) | embeddings + about 200 | about $1.5 |
+| 3 | `review_candidates`, then `edgar_narrative_answers` (18 candidates; whatever passes × 3 settings) | about 70 | about $2 |
+| 4 | Arms (D-026): abbreviation retrieval check, `fb_dev_arms`, the EDGAR arm runs, then `compare` | about 300 | about $4 |
+| 5 | `fb_test_answers`: the test split's one run (99 questions × 4 settings, D-016) | about 800 | about $6 |
+| 6 | `fb_dev_long_context` (1 run) and `fb_dev_thinking` (2 runs), 51 questions each | about 300 with judging | about $10 |
+| 7 | Re-judge the unjudged dev answer, and the two disputed gold answers with corrected gold (a small script, still to write) | 3 | < $0.1 |
+
+The total is about $24 at these estimates, out of roughly $210 in credits that expire 2026-12-23.
+
+**Order rationale.**
+- EDGAR first: its runs check the judge against exact XBRL scores (D-022, D-024), and the arms' no-harm check needs them.
+- The test split runs once, after the arms are decided, so the final configuration is fixed before test is seen.

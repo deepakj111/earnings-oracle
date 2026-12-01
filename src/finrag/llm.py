@@ -159,14 +159,15 @@ class LLM:
         dim: int | None = None,
         max_batch_texts: int = 250,
         max_batch_tokens: int = 18_000,
-        workers: int = 4,
+        workers: int | None = None,
     ) -> list[list[float]]:
         """Embed texts, caching each one individually.
 
         Requests are packed up to Vertex's per-request limits (250 texts,
         20k tokens; tokens estimated conservatively from characters) and sent
-        a few at a time. Per-text caching means re-indexing after a chunking
-        change only pays for chunks whose text actually changed.
+        `workers` at a time (default: settings.max_concurrency). Per-text caching
+        means re-indexing after a chunking change only pays for chunks whose text
+        actually changed.
         """
         vectors: list[list[float] | None] = [None] * len(texts)
         keys = [
@@ -217,7 +218,7 @@ class LLM:
             )
             return batch, [list(e.values) for e in response.embeddings]
 
-        with ThreadPoolExecutor(max_workers=workers) as pool:
+        with ThreadPoolExecutor(max_workers=workers or get_settings().max_concurrency) as pool:
             for batch, batch_vectors in pool.map(run, batches):
                 for i, vector in zip(batch, batch_vectors, strict=True):
                     vectors[i] = vector

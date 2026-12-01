@@ -156,3 +156,22 @@ def test_cached_calls_never_create_a_client(
     monkeypatch.setattr(fresh, "_client_for", no_client)
     assert fresh.generate("q", model="m").cached
     assert fresh.embed(["a"], model="e", task_type="RETRIEVAL_QUERY") == [[1.0, 1.0]]
+
+
+def test_embedding_concurrency_defaults_to_the_setting(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import finrag.llm as llm_module
+
+    seen: list[int] = []
+    real = llm_module.ThreadPoolExecutor
+
+    def recording(max_workers: int) -> Any:
+        seen.append(max_workers)
+        return real(max_workers=max_workers)
+
+    monkeypatch.setattr(llm_module, "ThreadPoolExecutor", recording)
+    llm, _ = make_llm(tmp_path)
+    llm.embed(["a"], model="e", task_type="RETRIEVAL_QUERY")
+    llm.embed(["b"], model="e", task_type="RETRIEVAL_QUERY", workers=1)
+    assert seen == [get_settings().max_concurrency, 1] and seen[0] == 2
