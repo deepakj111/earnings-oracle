@@ -18,4 +18,4 @@ USER app
 ENV PATH="/app/.venv/bin:$PATH" \
     STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
 EXPOSE 8000 8501
-CMD ["uvicorn", "finrag.api:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "filing_analyst.api:app", "--host", "0.0.0.0", "--port", "8000"]

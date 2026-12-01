@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from finrag.datasets.financebench import (
+from filing_analyst.datasets.financebench import (
     DOCUMENTS_FILE,
     QUESTIONS_FILE,
     git_blob_sha,

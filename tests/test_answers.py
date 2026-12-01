@@ -10,11 +10,11 @@ from typing import Any
 
 import pytest
 
-from finrag import pipeline
-from finrag.evals import answers
-from finrag.evals.answers import counts_as_correct, evaluate_safely, output_dir, summarize
-from finrag.ingest.chunk import Chunk
-from finrag.pipeline import within_budget
+from filing_analyst import pipeline
+from filing_analyst.evals import answers
+from filing_analyst.evals.answers import counts_as_correct, evaluate_safely, output_dir, summarize
+from filing_analyst.ingest.chunk import Chunk
+from filing_analyst.pipeline import within_budget
 
 
 def chunk(n_words: int, name: str = "c") -> Chunk:
@@ -155,7 +155,7 @@ def test_failed_questions_are_counted_not_scored() -> None:
 
 
 def test_one_failing_question_does_not_stop_the_run(monkeypatch: pytest.MonkeyPatch) -> None:
-    from finrag.datasets.financebench import Question
+    from filing_analyst.datasets.financebench import Question
 
     def evaluate(q: Question, **kwargs: Any) -> dict[str, Any]:
         if q.id == "bad":
@@ -180,6 +180,14 @@ def test_summary_reports_no_context_rows_and_latency() -> None:
     assert "generation_latency_s" not in summarize([row("correct")], "m", "j")
 
 
+def test_summary_counts_cut_off_replies_only_when_there_are_some() -> None:
+    rows = [row("correct", finish_reason="MAX_TOKENS"), row("declined", finish_reason="MAX_TOKENS"),
+            row("correct", finish_reason="STOP")]  # fmt: skip
+    out = summarize(rows, "m", "j")
+    assert out["cut_off"] == {"n": 2, "judged_correct": 1}
+    assert "cut_off" not in summarize([row("correct", finish_reason="STOP")], "m", "j")
+
+
 def test_repeats_write_to_their_own_directory() -> None:
     assert output_dir("cfg", {"name": "rag"}).parts[-2:] == ("cfg", "rag")
     assert output_dir("cfg", {"name": "rag", "repeat": 1}).name == "rag_r1"
@@ -187,7 +195,7 @@ def test_repeats_write_to_their_own_directory() -> None:
 
 
 def test_oracle_skips_a_gold_page_past_the_end() -> None:
-    from finrag.datasets.financebench import Evidence, Question
+    from filing_analyst.datasets.financebench import Evidence, Question
 
     builder = answers.ContextBuilder.__new__(answers.ContextBuilder)
     builder.companies = {"D": "C"}

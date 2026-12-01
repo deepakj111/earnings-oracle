@@ -1,0 +1,45 @@
+{
+  "arm": "think8k",
+  "pairs": {
+    "fb_dev_arms/rag_w4000_abbrev:fb_dev_thinking/rag_w4000_abbrev_think8k": {
+      "paired": 51,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.9412,
+        "arm": 0.9608,
+        "diff": 0.0196,
+        "diff_ci95": [
+          0.0,
+          0.0588
+        ],
+        "wins": 1,
+        "losses": 0,
+        "mcnemar_p": 1.0,
+        "touched": {
+          "n": 51,
+          "wins": 1,
+          "losses": 0,
+          "win_ids": [
+            "financebench_id_00585"
+          ],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        }
+      }
+    }
+  },
+  "decision": {
+    "touched_wins": 1,
+    "touched_losses": 0,
+    "numeric_losses": 0,
+    "keep": true,
+    "rule": "touched wins > touched losses, pooled; no loss under the exact numeric scorer"
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "arm": "fy_note",
+  "pairs": {
+    "fb_dev_answers/rag_w4000:fb_dev_arms/rag_w4000_fy_note": {
+      "paired": 50,
+      "unjudged_or_failed": 1,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.92,
+        "arm": 0.94,
+        "diff": 0.02,
+        "diff_ci95": [
+          0.0,
+          0.06
+        ],
+        "wins": 1,
+        "losses": 0,
+        "mcnemar_p": 1.0,
+        "touched": {
+          "n": 50,
+          "wins": 1,
+          "losses": 0,
+          "win_ids": [
+            "financebench_id_00080"
+          ],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        }
+      }
+    },
+    "edgar_numeric_answers/rag_w4000:edgar_numeric_arms/rag_w4000_fy_note": {
+      "paired": 32,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 1.0,
+        "arm": 1.0,
+        "diff": 0.0,
+        "diff_ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "mcnemar_p": 1.0,
+        "touched": {
+          "n": 32,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        }
+      },
+      "numeric_correct": {
+        "baseline": 1.0,
+        "arm": 1.0,
+        "diff": 0.0,
+        "diff_ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "mcnemar_p": 1.0,
+        "touched": {
+          "n": 32,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "missing": 0
+      }
+    },
+    "edgar_narrative_answers/rag_w4000:edgar_narrative_arms/rag_w4000_fy_note": {
+      "paired": 16,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 1.0,
+        "arm": 1.0,
+        "diff": 0.0,
+        "diff_ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "mcnemar_p": 1.0,
+        "touched": {
+          "n": 16,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        }
+      }
+    }
+  },
+  "decision": {
+    "touched_wins": 1,
+    "touched_losses": 0,
+    "numeric_losses": 0,
+    "keep": true,
+    "rule": "touched wins > touched losses, pooled; no loss under the exact numeric scorer"
+  }
+}

@@ -4,7 +4,7 @@
 #   open http://localhost:8501
 #
 # Replay mode answers from the response cache only, here the dev answers the
-# eval produced (FINRAG_API_NAMESPACE), so the example questions work offline.
+# eval produced (FILING_ANALYST_API_NAMESPACE), so the example questions work offline.
 # For live answers from Vertex AI, add the override file, which mounts your
 # gcloud application-default credentials:
 #
@@ -14,13 +14,13 @@
 services:
   api:
     build: .
-    image: earnings-oracle:local
+    image: filing-analyst:local
     ports:
       - "127.0.0.1:8000:8000"
     environment:
-      FINRAG_API_SCOPE: ${FINRAG_API_SCOPE:-all_docs}
-      FINRAG_API_OFFLINE: "true"
-      FINRAG_API_NAMESPACE: ${FINRAG_API_NAMESPACE:-answers:fb_dev_answers:rag_w4000:r0}
+      FILING_ANALYST_API_SCOPE: ${FILING_ANALYST_API_SCOPE:-all_docs}
+      FILING_ANALYST_API_OFFLINE: "true"
+      FILING_ANALYST_API_NAMESPACE: ${FILING_ANALYST_API_NAMESPACE:-answers:fb_dev_arms:rag_w4000_abbrev:r0}
     volumes:
       - ./data:/app/data  # read-write: the response cache is a SQLite file
     healthcheck:
@@ -31,13 +31,13 @@ services:
       start_period: 90s  # loading the 358-filing index took 18.8 s locally (D-027)
 
   ui:
-    image: earnings-oracle:local
-    command: ["streamlit", "run", "src/finrag/ui.py", "--server.address=0.0.0.0",
+    image: filing-analyst:local
+    command: ["streamlit", "run", "src/filing_analyst/ui.py", "--server.address=0.0.0.0",
               "--server.port=8501", "--server.headless=true"]
     ports:
       - "127.0.0.1:8501:8501"
     environment:
-      FINRAG_API_URL: http://api:8000
+      FILING_ANALYST_API_URL: http://api:8000
     depends_on:
       api:
         condition: service_healthy

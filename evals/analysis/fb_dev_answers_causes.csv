@@ -12,4 +12,3 @@ financebench_id_00606,rag_w2000,fiscal_year_convention,Same as oracle: declined 
 financebench_id_00606,rag_w4000,fiscal_year_convention,Same as oracle: declined because the filing labels that year fiscal 2022.
 financebench_id_00460,rag_w2000,ambiguous_question,'Best Buy stores' read as Best Buy-branded stores (930 to 907); the gold uses all domestic stores (982 to 969). Correct under the other reading.
 financebench_id_03620,rag_w2000,context_budget,"The income statement (operating income) did not fit in 2,000 words; declined. Correct at 4,000 words."
-financebench_id_00839,rag_w4000,unjudged,No cached judge verdict (the run was rebuilt offline); the answer matches the gold.

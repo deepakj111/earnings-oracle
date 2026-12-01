@@ -1,6 +1,6 @@
 """EDGAR inline-XBRL HTML: pages, paragraphs, tables and hidden XBRL metadata."""
 
-from finrag.ingest.html import clean_row, parse_html
+from filing_analyst.ingest.html import clean_row, parse_html
 
 FILING = """<?xml version='1.0' encoding='ASCII'?>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:ix="http://www.xbrl.org/2013/inlineXBRL">

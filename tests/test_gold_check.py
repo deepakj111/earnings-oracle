@@ -9,10 +9,10 @@ from typing import Any
 
 import pytest
 
-from finrag.cache import ResponseCache
-from finrag.datasets.financebench import Evidence, Question
-from finrag.evals.gold_check import build_prompt, check, evidence_text, parse, summarize
-from finrag.llm import LLM
+from filing_analyst.cache import ResponseCache
+from filing_analyst.datasets.financebench import Evidence, Question
+from filing_analyst.evals.gold_check import build_prompt, check, evidence_text, parse, summarize
+from filing_analyst.llm import LLM
 
 
 def question(qid: str = "q1", qtype: str = "metrics-generated") -> Question:

@@ -41,7 +41,7 @@ def stub(monkeypatch: pytest.MonkeyPatch, status: int, body: dict[str, Any]) -> 
 
 def test_page_shows_the_answer_and_cited_pages(monkeypatch: pytest.MonkeyPatch) -> None:
     asked = stub(monkeypatch, 200, ANSWER)
-    at = AppTest.from_file("../src/finrag/ui.py").run()
+    at = AppTest.from_file("../src/filing_analyst/ui.py").run()
     assert "358 filings" in at.sidebar.success[0].value
     assert at.sidebar.info  # replay mode is shown
     at.text_area[0].input("What was 3M's FY2018 capex?").run()
@@ -54,7 +54,7 @@ def test_page_shows_the_answer_and_cited_pages(monkeypatch: pytest.MonkeyPatch) 
 
 def test_page_flags_partial_answers_and_shows_api_errors(monkeypatch: pytest.MonkeyPatch) -> None:
     stub(monkeypatch, 200, {**ANSWER, "answerable": False, "citations": []})
-    at = AppTest.from_file("../src/finrag/ui.py").run()
+    at = AppTest.from_file("../src/filing_analyst/ui.py").run()
     at.text_area[0].input("What was 3M's FY2031 capex?").run()
     at.button[0].click().run()
     assert at.warning and not at.expander

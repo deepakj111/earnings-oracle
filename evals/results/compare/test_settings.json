@@ -1,0 +1,151 @@
+{
+  "arm": "test_settings",
+  "pairs": {
+    "fb_test_answers/rag_w4000:fb_test_answers/closed_book": {
+      "paired": 99,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.9091,
+        "arm": 0.5253,
+        "diff": -0.3838,
+        "diff_ci95": [
+          -0.4848,
+          -0.2828
+        ],
+        "wins": 2,
+        "losses": 40,
+        "mcnemar_p": 0.0,
+        "win_ids": [
+          "financebench_id_00521",
+          "financebench_id_02119"
+        ],
+        "loss_ids": [
+          "financebench_id_00005",
+          "financebench_id_00070",
+          "financebench_id_00216",
+          "financebench_id_00288",
+          "financebench_id_00407",
+          "financebench_id_00494",
+          "financebench_id_00540",
+          "financebench_id_00603",
+          "financebench_id_00669",
+          "financebench_id_00678",
+          "financebench_id_00705",
+          "financebench_id_00711",
+          "financebench_id_00724",
+          "financebench_id_00757",
+          "financebench_id_00799",
+          "financebench_id_00807",
+          "financebench_id_00822",
+          "financebench_id_00859",
+          "financebench_id_00882",
+          "financebench_id_01328",
+          "financebench_id_01865",
+          "financebench_id_01902",
+          "financebench_id_01930",
+          "financebench_id_01935",
+          "financebench_id_01936",
+          "financebench_id_02024",
+          "financebench_id_02981",
+          "financebench_id_03031",
+          "financebench_id_03069",
+          "financebench_id_03838",
+          "financebench_id_03849",
+          "financebench_id_03882",
+          "financebench_id_04103",
+          "financebench_id_04481",
+          "financebench_id_04660",
+          "financebench_id_05718",
+          "financebench_id_05915",
+          "financebench_id_07966",
+          "financebench_id_10130",
+          "financebench_id_10499"
+        ]
+      }
+    },
+    "fb_test_answers/rag_w4000:fb_test_answers/oracle": {
+      "paired": 99,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.9091,
+        "arm": 0.9091,
+        "diff": 0.0,
+        "diff_ci95": [
+          -0.0505,
+          0.0505
+        ],
+        "wins": 3,
+        "losses": 3,
+        "mcnemar_p": 1.0,
+        "win_ids": [
+          "financebench_id_00521",
+          "financebench_id_00651",
+          "financebench_id_02416"
+        ],
+        "loss_ids": [
+          "financebench_id_00603",
+          "financebench_id_00799",
+          "financebench_id_00807"
+        ]
+      }
+    },
+    "fb_test_answers/rag_w4000:fb_test_answers/rag_w2000": {
+      "paired": 99,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.9091,
+        "arm": 0.8384,
+        "diff": -0.0707,
+        "diff_ci95": [
+          -0.1212,
+          -0.0202
+        ],
+        "wins": 0,
+        "losses": 7,
+        "mcnemar_p": 0.0156,
+        "win_ids": [],
+        "loss_ids": [
+          "financebench_id_00603",
+          "financebench_id_00711",
+          "financebench_id_00807",
+          "financebench_id_04103",
+          "financebench_id_06247",
+          "financebench_id_06655",
+          "financebench_id_10130"
+        ]
+      }
+    },
+    "fb_test_answers/rag_w4000:fb_test_answers/full_filing": {
+      "paired": 99,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.9091,
+        "arm": 0.9394,
+        "diff": 0.0303,
+        "diff_ci95": [
+          -0.0202,
+          0.0808
+        ],
+        "wins": 5,
+        "losses": 2,
+        "mcnemar_p": 0.4531,
+        "win_ids": [
+          "financebench_id_00521",
+          "financebench_id_00601",
+          "financebench_id_00651",
+          "financebench_id_02119",
+          "financebench_id_02416"
+        ],
+        "loss_ids": [
+          "financebench_id_00807",
+          "financebench_id_01328"
+        ]
+      }
+    }
+  },
+  "decision": null
+}

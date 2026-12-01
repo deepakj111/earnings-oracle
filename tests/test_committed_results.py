@@ -2,7 +2,7 @@
 
 This needs no API, cache or data, so it runs in CI. A change to the scoring code
 that would move a published number fails here until the results are rebuilt
-(`python -m finrag.evals.answers <config> --offline`) and the change is reviewed.
+(`python -m filing_analyst.evals.answers <config> --offline`) and the change is reviewed.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from finrag.evals.answers import RESULTS_DIR, summarize
+from filing_analyst.evals.answers import RESULTS_DIR, summarize
 
 RUNS = sorted(p.parent for p in RESULTS_DIR.glob("*/*/summary.json"))
 

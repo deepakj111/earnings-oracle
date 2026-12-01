@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from finrag.evals.adjusted import adjust_run
+from filing_analyst.evals.adjusted import adjust_run
 
 
 def row(i: str, label: str, qtype: str = "metrics-generated") -> dict[str, Any]:
@@ -46,9 +46,9 @@ def test_failed_rows_are_left_out_and_an_empty_run_has_no_mean() -> None:
 
 def test_every_dispute_quotes_its_listed_page() -> None:
     """Each filing quote (parts split by ' ... ') is on its 1-based page, when the PDFs are here."""
-    from finrag.datasets.financebench import default_dir, pdf_path
-    from finrag.evals.adjusted import load_disputes
-    from finrag.ingest.pdf import load_or_parse
+    from filing_analyst.datasets.financebench import default_dir, pdf_path
+    from filing_analyst.evals.adjusted import load_disputes
+    from filing_analyst.ingest.pdf import load_or_parse
 
     root = default_dir()
     disputes = load_disputes()

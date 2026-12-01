@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from finrag.cache import ResponseCache, request_key
+from filing_analyst.cache import ResponseCache, request_key
 
 
 def test_key_is_deterministic_and_order_independent() -> None:

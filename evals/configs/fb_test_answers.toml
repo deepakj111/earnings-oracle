@@ -1,7 +1,8 @@
 # End-to-end answers on the test split (99 questions), run once, after every dev
-# decision (D-016, D-030). The same four settings as fb_dev_answers so the tables line
-# up, plus the long-context baseline. Before the run, the retrieval settings get the
-# options of any arm that passed its keep rule and the chosen thinking budget (D-030).
+# decision (D-016, D-030). The same settings as fb_dev_answers so the tables line up,
+# plus the long-context baseline. Frozen on 2026-12-01 from the dev results: the
+# retrieval settings use abbreviation expansion, the one arm kept (D-026), and the
+# default thinking budget, which neither alternative beat (D-030).
 split = "test"
 
 [[run]]
@@ -16,11 +17,13 @@ context = "oracle"
 name = "rag_w2000"
 context = "retrieval"
 word_budget = 2000
+expand_abbreviations = true
 
 [[run]]
 name = "rag_w4000"
 context = "retrieval"
 word_budget = 4000
+expand_abbreviations = true
 
 [[run]]
 name = "full_filing"

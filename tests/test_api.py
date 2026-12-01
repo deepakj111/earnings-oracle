@@ -15,10 +15,10 @@ import pytest
 from fastapi.testclient import TestClient
 from google.genai import errors
 
-from finrag import api
-from finrag.generate.answer import Excerpt
-from finrag.llm import LLM, CacheMissError
-from finrag.pipeline import Pipeline, Retrieval
+from filing_analyst import api
+from filing_analyst.generate.answer import Excerpt
+from filing_analyst.llm import LLM, CacheMissError
+from filing_analyst.pipeline import Pipeline, Retrieval
 
 EXCERPTS = [
     Excerpt("3M_2018_10K", "3M", 59, "Purchases of property, plant and equipment (1,577)"),
@@ -146,7 +146,7 @@ def test_health_reports_the_loaded_corpus() -> None:
 
 
 def test_replay_check_compares_answer_pages_and_context() -> None:
-    from finrag.evals.api_replay import compare
+    from filing_analyst.evals.api_replay import compare
 
     row = {"answer": "A", "cited_pages": [["3M_2018_10K", 59]], "context_words": 10}
     body = {"answer": "A", "citations": [{"doc_name": "3M_2018_10K", "page": 60}],

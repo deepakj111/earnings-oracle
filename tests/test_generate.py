@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from finrag.evals.judge import judge
-from finrag.generate.answer import (
+from filing_analyst.evals.judge import judge
+from filing_analyst.generate.answer import (
     SYSTEM,
     SYSTEM_CLOSED_BOOK,
     Excerpt,
@@ -15,7 +15,7 @@ from finrag.generate.answer import (
     build_prompt,
     parse_answer,
 )
-from finrag.llm import LLM
+from filing_analyst.llm import LLM
 
 EXCERPTS = [
     Excerpt("3M_2018_10K", "3M", 59, "Purchases of property, plant and equipment (1,577)"),

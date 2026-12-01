@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 
-from finrag.datasets.edgar import Filing, footer_offsets, identify, revenue_pages
-from finrag.datasets.edgar_questions import build, margin, pages_with, pct_change, reported
-from finrag.ingest.pdf import Page
+from filing_analyst.datasets.edgar import Filing, footer_offsets, identify, revenue_pages
+from filing_analyst.datasets.edgar_questions import build, margin, pages_with, pct_change, reported
+from filing_analyst.ingest.pdf import Page
 
 FY26 = ("2025-01-27", "2026-01-25")
 FY25 = ("2024-01-29", "2025-01-26")
@@ -118,7 +118,7 @@ def test_revenue_check_uses_the_filing_s_own_year_and_accession() -> None:
 
 
 def test_annual_report_finds_the_10k_whose_own_year_matches() -> None:
-    from finrag.datasets.edgar import annual_report
+    from filing_analyst.datasets.edgar import annual_report
 
     assert annual_report(DATA, 2026) == ("A-26", date(2026, 2, 25))
     assert annual_report(DATA, 2025) == ("B-25", date(2025, 2, 26))  # not A-26's comparative
@@ -127,7 +127,7 @@ def test_annual_report_finds_the_10k_whose_own_year_matches() -> None:
 
 
 def test_primary_document_checks_the_form() -> None:
-    from finrag.datasets.edgar import primary_document
+    from filing_analyst.datasets.edgar import primary_document
 
     subs = {"filings": {"recent": {
         "accessionNumber": ["A-26", "Q-26"], "form": ["10-K", "10-Q"],

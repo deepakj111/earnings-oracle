@@ -1,15 +1,21 @@
-# Thinking-budget ablation on the main retrieval setting (4,000 words).
-# The model's default budget is the rag_w4000 run in fb_dev_answers.
+# Thinking-budget ablation on the final dev setup (D-030): retrieval at 4,000 words with
+# abbreviation expansion, the arm that passed (D-026). The default budget is
+# fb_dev_arms/rag_w4000_abbrev; compare each run against it with evals/compare.py.
+# Keep rule, written before running (D-030): think0 replaces the default only if its
+# paired 95% interval includes zero, it loses no more questions than it wins, and it
+# costs less; think8k only if its interval excludes zero in its favour.
 split = "dev"
 
 [[run]]
-name = "rag_w4000_think0"
+name = "rag_w4000_abbrev_think0"
 context = "retrieval"
 word_budget = 4000
+expand_abbreviations = true
 thinking_budget = 0
 
 [[run]]
-name = "rag_w4000_think8k"
+name = "rag_w4000_abbrev_think8k"
 context = "retrieval"
 word_budget = 4000
+expand_abbreviations = true
 thinking_budget = 8192

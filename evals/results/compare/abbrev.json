@@ -1,0 +1,49 @@
+{
+  "arm": "abbrev",
+  "pairs": {
+    "fb_dev_answers/rag_w4000:fb_dev_arms/rag_w4000_abbrev": {
+      "paired": 50,
+      "unjudged_or_failed": 1,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.92,
+        "arm": 0.94,
+        "diff": 0.02,
+        "diff_ci95": [
+          -0.04,
+          0.08
+        ],
+        "wins": 2,
+        "losses": 1,
+        "mcnemar_p": 1.0,
+        "touched": {
+          "n": 8,
+          "wins": 1,
+          "losses": 0,
+          "win_ids": [
+            "financebench_id_00302"
+          ],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 42,
+          "wins": 1,
+          "losses": 1,
+          "win_ids": [
+            "financebench_id_00080"
+          ],
+          "loss_ids": [
+            "financebench_id_00585"
+          ]
+        }
+      }
+    }
+  },
+  "decision": {
+    "touched_wins": 1,
+    "touched_losses": 0,
+    "numeric_losses": 0,
+    "keep": true,
+    "rule": "touched wins > touched losses, pooled; no loss under the exact numeric scorer"
+  }
+}

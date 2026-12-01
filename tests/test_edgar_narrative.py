@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from finrag.datasets.edgar_narrative import (
+from filing_analyst.datasets.edgar_narrative import (
     FIELDS,
     Candidate,
     as_question,
@@ -20,7 +20,7 @@ from finrag.datasets.edgar_narrative import (
     unsupported,
     verified_questions,
 )
-from finrag.evals.review_candidates import context, decide, review
+from filing_analyst.evals.review_candidates import context, decide, review
 
 PAGES = ["Cover", "We had approximately 42,000\nemployees in 38 countries.", "Risk factors"]
 
@@ -165,7 +165,7 @@ def test_a_candidate_edited_after_passing_loses_its_verdict(tmp_path: Path) -> N
 
 
 def test_evidence_matching_reads_edgar_pages_for_non_gold_pages(tmp_path: Path) -> None:
-    from finrag.evals.evidence import EvidenceMatcher
+    from filing_analyst.evals.evidence import EvidenceMatcher
 
     quote = (  # long enough (15+ distinct tokens) for snippet coverage, not just the gold page
         "As of the end of fiscal year 2026, we had approximately 42,000 employees in 38 "

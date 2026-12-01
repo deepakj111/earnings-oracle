@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Any
 
-from finrag.facts.companyfacts import annual_value, first_available
+from filing_analyst.facts.companyfacts import annual_value, first_available
 
 
 def entry(val: float, start: str | None, end: str, form: str, filed: str, fy: int) -> dict:
@@ -77,7 +77,7 @@ def test_missing_year_and_concept_fallback() -> None:
 
 
 def test_printed_finds_whole_numbers_at_either_scale() -> None:
-    from finrag.evals.check_companyfacts import printed
+    from filing_analyst.evals.check_companyfacts import printed
 
     assert printed(611_289e6, "Total revenues $ 611,289 $ 572,754") == "millions"
     assert printed(31_615_550e3, "Revenues $ 31,615,550") == "thousands"
@@ -87,7 +87,7 @@ def test_printed_finds_whole_numbers_at_either_scale() -> None:
 
 
 def test_v1_values_are_matched_to_the_year_they_really_belong_to() -> None:
-    from finrag.evals.check_companyfacts import explain_v1
+    from filing_analyst.evals.check_companyfacts import explain_v1
 
     def v1(value: float, fiscal_year: int) -> dict[str, Any]:
         return {

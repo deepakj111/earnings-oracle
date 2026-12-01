@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from finrag.evals.error_analysis import analyse, auto_tag
+from filing_analyst.evals.error_analysis import analyse, auto_tag, read_causes
 
 
 def row(qid: str, label: str, in_context: float = 1.0, cites: float = 1.0) -> dict[str, Any]:
@@ -54,3 +54,10 @@ def test_causes_for_correct_answers_are_rejected() -> None:
     stale = [*CAUSES, {"id": "q1", "run": "oracle", "cause": "gold_error", "explanation": ""}]
     with pytest.raises(SystemExit, match="q1:oracle"):
         analyse(RUNS, stale)
+
+
+def test_a_causes_row_with_an_unquoted_comma_is_rejected() -> None:
+    good = ["id,run,cause,explanation", 'a,rag,context_budget,"fits in 2,000 words"']
+    assert read_causes(good)[0]["explanation"] == "fits in 2,000 words"
+    with pytest.raises(SystemExit, match="quote the explanation"):
+        read_causes(["id,run,cause,explanation", "a,rag,context_budget,fits in 2,000 words"])

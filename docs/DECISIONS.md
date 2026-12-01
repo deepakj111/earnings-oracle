@@ -18,7 +18,7 @@ decision is made and updated when measurements arrive.
 
 ## D-002 Call Gemini through the google-genai SDK directly
 
-**Decision.** Use one thin wrapper (`finrag/llm.py`) over Google's `google-genai` SDK on Vertex AI.
+**Decision.** Use one thin wrapper (`filing_analyst/llm.py`) over Google's `google-genai` SDK on Vertex AI.
 
 **Why.** The project uses a single provider, so a multi-provider layer such as LiteLLM adds a large dependency and no benefit. The SDK reports token usage directly, including thinking tokens, which matters for cost accounting.
 
@@ -80,7 +80,7 @@ decision is made and updated when measurements arrive.
 - pypdf: slower, with weaker layout handling.
 - Vision models or layout-aware parsers: possibly better on tables, but cost and latency are much higher.
 
-**Validated (2026-11-28).** `python -m finrag.evals.check_financebench_pages` ([`page_check.json`](../evals/results/financebench/page_check.json)) compares each of the 189 evidence snippets with every extracted page of its filing:
+**Validated (2026-11-28).** `python -m filing_analyst.evals.check_financebench_pages` ([`page_check.json`](../evals/results/financebench/page_check.json)) compares each of the 189 evidence snippets with every extracted page of its filing:
 - All 189 match best on the labelled page, so FinanceBench page numbers are **0-based** and line up with our page indices.
 - 8 of them have word overlap below 80% even on the correct page. FinanceBench's own snippet text is missing spaces ("cashandcashequivalents"), so the gap is in the gold text, not our extraction.
 
@@ -291,6 +291,8 @@ These models were trained on MS MARCO web passages, which answer in sentences, n
 
 A fix would add the prior year when the question is forward-looking ("expected", "guidance", "outlook"). It is **not** applied, because changing the router after seeing test results would invalidate the test set. Candidate fixes will be validated on the EDGAR question set instead (machine-verified, D-024).
 
+**Answer run (2026-12-01).** The test split's one answer run, with the same retrieval setup plus abbreviation expansion, is in D-030: 0.91 [0.85, 0.96] correct at 4,000 words, the same as the oracle.
+
 ---
 
 ## D-017 No further reranker experiments before generation
@@ -365,7 +367,15 @@ The judge is validated by cross-model agreement (κ = 0.94, D-019) and by exact 
 - `financebench_id_00283` (Pfizer, Upjohn separation cost). The filing says about $700M total, of which about 90% has been incurred, so about **$70M** remains. The gold's 77.78 (700/9) is an arithmetic error.
 - `financebench_id_00080` (PayPal working capital). The gold's $1.6B uses a non-standard definition that excludes cash and investments. The standard measure is $57,517M − $45,101M = **$12,416M**, and the yes/no conclusion is unchanged.
 
-Results will be reported **raw** (FinanceBench as published) and **adjusted** (affected answers re-judged against the corrected gold, `python -m finrag.evals.adjusted`). The script exists; its run is queued (D-028, D-030).
+Results are reported **raw** (FinanceBench as published) and **adjusted** (affected answers re-judged against the corrected gold, `python -m filing_analyst.evals.adjusted`).
+
+**Result (2026-12-01):**
+- **Dev** ([`fb_dev_answers.json`](../evals/results/adjusted/fb_dev_answers.json)):
+  - retrieval at 4,000 words goes from 0.92 raw to 0.96 adjusted, as 00080 and 00283 turn correct;
+  - the oracle goes from 0.94 to 0.98;
+  - 2,000 words goes from 0.88 to 0.90;
+  - closed-book is unchanged.
+- **Test:** unchanged, since no dispute is a test question ([`fb_test_answers.json`](../evals/results/adjusted/fb_test_answers.json)).
 
 ---
 
@@ -378,7 +388,7 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 - **Flow items** (revenue, net income) keep only periods of 330–400 days, which excludes quarters and year-to-date figures.
 - **Among annual filings, the most recently filed value wins,** to pick up restatements.
 
-**Check** (`python -m finrag.evals.check_companyfacts`, output in [`evals/results/companyfacts/check.json`](../evals/results/companyfacts/check.json); no network calls).
+**Check** (`python -m filing_analyst.evals.check_companyfacts`, output in [`evals/results/companyfacts/check.json`](../evals/results/companyfacts/check.json); no network calls).
 - **Independent source.** Netflix and Walmart 10-Ks are among the FinanceBench PDFs. Each income statement prints revenue for its own fiscal year and the two before.
   - **17 filings** are checked: 8 Netflix 10-Ks (2015–2022, figures in thousands) and 9 Walmart 10-Ks (2015–2023, in millions).
   - That gives **51 (filing, fiscal year) checks**, covering **21 distinct annual revenue figures**: Netflix FY2013–2022 and Walmart FY2013–2023. Most years are checked in more than one filing.
@@ -404,7 +414,7 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 ## D-021 The EDGAR corpus and a numeric question set with gold from XBRL
 
 **Corpus.** 12 10-Ks from NVIDIA, Walmart, Netflix and UnitedHealth, covering FY2023–26 (three per company). They are SEC's primary HTML documents, kept in `data/edgar/filings`.
-- `python -m finrag.datasets.edgar fetch UNH 2024` downloads a 10-K: the accession comes from companyfacts, the file name from SEC's submissions index, and the result is checked against companyfacts. Eleven files came from v1's downloads. UnitedHealth's FY2024 10-K, which v1 never fetched, came from this command.
+- `python -m filing_analyst.datasets.edgar fetch UNH 2024` downloads a 10-K: the accession comes from companyfacts, the file name from SEC's submissions index, and the result is checked against companyfacts. Eleven files came from v1's downloads. UnitedHealth's FY2024 10-K, which v1 never fetched, came from this command.
 - `datasets/edgar.py` ties each file to its SEC accession number, fiscal year and period end, using companyfacts. Every fact there carries the accession, form and filing date of the filing that reported it.
 - Documents are named like FinanceBench's (`NVIDIA_2026_10K`), so the router, chunker, index and page-level metrics work unchanged.
 
@@ -416,7 +426,7 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 - **Hidden content is dropped:** the `ix:header` XBRL metadata and anything styled `display:none`.
 - **Standard-library parser only.** It tolerates malformed markup, never resolves external entities and adds no dependency.
 - **Check:** in all 12 filings, that year's companyfacts revenue (as reported in the filing itself) appears in the parsed text, on 2–6 pages each.
-- Both checks come from `python -m finrag.datasets.edgar`, written to [`evals/results/edgar/corpus_check.json`](../evals/results/edgar/corpus_check.json).
+- Both checks come from `python -m filing_analyst.datasets.edgar`, written to [`evals/results/edgar/corpus_check.json`](../evals/results/edgar/corpus_check.json).
 
 **Numeric questions** (`datasets/edgar_questions.py` → [`evals/datasets/edgar_numeric.jsonl`](../evals/datasets/edgar_numeric.jsonl)): 32 questions with no model involved in writing or answering them.
 - **Coverage.** For each company's latest 10-K: revenue, net income, diluted EPS, operating cash flow, revenue growth and operating margin. For the 10-K before it: revenue and net income.
@@ -441,13 +451,13 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 **Decision.** The EDGAR numeric set runs through the same answer runner, prompts, judge and metrics as FinanceBench. Only the corpus and the questions change: `dataset = "edgar_numeric"` in [`evals/configs/edgar_numeric_answers.toml`](../evals/configs/edgar_numeric_answers.toml) selects them.
 - **Corpus.** Retrieval uses its own index over the 12 EDGAR 10-Ks (scope `edgar`), with the same chunking, embeddings and company + fiscal-year routing.
   - Unlike FinanceBench, which is pinned to one dataset commit, the EDGAR corpus grows. So its index directory name includes a hash of the sorted (document, accession) list: adding or refetching a filing builds a new index instead of silently reusing one that lacks it. The router learned the names "NVIDIA" / "NVDA" / "Nvidia" and "UnitedHealth Group" / "UNH" / "UnitedHealth".
-- **Checks before any model call** (`python -m finrag.evals.check_edgar_questions` → [`evals/results/edgar/questions_check.json`](../evals/results/edgar/questions_check.json)):
+- **Checks before any model call** (`python -m filing_analyst.evals.check_edgar_questions` → [`evals/results/edgar/questions_check.json`](../evals/results/edgar/questions_check.json)):
   - Routing keeps the question's own filing for 32 of 32 questions. 24 route to exactly one filing. The other 8, previous-year questions, also keep the next year's 10-K, which repeats the figures as comparatives.
   - Every gold input is printed in the oracle context for 32 of 32 questions (4.5 pages on average).
 
 **Every answer gets two scores.**
 1. The LLM judge, as on FinanceBench.
-2. An exact numeric score against the XBRL value ([`evals/numeric.py`](../src/finrag/evals/numeric.py)):
+2. An exact numeric score against the XBRL value ([`evals/numeric.py`](../src/filing_analyst/evals/numeric.py)):
    - Only numbers carrying the question's unit count (`$` or a scale word for money, `%` for percentages), so years and page numbers are ignored.
    - Negatives are read only in accounting form (`(1,234)`, `$(1,234)`, `(11.8)%`) or from a minus sign touching the digits. A prose aside like "(11.8%)" stays positive.
    - The first such number is the answer, so an answer that lists both the right and the wrong year doesn't get credit.
@@ -474,7 +484,7 @@ Results will be reported **raw** (FinanceBench as published) and **adjusted** (a
 **Grounded by construction.** The candidates are model-drafted from the filings' parsed text, not from memory.
 - **Narrative:** each answer comes with one or more supporting quotes, copied verbatim from its evidence pages. Together they cover every fact in the answer: segment names, both years of a comparison, and so on.
 - **Unanswerable:** each carries an `absent` pattern that must match nowhere in the filing.
-- **The check** (`python -m finrag.datasets.edgar_narrative` → [`evals/results/edgar/narrative_check.json`](../evals/results/edgar/narrative_check.json)) re-verifies both on every run. All 18 pass.
+- **The check** (`python -m filing_analyst.datasets.edgar_narrative` → [`evals/results/edgar/narrative_check.json`](../evals/results/edgar/narrative_check.json)) re-verifies both on every run. All 18 pass.
 
 **Machine-verified (D-024).** Passing these checks shows the quotes exist, not that each answer is right or each question fair. That second step was first planned as an author check. It is now mechanical support checks plus a review by a third model (D-024). The runner (`dataset = "edgar_narrative"`, [`edgar_narrative_answers.toml`](../evals/configs/edgar_narrative_answers.toml)) uses only candidates that pass both.
 
@@ -506,13 +516,13 @@ This supersedes the "a person checks it" part of D-006 for narrative items, and 
 - Narrative gold is quoted verbatim from the filing and checked mechanically.
 - The model review adds a second, independent check on top.
 
-**Mechanical checks** (`python -m finrag.datasets.edgar_narrative`, no model) → [`narrative_check.json`](../evals/results/edgar/narrative_check.json):
+**Mechanical checks** (`python -m filing_analyst.datasets.edgar_narrative`, no model) → [`narrative_check.json`](../evals/results/edgar/narrative_check.json):
 - Every quote is verbatim on one of its evidence pages.
 - **Every number in the answer appears in its quotes or its question.** The same goes for every capitalized name (segments, products, places). This flagged one real gap: an answer naming NVIDIA's Rubin platform whose quote didn't. The quote was extended.
 - For unanswerable questions, the `absent` pattern matches nowhere in the filing.
 - All 18 candidates pass.
 
-**Model review** (`python -m finrag.evals.review_candidates`) → [`narrative_review.json`](../evals/results/edgar/narrative_review.json). *Ran 2026-12-01: 16 of 18 pass (003 and 006 fail; see DATA_AND_EVAL.md).*
+**Model review** (`python -m filing_analyst.evals.review_candidates`) → [`narrative_review.json`](../evals/results/edgar/narrative_review.json). *Ran 2026-12-01: 16 of 18 pass (003 and 006 fail; see DATA_AND_EVAL.md).*
 - **Reviewer:** `review_model`, deliberately neither the generator nor the judge. It was `gemini-4-neon`, but on 2026-12-01 that model returned 403, "Access requires an eligible paid billing account", on this credits account, as did `gemini-4-carbon`. One-word probe calls found `gemini-4-hydrogen`, `gemini-3.1-pro-preview` and `gemini-2.5-pro` accessible. The reviewer is now `gemini-4-hydrogen`, the newest family that is still neither generator nor judge. No candidate had been reviewed before the switch.
 - **Input:** only the filing text and the candidate.
 - **Output:** strict yes/no fields. Is every fact supported? Is the answer complete? Is the question unambiguous? Does the text answer it?
@@ -536,7 +546,7 @@ This supersedes the "a person checks it" part of D-006 for narrative items, and 
 
 ## D-025 What the dev error analysis changes
 
-**Evidence.** Every miss in the three dev settings that have documents (oracle and both retrieval budgets) is tagged with a cause; closed-book's misses are not ([`docs/ERROR_ANALYSIS.md`](ERROR_ANALYSIS.md); `python -m finrag.evals.error_analysis fb_dev_answers`). In the main setting (RAG, 4,000 words), the 5 non-correct answers out of 51 are:
+**Evidence.** Every miss in the three dev settings that have documents (oracle and both retrieval budgets) is tagged with a cause; closed-book's misses are not ([`docs/ERROR_ANALYSIS.md`](ERROR_ANALYSIS.md); `python -m filing_analyst.evals.error_analysis fb_dev_answers`). In the main setting (RAG, 4,000 words), the 5 non-correct answers out of 51 are:
 - 2 disputed gold answers
 - 1 retrieval miss on an abbreviation ("PPNE")
 - 1 fiscal-year naming mismatch (Ulta)
@@ -559,7 +569,7 @@ There are no arithmetic, reasoning or invented-number errors. Closed-book is wro
 ## D-026 Two candidate arms, with the keep rule fixed before they run
 
 **The arms** (from D-025). Each is one run option on top of the main setting (RAG, 4,000 words).
-- **Abbreviation expansion** (`expand_abbreviations`; [`retrieve/expand.py`](../src/finrag/retrieve/expand.py)). The retrieval query gets each known finance abbreviation spelled out in parentheses: "PPNE" becomes "PPNE (property, plant and equipment)".
+- **Abbreviation expansion** (`expand_abbreviations`; [`retrieve/expand.py`](../src/filing_analyst/retrieve/expand.py)). The retrieval query gets each known finance abbreviation spelled out in parentheses: "PPNE" becomes "PPNE (property, plant and equipment)".
   - The list covers 25 terms of general finance vocabulary, in 30 spellings. Only PPNE came from the error analysis. Abbreviations with common other meanings (CFO, AR, COS) are left out.
   - Only the embedded query changes. Routing, reranking and the generator still see the question as asked.
 - **Fiscal-year note** (`fiscal_year_note`). One extra instruction for the generator: a question's "FY2023" may be the company's own fiscal 2023 or the year ending in calendar 2023. Prefer the company's naming, and use the other reading only when the excerpts don't cover the first, saying so. The prompt version is recorded as `answer-v1+fy-note`.
@@ -568,7 +578,7 @@ There are no arithmetic, reasoning or invented-number errors. Closed-book is wro
 - **Abbreviation expansion** changes 8 of 51 dev queries (PPNE among them) and 17 of 99 test queries ([`corpus_stats.json`](../evals/results/corpus_stats.json)). It changes none of the EDGAR questions, because their templates spell every term out. So the EDGAR set can't test this arm, and for it D-025's "dev and EDGAR" becomes dev only. A retrieval-only check ([`fb_dev_abbrev_retrieval`](../evals/configs/fb_dev_abbrev_retrieval.toml)) needs only query embeddings.
 - **The fiscal-year note** changes every prompt. On the EDGAR sets, it is a no-harm check: those questions use each company's own naming, and NVIDIA's fiscal year ends in January.
 
-**The keep rule,** written before any arm ran and applied by `python -m finrag.evals.compare`:
+**The keep rule,** written before any arm ran and applied by `python -m filing_analyst.evals.compare`:
 1. Pooled over every baseline/arm pair, the arm wins more of the questions it touched than it loses. A win is right only with the arm; a loss is right only without it.
 2. It loses no EDGAR numeric question under the exact XBRL scorer, which needs no judge.
 
@@ -585,44 +595,63 @@ An arm that passes joins the final configuration, and the test split then confir
 - One 32-question EDGAR numeric run and one 16-question narrative run.
 - 51 query embeddings for the retrieval check.
 
-**Status.** Built and unit-tested. Running it needs the API, in this order:
+**Result (2026-12-01).** Both arms ran against `fb_dev_answers/rag_w4000` ([`abbrev.json`](../evals/results/compare/abbrev.json), [`fy_note.json`](../evals/results/compare/fy_note.json)).
+
+| Arm | Dev correct (paired) | Touched: wins / losses | Untouched flips | EDGAR | Rule | Decision |
+|---|---|---|---|---|---|---|
+| Abbreviation expansion | 0.92 → 0.94, diff +0.02 [−0.04, +0.08] | 8 touched: 1 / 0 (00302, the PPNE miss, declined → correct) | 42 untouched: 00080 won, 00585 lost | not touched | pass | **kept** |
+| Fiscal-year note | 0.92 → 0.94, diff +0.02 [0.00, +0.06] | 50 touched: 1 / 0 (00080) | none (touches every prompt) | numeric 32/32, narrative 16/16, no losses | pass | **rejected** (override) |
+
+- **Abbreviation expansion** fixed the question it was built for, and lost nothing it touched. Retrieval on dev moved the same way: hit@5 0.82 → 0.84, evidence hit@5 0.88 → 0.90, evidence hit@2000w 0.88 → 0.90 ([`fb_dev_abbrev_retrieval`](../evals/results/retrieval/fb_dev_abbrev_retrieval/)). It joins the frozen test configuration.
+- **The untouched flips are the noise measure** (D-003). Two of 42 questions this arm never changed flipped, one each way, at temperature 0 with thinking on.
+- **The fiscal-year note passed the rule and was rejected anyway.** The override is recorded here because it goes against a rule written in advance:
+  - **Its one win is noise.** 00080 is the same question that flipped in the abbreviation run, where nothing touched it.
+  - **It didn't fix its target.** Ulta 00606, the miss it was built for, was still declined.
+  - **It caused cut-off replies.** Its first run had 2 of 51 answers stop at the output-token limit (00606, 01079). That run is kept as [`answers_run1_truncated.jsonl`](../evals/results/answers/fb_dev_arms/rag_w4000_fy_note/answers_run1_truncated.jsonl). The committed run is a clean re-run, since cut-off replies are never cached (D-030).
+  - **What this shows about the rule.** An arm that changes every prompt "touches" every question. With one or two noise flips per run, it can pass on a single lucky flip. For an arm like that, the rule should require more wins than the untouched-flip rate predicts. That change applies from D-031 on, not retroactively.
+
+How the runs were made:
 
 ```bash
-python -m finrag.evals.retrieval evals/configs/fb_dev_abbrev_retrieval.toml
-python -m finrag.evals.answers evals/configs/fb_dev_arms.toml
-python -m finrag.evals.answers evals/configs/edgar_numeric_arms.toml      # after edgar_numeric_answers
-python -m finrag.evals.answers evals/configs/edgar_narrative_arms.toml    # after edgar_narrative_answers
-python -m finrag.evals.compare abbrev fb_dev_answers/rag_w4000:fb_dev_arms/rag_w4000_abbrev
-python -m finrag.evals.compare fy_note fb_dev_answers/rag_w4000:fb_dev_arms/rag_w4000_fy_note \
+python -m filing_analyst.evals.retrieval evals/configs/fb_dev_abbrev_retrieval.toml
+python -m filing_analyst.evals.answers evals/configs/fb_dev_arms.toml
+python -m filing_analyst.evals.answers evals/configs/edgar_numeric_arms.toml
+python -m filing_analyst.evals.answers evals/configs/edgar_narrative_arms.toml
+python -m filing_analyst.evals.compare abbrev fb_dev_answers/rag_w4000:fb_dev_arms/rag_w4000_abbrev
+python -m filing_analyst.evals.compare fy_note fb_dev_answers/rag_w4000:fb_dev_arms/rag_w4000_fy_note \
     edgar_numeric_answers/rag_w4000:edgar_numeric_arms/rag_w4000_fy_note \
     edgar_narrative_answers/rag_w4000:edgar_narrative_arms/rag_w4000_fy_note
 ```
+
+The EDGAR numeric arm run first lost 6 questions to a dropped network connection. They were written as `error` rows (D-030), and a re-run filled them from the cache and the API: 32/32.
 
 ---
 
 ## D-027 The API and UI run the evaluated pipeline, and prove it by replay
 
 **What.**
-- **[`pipeline.py`](../src/finrag/pipeline.py)** holds the final configuration in one place:
+- **[`pipeline.py`](../src/filing_analyst/pipeline.py)** holds the final configuration in one place:
   - routing by company and fiscal year (D-013)
   - dense search over 256-word chunks (D-011, D-012)
   - the top 50 chunks, trimmed to a 4,000-word budget (D-018)
 
   The eval runner's retrieval setting and the API both call it, and both answer with `generate/answer.py`.
-- **[`api.py`](../src/finrag/api.py)** (FastAPI):
+- **[`api.py`](../src/filing_analyst/api.py)** (FastAPI):
   - `POST /ask` returns the answer, whether the filings support one, and each cited excerpt with its filing and 1-based page.
   - `GET /health` reports the loaded corpus.
-- **[`ui.py`](../src/finrag/ui.py)**: one Streamlit page that calls the API over HTTP.
+- **[`ui.py`](../src/filing_analyst/ui.py)**: one Streamlit page that calls the API over HTTP.
 - **`compose.yaml`**: the API and the UI from one image, with data mounted at run time.
 
 **Choices.**
 - **Stateless.** No sessions and nothing stored about callers, and the index is read-only. v1's session store had an IDOR (V1_POSTMORTEM). Any number of instances can serve behind a load balancer.
 - **No vector database.** The index is an in-memory numpy matrix: 135,542 chunks × 768 floats, about 416 MB. Exact search takes about 30 ms per query here (D-008).
 - **The API never builds an index.** Building one embeds the whole corpus, so a missing index fails at startup rather than starting a paid job.
-- **Replay mode** (`FINRAG_API_OFFLINE`) answers only from the response cache, and an uncached question gets a 503. The demo runs with no cloud credentials, which keeps it working after the cloud credits expire.
+- **Replay mode** (`FILING_ANALYST_API_OFFLINE`) answers only from the response cache, and an uncached question gets a 503. The demo runs with no cloud credentials, which keeps it working after the cloud credits expire.
 - **Localhost only.** There is no authentication, so compose binds both ports to 127.0.0.1. Question text is not logged, only lengths and timings.
 
-**The evidence that the service is the evaluated system.** `python -m finrag.evals.api_replay fb_dev_answers rag_w4000` starts the API in replay mode on the eval run's cache namespace and sends all 51 dev questions through `POST /ask`. Every response matches the eval run exactly in answer text, cited pages and context size ([`evals/results/api/replay_fb_dev_answers_rag_w4000.json`](../evals/results/api/replay_fb_dev_answers_rag_w4000.json): 51 of 51 identical). A cached answer is served only for a byte-identical prompt, so a changed context or prompt would have shown up as a 503 or a difference. The refactor can also be checked against the eval itself: `python -m finrag.evals.answers evals/configs/fb_dev_answers.toml --offline` regenerates every `answers.jsonl` from the cache, and `git diff` then shows no change to any answer, only run metadata in `summary.json`.
+**Update (2026-12-01).** Abbreviation expansion joined the final setup (D-026), so it is now `Pipeline`'s default, and the API runs it. The replay check and the compose stack's default namespace point at that run, `fb_dev_arms/rag_w4000_abbrev`. `python -m filing_analyst.evals.api_replay fb_dev_arms rag_w4000_abbrev` gives 51 of 51 identical ([`replay_fb_dev_arms_rag_w4000_abbrev.json`](../evals/results/api/replay_fb_dev_arms_rag_w4000_abbrev.json)). The HTTP replay against the container below was made before this change, on `fb_dev_answers/rag_w4000`, and has not been repeated.
+
+**The evidence that the service is the evaluated system.** `python -m filing_analyst.evals.api_replay fb_dev_answers rag_w4000` starts the API in replay mode on the eval run's cache namespace and sends all 51 dev questions through `POST /ask`. Every response matches the eval run exactly in answer text, cited pages and context size ([`evals/results/api/replay_fb_dev_answers_rag_w4000.json`](../evals/results/api/replay_fb_dev_answers_rag_w4000.json): 51 of 51 identical). A cached answer is served only for a byte-identical prompt, so a changed context or prompt would have shown up as a 503 or a difference. The refactor can also be checked against the eval itself: `python -m filing_analyst.evals.answers evals/configs/fb_dev_answers.toml --offline` regenerates every `answers.jsonl` from the cache, and `git diff` then shows no change to any answer, only run metadata in `summary.json`.
 
 **Found on the way.** In an environment with no credentials, the first request took 17 to 21 s. The embedding path created the Vertex client before noticing every text was cached. Without a project, the client goes looking for credentials and a project, which is slow. A cached call now never creates a client; `test_cached_calls_never_create_a_client` fails without the fix. In a hand-run check after the fix, without credentials, the first request took about 50 ms.
 
@@ -635,7 +664,7 @@ Live latency is dominated by generation and is not measured yet: it needs the AP
 **The Docker stack, verified.**
 - `docker compose up --build` builds a 1.9 GB image, which holds only `src/`, the lock files and the virtual environment. Both containers run as a non-root user.
 - The API reports healthy within about 30 s.
-- `python -m finrag.evals.api_replay fb_dev_answers rag_w4000 --url http://localhost:8000` replays all 51 dev questions over HTTP against the container: 51 of 51 identical ([`replay_fb_dev_answers_rag_w4000_http.json`](../evals/results/api/replay_fb_dev_answers_rag_w4000_http.json)).
+- `python -m filing_analyst.evals.api_replay fb_dev_answers rag_w4000 --url http://localhost:8000` replays all 51 dev questions over HTTP against the container: 51 of 51 identical ([`replay_fb_dev_answers_rag_w4000_http.json`](../evals/results/api/replay_fb_dev_answers_rag_w4000_http.json)).
 - The Streamlit page was driven headless inside its container against the API, and showed the answer and its cited pages.
 - The live override (`compose.live.yaml`) renders the right environment and credential mount, but hasn't been run: it calls Vertex AI.
 
@@ -648,7 +677,7 @@ Live latency is dominated by generation and is not measured yet: it needs the AP
 **Context.** Google suspended the project on 2026-11-29 with no specifics and reinstated it on 2026-11-30, after an appeal. The likely trigger was a new account's burst of about 210k embedding requests, sent 4 at a time. That is unconfirmed.
 
 **Decision.**
-- **One setting caps concurrency.** `max_concurrency` (`FINRAG_MAX_CONCURRENCY`, default 2) bounds embedding batches in flight and the questions the answer runner handles at once. Both were hard-coded at 4.
+- **One setting caps concurrency.** `max_concurrency` (`FILING_ANALYST_MAX_CONCURRENCY`, default 2) bounds embedding batches in flight and the questions the answer runner handles at once. Both were hard-coded at 4.
 - **Everything already cached stays free.** Only cache misses reach the API.
 - **The queue runs in this order,** so the runs that unblock the most come first. Estimates are deliberately high, from list prices and the committed run summaries; the GCP billing report is the real number.
 
@@ -682,7 +711,7 @@ Both fixes have tests. Answers cached before each failure were reused on restart
 
 **Context.** Both disputed gold answers (D-019) were found by reviewing our own misses. A gold error behind an answer the judge accepted is never looked at that way, so adjusted accuracy could only rise. Published audits of FinanceBench report rates of wrong or ambiguous gold, but with different definitions, and we have not reproduced them.
 
-**Decision.** A third model checks all 150 gold answers in one pass, whether we missed them or not (`python -m finrag.evals.gold_check` → [`gold_check.json`](../evals/results/financebench/gold_check.json)).
+**Decision.** A third model checks all 150 gold answers in one pass, whether we missed them or not (`python -m filing_analyst.evals.gold_check` → [`gold_check.json`](../evals/results/financebench/gold_check.json)).
 - **Reviewer:** `review_model` (`gemini-4-hydrogen`), neither generator nor judge. It never sees a system answer.
 - **Input:** the question, the gold answer and justification, the benchmark's evidence excerpts and the full text of each evidence page. It works out its own answer first.
 - **Verdicts:** supported, wrong, ambiguous or unverifiable.
@@ -745,3 +774,77 @@ Every committed summary was rebuilt offline from the cache: every rate and inter
 - The router reads any 19xx/20xx number as a year and the latest wins ("notes due 2030"), and its year window only looks forward. Both are pinned by tests in `tests/test_route.py`.
 - An index directory is written in place, not atomically, and its key has no parser or chunker version. A crash mid-build, or a parser change without a new config, would reuse a stale index.
 - The API is a local demo. It now caps live model calls at `max_concurrency`, flags unparsed replies and maps timeouts to 504. Several instances sharing one SQLite cache file are not supported.
+
+**Dev results (2026-12-01).** All on the final dev setup: retrieval at 4,000 words with abbreviation expansion, 51 questions, every answer finished normally (no cut-off replies, no failures).
+
+| Dev (n=51) | Correct | Generation cost | Latency p50 / p95 | Paired vs default |
+|---|---|---|---|---|
+| **Default thinking budget** | **0.94** [0.86, 1.00] | $1.10 | 5.8 s / 17.8 s | — |
+| No thinking (`think0`) | 0.92 [0.84, 0.98] | $0.78 | 3.2 s / 6.2 s | −0.02 [−0.10, +0.04]; 1 win, 2 losses |
+| 8,192-token thinking (`think8k`) | 0.96 [0.90, 1.00] | $1.09 | 7.0 s / 19.0 s | +0.02 [0.00, +0.06]; 1 win, 0 losses |
+| Long context (whole filing, about 80k words) | 0.96 [0.90, 1.00] | $10.67 | 10.5 s / 23.1 s | +0.02 [0.00, +0.06]; 1 win, 0 losses |
+
+- **Thinking budget: the default stays.**
+  - `think0` loses more questions than it wins (00080 and 01009 lost, 00585 won), so it fails the rule above. It is still about 30% cheaper and three times faster at p95: a real option where latency matters more than one question in fifty.
+  - `think8k`'s interval doesn't exclude zero (McNemar p = 1.0).
+  - The `keep: true` in [`think8k.json`](../evals/results/compare/think8k.json) is `compare.py`'s general arm rule. For thinking budgets, the rule above decides.
+- **Long context: no gain, at about 10x the cost.**
+  - It answers every question the same way as retrieval except 00585, the question that flips between identical runs.
+  - Both settings miss 00283 (disputed gold) and 00606 (Ulta's fiscal-year naming).
+  - Pairing: [`dev_long_context.json`](../evals/results/compare/dev_long_context.json), from `python -m filing_analyst.evals.compare --describe`.
+  - The test split repeats this comparison on 99 questions.
+
+**Test results (2026-12-01).** `fb_test_answers` ran once, on 99 questions, with the configuration committed before the run (abbreviation expansion on both retrieval settings, the default thinking budget). Every question was answered in every setting, with no failures.
+
+| Test (n=99) | Correct | Generation cost | Latency p50 / p95 | Paired vs final |
+|---|---|---|---|---|
+| Closed-book | 0.53 [0.42, 0.63] | $0.73 | 9.7 s / 44.4 s | −0.38 [−0.48, −0.28]; 2 / 40 |
+| Oracle | 0.91 [0.85, 0.96] | $0.82 | 6.2 s / 18.3 s | 0.00 [−0.05, +0.05]; 3 / 3 |
+| Retrieval, 2,000 words | 0.84 [0.76, 0.91] | $1.59 | 7.6 s / 16.0 s | −0.07 [−0.12, −0.02]; 0 / 7, p = 0.016 |
+| **Retrieval, 4,000 words (final)** | **0.91** [0.85, 0.96] | $2.33 | 7.9 s / 26.6 s | — |
+| Long context | 0.94 [0.89, 0.98] | $19.69 | 12.3 s / 40.2 s | +0.03 [−0.02, +0.08]; 5 / 2, p = 0.45 |
+
+(Wins / losses are questions right only in that setting / right only in the final one; [`test_settings.json`](../evals/results/compare/test_settings.json), from `python -m filing_analyst.evals.compare --describe`.)
+
+- **The dev decisions hold on test.**
+  - Retrieval matches the oracle.
+  - 4,000 words beats 2,000 (D-018): 5 of its 7 gains are questions where the income statement didn't fit in 2,000 words.
+  - Long context isn't significantly better, at about 8x the cost. It wins 5 and loses 2. Two of its wins are questions that don't name the company or year, where the long-context setting is handed the right filing (ERROR_ANALYSIS).
+- **Cut-off replies.** 6 of 495 answers stopped at the 4,096-token output limit, 3 of them in the final setting. They are judged as returned and not re-run: re-running only failures on test would be choosing results after seeing them. Counting all 3 as wrong, the final setting is 0.89. Summaries now report them as `cut_off`.
+- **No test result changes v2.** The misses are analysed in [ERROR_ANALYSIS.md](ERROR_ANALYSIS.md). What they suggest goes into the next design (D-031): explicit fiscal periods, asking which company or filing when a question doesn't say, and retrying a reply that hits the limit.
+
+---
+
+## D-031 The system becomes a research assistant over SEC filings, and retrieval becomes one of its tools
+
+**Context.** By 2026-12-01, retrieval on FinanceBench was close to its ceiling. On dev, retrieval at 4,000 words with abbreviation expansion scored 0.94. The whole filing as context scored 0.96 at about 10x the generation cost. The only question that separated them (00585) flips between identical runs. The dev error analysis found one retrieval miss and no generation errors (D-025). On this benchmark, no further technique can show a gain larger than run-to-run noise. Analysts also ask questions FinanceBench doesn't cover: several companies and years, ratios, screening, what changed between filings, figures from earnings releases.
+
+**Decision.** Extend the system to those questions as described in [PRODUCT.md](PRODUCT.md), in the order of [ROADMAP.md](ROADMAP.md).
+- **One agent with five tools:**
+  - `xbrl_facts`, SQL over XBRL company facts;
+  - `search_filing`, the v2 retrieval pipeline inside one filing, indexed on demand;
+  - `edgar_fulltext`;
+  - `read_section`;
+  - `calculator`.
+
+  Plus a verifier that checks every figure against its source, and parallel workers for peer comparisons only.
+- **Retrieval stays, as a tool.** It is still needed for:
+  - narrative, KPI and non-GAAP questions, which XBRL doesn't cover;
+  - earnings releases, which have no XBRL statements;
+  - finding the page behind a figure;
+  - controlling cost, since reading whole filings cost about 10x more on dev for no measurable gain.
+- **Three evaluation levels:**
+  - FinanceBench evaluates `search_filing` (the v2 results, frozen at the `v2.0` tag);
+  - a new analyst set, built and split before any agent code runs on it, evaluates the system, and every ablation runs on it;
+  - the 27 public Finance Agent Benchmark questions serve as an outside reference.
+- **Every component has a keep rule written before it runs, as in v2.** That includes each tool, the verifier and the parallel workers. Among them, the tool ablation (XBRL only, text only, both, whole sections in place of search) tests this decision's claim that retrieval earns its place.
+
+**Alternatives.**
+- *Move to a harder public benchmark only.* The Finance Agent Benchmark is the closest to analyst work, but only 27 questions are public, and its leaderboard is scored on a private test set. That is too few for paired ablations, so it is a reference, not the development set.
+- *Long context in place of retrieval.* Measured on dev: no gain, at 10x cost and 2x latency.
+- *More techniques on FinanceBench* (query rewriting, a second embedder). No failure on dev for them to fix, and retrieval is frozen since the test split was scored (D-016).
+- *Several agent roles.* More prompts and more coordination errors. Parallel workers are tested only where the per-company work is independent.
+
+**What would change it.** If the tool ablation shows text search adds nothing on the analyst set, `search_filing` is dropped from the agent and kept only as the v2 result. If the single agent matches the parallel workers on comparisons, the workers are removed.
+
+**v2 carries on unchanged:** the FinanceBench test answer run happens once, with the setup frozen by D-030 (ROADMAP step 1).

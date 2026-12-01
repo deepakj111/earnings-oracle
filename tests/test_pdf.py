@@ -1,4 +1,4 @@
-from finrag.ingest.pdf import normalize
+from filing_analyst.ingest.pdf import normalize
 
 
 def test_normalize_keeps_line_structure() -> None:
