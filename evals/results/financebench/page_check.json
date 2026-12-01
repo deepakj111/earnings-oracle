@@ -1,0 +1,66 @@
+{
+  "evidence_items": 189,
+  "best_page_is_labelled_page": 189,
+  "offsets": {
+    "0": 181,
+    "no page covers >=80% of evidence": 8
+  },
+  "below_80pct_coverage": [
+    {
+      "id": "financebench_id_02608",
+      "doc_name": "BESTBUY_2017_10K",
+      "labelled_page": 55,
+      "best_page": 55,
+      "coverage": 0.78
+    },
+    {
+      "id": "financebench_id_04417",
+      "doc_name": "BESTBUY_2019_10K",
+      "labelled_page": 51,
+      "best_page": 51,
+      "coverage": 0.74
+    },
+    {
+      "id": "financebench_id_04660",
+      "doc_name": "BLOCK_2016_10K",
+      "labelled_page": 67,
+      "best_page": 67,
+      "coverage": 0.73
+    },
+    {
+      "id": "financebench_id_10130",
+      "doc_name": "CORNING_2020_10K",
+      "labelled_page": 69,
+      "best_page": 69,
+      "coverage": 0.73
+    },
+    {
+      "id": "financebench_id_10130",
+      "doc_name": "CORNING_2020_10K",
+      "labelled_page": 71,
+      "best_page": 71,
+      "coverage": 0.61
+    },
+    {
+      "id": "financebench_id_02981",
+      "doc_name": "CORNING_2021_10K",
+      "labelled_page": 64,
+      "best_page": 64,
+      "coverage": 0.71
+    },
+    {
+      "id": "financebench_id_05915",
+      "doc_name": "CVSHEALTH_2018_10K",
+      "labelled_page": 301,
+      "best_page": 301,
+      "coverage": 0.76
+    },
+    {
+      "id": "financebench_id_05915",
+      "doc_name": "CVSHEALTH_2018_10K",
+      "labelled_page": 303,
+      "best_page": 303,
+      "coverage": 0.67
+    }
+  ]
+}

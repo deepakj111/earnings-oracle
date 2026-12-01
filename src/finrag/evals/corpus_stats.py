@@ -16,8 +16,16 @@ from pathlib import Path
 from typing import Any
 
 from finrag.datasets import edgar, edgar_narrative, edgar_questions
-from finrag.datasets.financebench import load_documents, load_questions, split
+from finrag.datasets.financebench import (
+    default_dir,
+    load_documents,
+    load_questions,
+    pdf_path,
+    split,
+)
+from finrag.ingest.pdf import load_or_parse
 from finrag.pipeline import index_config
+from finrag.retrieve.expand import expand
 from finrag.retrieve.store import index_dir
 
 OUT = Path("evals/results/corpus_stats.json")
@@ -58,7 +66,19 @@ def financebench() -> dict[str, Any]:
         "indexed_filings": len(index_names),
         "listed_but_not_indexed": sorted({d.doc_name for d in documents} - index_names),
         "indexed_chunks": indexed,
+        **parsed_size(sorted(index_names)),
     }
+
+
+def parsed_size(doc_names: list[str]) -> dict[str, int]:
+    """Pages and words of the indexed filings, from the parsed-PDF cache."""
+    root = default_dir()
+    pages = words = 0
+    for name in doc_names:
+        parsed = load_or_parse(pdf_path(name, root), root / "parsed")
+        pages += len(parsed)
+        words += sum(len(p.text.split()) for p in parsed)
+    return {"indexed_pages": pages, "indexed_words": words}
 
 
 def edgar_set() -> dict[str, Any]:
@@ -82,8 +102,27 @@ def edgar_set() -> dict[str, Any]:
     }
 
 
+def abbreviation_touches() -> dict[str, int]:
+    """Questions the abbreviation-expansion arm changes, per set (D-026)."""
+    fb = load_questions()
+    assignment = split(fb)
+    sets = {
+        "financebench_dev": [q.question for q in fb if assignment[q.id] == "dev"],
+        "financebench_test": [q.question for q in fb if assignment[q.id] == "test"],
+        "edgar_numeric": [
+            edgar_questions.as_question(q).question for q in edgar_questions.load_questions()
+        ],
+        "edgar_narrative": [q.question for q in edgar_narrative.verified_questions()],
+    }
+    return {name: sum(expand(q) != q for q in qs) for name, qs in sets.items()}
+
+
 def main() -> None:
-    report = {"financebench": financebench(), "edgar": edgar_set()}
+    report = {
+        "financebench": financebench(),
+        "edgar": edgar_set(),
+        "abbreviation_expansion_touches": abbreviation_touches(),
+    }
     OUT.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
 
