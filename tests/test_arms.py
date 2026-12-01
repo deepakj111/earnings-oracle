@@ -141,6 +141,16 @@ def test_a_failed_question_does_not_switch_off_the_numeric_veto() -> None:
     assert keep({"edgar": out})["keep"] is False
 
 
+def test_a_failed_question_alone_blocks_the_decision() -> None:
+    base = rows({"a": ("incorrect", 0, None), "b": ("correct", 1, None)})
+    arm = rows({"a": ("correct", 1, True), "b": ("error", 0, True)})
+    base["a"]["numeric_correct"], arm["a"]["numeric_correct"] = 0.0, 1.0
+    base["b"]["numeric_correct"] = 1.0  # the only possible numeric loss is the failed one
+    decision = keep({"edgar": compare_pair(base, arm)})
+    assert (decision["touched_wins"], decision["numeric_losses"]) == (1, 0)
+    assert decision["keep"] is False and "1 failed" in decision["incomplete"]
+
+
 def test_nothing_paired_gives_an_empty_comparison() -> None:
     base = rows({"a": ("unjudged", 0, None)})
     out = compare_pair(base, rows({"a": ("correct", 1, True)}))
