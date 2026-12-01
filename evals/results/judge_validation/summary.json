@@ -4,7 +4,7 @@
   "unlabelled": 0,
   "agreement_in_sample": 0.9615,
   "agreement_weighted_to_population": 0.951,
-  "human_agrees_when_judge_says": {
+  "reference_agrees_when_judge_says": {
     "incorrect": 0.9412,
     "declined": 1.0,
     "correct": 0.9474
@@ -16,7 +16,7 @@
   },
   "cohen_kappa": 0.9422,
   "cohen_kappa_correct_vs_not": 0.9171,
-  "confusion_human_rows_judge_columns": {
+  "confusion_reference_rows_judge_columns": {
     "correct": {
       "correct": 18,
       "incorrect": 1,
@@ -33,7 +33,7 @@
       "declined": 16
     }
   },
-  "human_label_counts": {
+  "reference_label_counts": {
     "incorrect": 17,
     "declined": 16,
     "correct": 19
@@ -47,14 +47,14 @@
     {
       "item": "f4dd84253c",
       "run": "closed_book",
-      "human": "correct",
+      "reference": "correct",
       "judge": "incorrect",
       "note": ""
     },
     {
       "item": "57b41c058f",
       "run": "oracle",
-      "human": "incorrect",
+      "reference": "incorrect",
       "judge": "correct",
       "note": "Borderline: lists the 2018 Lion Air and 2019 Ethiopian Airlines lawsuits as ongoing proceedings with unestimable losses, but leads by stating Boeing says any legal proceeding 'will not have a material effect' (omitting the 'except for matters described' carve-out) and never confirms materiality."
     }

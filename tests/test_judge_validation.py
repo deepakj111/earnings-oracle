@@ -32,14 +32,14 @@ def test_quotas_never_exceed_what_exists() -> None:
 
 def test_agreement_is_reweighted_to_the_population() -> None:
     judge = ["correct", "correct", "incorrect", "incorrect", "declined"]
-    human = ["correct", "incorrect", "incorrect", "incorrect", "declined"]
+    reference = ["correct", "incorrect", "incorrect", "incorrect", "declined"]
     population = {"correct": 100, "incorrect": 20, "declined": 10}
-    out = jv.agreement(human, judge, population)
+    out = jv.agreement(reference, judge, population)
     assert out["agreement_in_sample"] == 0.8
     # Weights: correct 100/2 = 50 each, incorrect 20/2 = 10 each, declined 10/1 = 10.
     # Agreeing weight 50 + 10 + 10 + 10 = 80 out of 130.
     assert out["agreement_weighted_to_population"] == round(80 / 130, 4)
-    assert out["human_agrees_when_judge_says"] == {
+    assert out["reference_agrees_when_judge_says"] == {
         "correct": 0.5,
         "incorrect": 1.0,
         "declined": 1.0,
@@ -77,7 +77,7 @@ def test_sample_is_stratified_blind_and_skips_unjudged(
         "question",
         "gold_answer",
         "candidate_answer",
-        "human_label",
+        "reference_label",
         "note",
     }
     with pytest.raises(SystemExit):
