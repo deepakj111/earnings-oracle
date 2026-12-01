@@ -18,20 +18,28 @@ Settings come from the environment (config.py):
   asked before gets a 503.
 - FINRAG_API_NAMESPACE: the cache namespace for answers. Pointing it at an
   eval run's namespace (e.g. answers:fb_dev_answers:rag_w4000:r0) replays
-  that run's answers, since the API builds the same prompts.
+  that run's answers, since the API builds the same prompts. Only the main
+  setting replays: the API doesn't take an arm run's options.
+
+Live requests reach Vertex AI at most `max_concurrency` at a time per
+process, the same cap the eval runs use (D-028); a request that can't start
+within a minute gets a 503. Replay requests never call out, so they aren't capped.
+In live mode every answer is also written to the response cache.
 """
 
 from __future__ import annotations
 
 import logging
+import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from typing import Annotated
 
+import httpx
 from fastapi import Depends, FastAPI, HTTPException
 from google.genai import errors
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from finrag.cache import ResponseCache
 from finrag.config import get_settings
@@ -42,7 +50,8 @@ logger = logging.getLogger("finrag.api")
 
 
 class AskRequest(BaseModel):
-    question: str = Field(min_length=3, max_length=1000)
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3,
+                                               max_length=1000)]  # fmt: skip
 
 
 class Citation(BaseModel):
@@ -56,6 +65,9 @@ class Citation(BaseModel):
 class AskResponse(BaseModel):
     answer: str
     answerable: bool = Field(description="false when the filings don't support an answer")
+    parse_failed: bool = Field(
+        description="the model's reply wasn't the expected JSON; `answer` is its raw text"
+    )
     citations: list[Citation]
     filings_searched: list[str] | None = Field(description="null when routing kept every filing")
     excerpts: int
@@ -83,6 +95,12 @@ def get_pipeline() -> Pipeline:
 
 
 PipelineDep = Annotated[Pipeline, Depends(get_pipeline)]
+LIVE_SLOT_WAIT_S = 60.0
+
+
+@lru_cache(maxsize=1)
+def live_slots() -> threading.BoundedSemaphore:
+    return threading.BoundedSemaphore(get_settings().max_concurrency)
 
 
 def configure_logging() -> None:
@@ -119,6 +137,9 @@ def health(pipeline: PipelineDep) -> Health:
 
 @app.post("/ask")
 def ask(request: AskRequest, pipeline: PipelineDep) -> AskResponse:
+    live = not pipeline.gen_llm.offline
+    if live and not live_slots().acquire(timeout=LIVE_SLOT_WAIT_S):
+        raise HTTPException(503, "busy: too many requests in progress; try again")
     try:
         result = pipeline.ask(request.question)
     except CacheMissError as exc:
@@ -128,6 +149,15 @@ def ask(request: AskRequest, pipeline: PipelineDep) -> AskResponse:
     except errors.APIError as exc:
         logger.warning("model provider error: %s", exc)
         raise HTTPException(502, "the model provider returned an error; try again") from exc
+    except httpx.TimeoutException as exc:
+        logger.warning("model provider timed out: %s", type(exc).__name__)
+        raise HTTPException(504, "the model provider timed out; try again") from exc
+    except httpx.TransportError as exc:
+        logger.warning("model provider connection failed: %s", type(exc).__name__)
+        raise HTTPException(502, "could not reach the model provider; try again") from exc
+    finally:
+        if live:
+            live_slots().release()
     answer = result.answer
     excerpts = result.excerpts
     citations = [
@@ -149,6 +179,7 @@ def ask(request: AskRequest, pipeline: PipelineDep) -> AskResponse:
     return AskResponse(
         answer=answer.text,
         answerable=answer.answerable,
+        parse_failed=answer.parse_failed,
         citations=citations,
         filings_searched=sorted(result.filings) if result.filings is not None else None,
         excerpts=len(excerpts),
