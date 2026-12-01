@@ -1,6 +1,6 @@
 # v1 Postmortem
 
-**Scope:** the v1 prototype, tagged [`v1-prototype`](https://github.com/deepakj111/earnings-oracle/tree/v1-prototype) (130 commits, April–September 2026).
+**Scope:** the v1 prototype, tagged [`v1-prototype`](https://github.com/deepakj111/filing-analyst/tree/v1-prototype) (130 commits, April–September 2026).
 **Written:** 2026-11-28, before the v2 rebuild.
 **Format:** blameless. The aim is to explain what went wrong and why, so v2 doesn't repeat it.
 

@@ -69,8 +69,8 @@ def show_answer(body: dict[str, Any]) -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="earnings-oracle", page_icon="📄", layout="centered")
-    st.title("earnings-oracle")
+    st.set_page_config(page_title="filing-analyst", page_icon="📄", layout="centered")
+    st.title("filing-analyst")
     st.caption("Answers from SEC filings, citing the pages they come from.")
 
     health = get("/health")

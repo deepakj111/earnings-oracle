@@ -120,7 +120,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="earnings-oracle", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="filing-analyst", version="0.2.0", lifespan=lifespan)
 
 
 @app.get("/health")

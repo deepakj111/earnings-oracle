@@ -14,7 +14,7 @@
 services:
   api:
     build: .
-    image: earnings-oracle:local
+    image: filing-analyst:local
     ports:
       - "127.0.0.1:8000:8000"
     environment:
@@ -31,7 +31,7 @@ services:
       start_period: 90s  # loading the 358-filing index took 18.8 s locally (D-027)
 
   ui:
-    image: earnings-oracle:local
+    image: filing-analyst:local
     command: ["streamlit", "run", "src/finrag/ui.py", "--server.address=0.0.0.0",
               "--server.port=8501", "--server.headless=true"]
     ports:

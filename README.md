@@ -1,9 +1,9 @@
-# earnings-oracle
+# filing-analyst
 
 Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its sources and an evaluation you can reproduce.
 
 > **Status: rebuild in progress.** The first version is preserved under the
-> [`v1-prototype`](https://github.com/deepakj111/earnings-oracle/tree/v1-prototype) tag.
+> [`v1-prototype`](https://github.com/deepakj111/filing-analyst/tree/v1-prototype) tag.
 > [`docs/V1_POSTMORTEM.md`](docs/V1_POSTMORTEM.md) explains why it was rebuilt: its
 > benchmark turned out to be invalid, and it had grown larger than it could justify.
 >
