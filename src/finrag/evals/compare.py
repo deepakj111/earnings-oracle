@@ -21,6 +21,10 @@ question under the exact numeric scorer. A comparison with a failed question
 in either run gives no decision (`incomplete`) until that question is re-run.
 With so few touched questions, the p-values are reported but are not the rule.
 The report goes to evals/results/compare/<arm>.json.
+
+With --describe, the two runs are any two settings on the same questions (for
+example retrieval against long context): the same paired statistics, with no
+arm split and no keep decision.
 """
 
 from __future__ import annotations
@@ -73,10 +77,12 @@ def compare_metric(
     return out
 
 
-def compare_pair(base: dict[str, dict[str, Any]], arm: dict[str, dict[str, Any]]) -> dict:
+def compare_pair(
+    base: dict[str, dict[str, Any]], arm: dict[str, dict[str, Any]], describe: bool = False
+) -> dict:
     if set(base) != set(arm):
         raise SystemExit("the two runs answer different questions; not a paired comparison")
-    if not any("arm_applied" in r for r in arm.values()):
+    if not describe and not any("arm_applied" in r for r in arm.values()):
         raise SystemExit("the second run has no `arm_applied` field; is it an arm run?")
     unscored = ("unjudged", "error")
     ids = sorted(i for i in base if base[i]["label"] not in unscored
@@ -86,6 +92,11 @@ def compare_pair(base: dict[str, dict[str, Any]], arm: dict[str, dict[str, Any]]
     # made without them could pass an arm on the very question it broke.
     out["failed"] = sum(1 for i in base if "error" in (base[i]["label"], arm[i]["label"]))
     out["correct"] = compare_metric(base, arm, ids, "correct")
+    if describe:  # not an arm: no touched/untouched split, but name the flipped questions
+        out["correct"].pop("touched", None)
+        out["correct"].pop("untouched", None)
+        both = flips(base, arm, ids, "correct")
+        out["correct"]["win_ids"], out["correct"]["loss_ids"] = both["win_ids"], both["loss_ids"]
     if any("numeric_correct" in r for r in (*base.values(), *arm.values())):
         # The numeric scorer needs no judge, so only a failed question is left out. A
         # failure must not silently drop this check, which is the keep rule's veto.
@@ -126,15 +137,24 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("arm", help="name for the report, e.g. abbrev or fy_note")
     parser.add_argument("pairs", nargs="+", help="<baseline run>:<arm run>")
+    parser.add_argument(
+        "--describe", action="store_true", help="compare two settings, not an arm: no keep rule"
+    )
     args = parser.parse_args()
     pairs = {}
     for pair in args.pairs:
         base_run, arm_run = pair.split(":")
-        pairs[pair] = compare_pair(load(base_run), load(arm_run))
-    report = {"arm": args.arm, "pairs": pairs, "decision": keep(pairs)}
+        pairs[pair] = compare_pair(load(base_run), load(arm_run), describe=args.describe)
+    report: dict[str, Any] = {"arm": args.arm, "pairs": pairs}
+    if args.describe:
+        report["decision"] = None
+        printed: Any = {k: v["correct"] for k, v in pairs.items()}
+    else:
+        report["decision"] = keep(pairs)
+        printed = report["decision"]
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / f"{args.arm}.json").write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps(report["decision"], indent=2))
+    print(json.dumps(printed, indent=2))
 
 
 if __name__ == "__main__":

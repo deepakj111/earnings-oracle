@@ -180,6 +180,14 @@ def test_summary_reports_no_context_rows_and_latency() -> None:
     assert "generation_latency_s" not in summarize([row("correct")], "m", "j")
 
 
+def test_summary_counts_cut_off_replies_only_when_there_are_some() -> None:
+    rows = [row("correct", finish_reason="MAX_TOKENS"), row("declined", finish_reason="MAX_TOKENS"),
+            row("correct", finish_reason="STOP")]  # fmt: skip
+    out = summarize(rows, "m", "j")
+    assert out["cut_off"] == {"n": 2, "judged_correct": 1}
+    assert "cut_off" not in summarize([row("correct", finish_reason="STOP")], "m", "j")
+
+
 def test_repeats_write_to_their_own_directory() -> None:
     assert output_dir("cfg", {"name": "rag"}).parts[-2:] == ("cfg", "rag")
     assert output_dir("cfg", {"name": "rag", "repeat": 1}).name == "rag_r1"

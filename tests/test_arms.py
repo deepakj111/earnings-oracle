@@ -165,6 +165,15 @@ def test_comparison_refuses_runs_that_are_not_a_pair() -> None:
         compare_pair(base, rows({"a": ("correct", 1, None)}))
 
 
+def test_describe_compares_two_settings_without_an_arm() -> None:
+    base = rows({"a": ("correct", 1, None), "b": ("incorrect", 0, None)})
+    other = rows({"a": ("correct", 1, None), "b": ("correct", 1, None)})
+    out = compare_pair(base, other, describe=True)
+    assert (out["correct"]["wins"], out["correct"]["losses"]) == (1, 0)
+    assert "touched" not in out["correct"]
+    assert out["correct"]["win_ids"] == ["b"]
+
+
 def test_routing_ignores_the_rewritten_query(monkeypatch: pytest.MonkeyPatch) -> None:
     chunk = Chunk("c0", "PFIZER_2021_10K", 3, "Property, plant and equipment")
     index = SimpleNamespace(chunks=[chunk], doc_mask=lambda docs: None)

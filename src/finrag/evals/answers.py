@@ -299,6 +299,16 @@ def summarize(all_rows: list[dict[str, Any]], model: str, judge_model: str) -> d
     # prompt (an oracle question with no evidence page, or retrieval finding nothing).
     out["no_context"] = sum(1 for r in rows if r["excerpts"] == 0)
     out["parse_failures"] = sum(1 for r in rows if r["parse_failed"])
+    # Replies stopped at the output-token limit. They are judged as returned (a user
+    # would see the same cut-off text) and never cached, so they can't be replayed
+    # offline. Counting the ones judged correct gives the strict reading, where a
+    # cut-off reply counts as wrong.
+    cut = [r for r in rows if r.get("finish_reason") == "MAX_TOKENS"]
+    if cut:
+        out["cut_off"] = {
+            "n": len(cut),
+            "judged_correct": sum(r["label"] == "correct" for r in cut),
+        }
     timed = [r["latency_s"] for r in answered if r.get("latency_s") is not None]
     if timed:
         out["generation_latency_s"] = {
