@@ -35,7 +35,12 @@ def request_key(namespace: str, payload: dict[str, Any]) -> str:
 class ResponseCache:
     def __init__(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        self._conn = sqlite3.connect(str(path), check_same_thread=False)
+        # WAL: a process reading the cache (a progress check, the API in replay
+        # mode) never blocks a run writing to it. Under the default rollback
+        # journal a reader's scan made a run's commit fail with "database is
+        # locked" after Python's 5 s wait. The longer timeout covers writer vs writer.
+        self._conn = sqlite3.connect(str(path), check_same_thread=False, timeout=30)
+        self._conn.execute("PRAGMA journal_mode=WAL")
         self._lock = threading.Lock()
         self.hits = 0
         self.misses = 0

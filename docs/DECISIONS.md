@@ -510,8 +510,8 @@ This supersedes the "a person checks it" part of D-006 for narrative items, and 
 - For unanswerable questions, the `absent` pattern matches nowhere in the filing.
 - All 18 candidates pass.
 
-**Model review** (`python -m finrag.evals.review_candidates`) → `narrative_review.json`. **Pending:** it needs the API and hasn't run yet, so no candidate is in the eval today.
-- **Reviewer:** `review_model` (`gemini-4-neon`), deliberately neither the generator nor the judge.
+**Model review** (`python -m finrag.evals.review_candidates`) → [`narrative_review.json`](../evals/results/edgar/narrative_review.json). *Ran 2026-12-01: 16 of 18 pass (003 and 006 fail; see DATA_AND_EVAL.md).*
+- **Reviewer:** `review_model`, deliberately neither the generator nor the judge. It was `gemini-4-neon`, but on 2026-12-01 that model returned 403, "Access requires an eligible paid billing account", on this credits account, as did `gemini-4-carbon`. One-word probe calls found `gemini-4-hydrogen`, `gemini-3.1-pro-preview` and `gemini-2.5-pro` accessible. The reviewer is now `gemini-4-hydrogen`, the newest family that is still neither generator nor judge. No candidate had been reviewed before the switch.
 - **Input:** only the filing text and the candidate.
 - **Output:** strict yes/no fields. Is every fact supported? Is the answer complete? Is the question unambiguous? Does the text answer it?
 - **Full filing for unanswerable questions,** since absence can't be judged from a few pages.
@@ -519,10 +519,14 @@ This supersedes the "a person checks it" part of D-006 for narrative items, and 
 
 **Judge validation without hand labels.**
 1. **Cross-model agreement:** κ = 0.94 on 52 dev answers (D-019).
-2. **Exact numeric agreement (pending the EDGAR runs):** every EDGAR numeric answer will be scored against its XBRL value, and each run's summary will report how often the judge agrees on correct vs not correct (D-022). Across three settings that will be about 96 answers, with no labelling. The scorer and the summary field are built and tested. The runs need the API.
+2. **Exact numeric agreement:** every EDGAR numeric answer is scored against its XBRL value, and each run's summary reports how often the judge agrees on correct vs not correct (D-022). *Ran 2026-12-01: 96 of 96 agree, though no answer had a wrong number to catch.*
 
 **Limits, stated rather than hidden.**
 - The numeric check covers numeric questions only, so judge errors peculiar to narrative answers go unmeasured.
+
+**Narrative results (2026-12-01).** Closed-book 4/16, oracle 15/16, retrieval 16/16 ([`edgar_narrative_answers`](../evals/results/answers/edgar_narrative_answers/)). Two limits showed up, both in answers with no filing in context:
+- **The oracle is empty for 014 and 016.** An unanswerable question has no gold page, so its oracle run is closed-book. The oracle is a ceiling only for questions whose answer is on a page.
+- **The judge labels a wrong-reason decline inconsistently.** Three near-identical "that period hasn't happened yet" answers were labelled correct, incorrect and declined. Retrieval answers never took that form, so the retrieval result stands, but it is a judge error peculiar to narrative answers, the kind the numeric check can't see.
 - The reviewer, judge and generator are all Gemini models and may share blind spots.
 - Narrative results are reported as machine-verified, alongside FinanceBench's expert-written gold rather than in place of it.
 
@@ -654,10 +658,48 @@ Live latency is dominated by generation and is not measured yet: it needs the AP
 | 4 | Arms (D-026): abbreviation retrieval check, `fb_dev_arms`, the EDGAR arm runs, then `compare` | about 300 | about $4 |
 | 5 | `fb_test_answers`: the test split's one run (99 questions × 4 settings, D-016) | about 800 | about $6 |
 | 6 | `fb_dev_long_context` (1 run) and `fb_dev_thinking` (2 runs), 51 questions each | about 300 with judging | about $10 |
-| 7 | Re-judge the unjudged dev answer, and the two disputed gold answers with corrected gold (a small script, still to write) | 3 | < $0.1 |
+| 7 | Re-judge the unjudged dev answer, and the disputed gold answers with corrected gold (a small script, still to write) | 3 | < $0.1 |
 
 The total is about $24 at these estimates, out of roughly $210 in credits that expire 2026-12-23.
 
 **Order rationale.**
 - EDGAR first: its runs check the judge against exact XBRL scores (D-022, D-024), and the arms' no-harm check needs them.
 - The test split runs once, after the arms are decided, so the final configuration is fixed before test is seen.
+
+**Two reliability fixes found on the queue (2026-12-01).**
+- **Request deadline.** A dropped connection stalled the narrative run for an hour: the client had no request timeout, and retries only caught HTTP errors. Requests now time out after `request_timeout_s` (default 300 s, sized for long-context calls), and timeouts and transport errors are retried with the 5xx backoff. They are counted as status 0 in a run's retry tally.
+- **Cache readers never block the run.** A progress query on the 1 GB response cache made the rerun's commit fail with `database is locked`: under SQLite's rollback journal, a reader blocks the writer, and Python waits only 5 s. The cache now uses WAL mode with a 30 s busy timeout. A test holds a read transaction open during a write.
+
+Both fixes have tests. Answers cached before each failure were reused on restart, so none was paid for twice.
+
+---
+
+## D-029 Every FinanceBench gold answer is checked the same way, and the check only flags
+
+**Context.** Both disputed gold answers (D-019) were found by reviewing our own misses. A gold error behind an answer the judge accepted is never looked at that way, so adjusted accuracy could only rise. Published audits of FinanceBench report rates of wrong or ambiguous gold, but with different definitions, and we have not reproduced them.
+
+**Decision.** A third model checks all 150 gold answers in one pass, whether we missed them or not (`python -m finrag.evals.gold_check` → [`gold_check.json`](../evals/results/financebench/gold_check.json)).
+- **Reviewer:** `review_model` (`gemini-4-hydrogen`), neither generator nor judge. It never sees a system answer.
+- **Input:** the question, the gold answer and justification, the benchmark's evidence excerpts and the full text of each evidence page. It works out its own answer first.
+- **Verdicts:** supported, wrong, ambiguous or unverifiable.
+- **Flags only.** No score changes and the gold is never edited. A dispute still needs a filing quote in `gold_disputes.csv`.
+- **Validity check set in advance:** it must flag the two known disputes, 00283 and 00080.
+
+**Result (2026-12-01).** 34 of 150 flagged (22.7%): 19 wrong, 13 unverifiable, 2 ambiguous. Both known disputes are flagged. The rate is 6% on `metrics-generated` questions and about 30% on the two open-ended types. Each flag is grouped by the reviewer's stated reason in [`gold_check_flags.csv`](../evals/analysis/gold_check_flags.csv). The grouping is the author's reading of the reviewer's reasons, checked against filing text only for the first group:
+
+| Group | Flags | What it means |
+|---|---|---|
+| Filing contradicts the gold | 3 | 00283 and 00080 (known), and **00585, new**: Boeing's 10-K reports an effective tax rate of (0.6)% for 2022 and 14.7% for 2021 (Note 4, PDF page 77); the gold has both signs reversed |
+| Precision | 2 | $0.40 for $389M, and $4.60 for $4,625M, in USD billions |
+| Definition choice | 7 | The gold is one reasonable reading (ending vs average inventory, parent vs consolidated net income, Ulta's fiscal-year naming) |
+| Incomplete or overstated | 11 | The gold's core is right, but it skips part of the question or claims something the evidence doesn't show |
+| Evidence insufficient | 11 | The benchmark's evidence pages alone don't support the gold (truncated pages, outside knowledge) |
+
+**What it means.**
+- **"Flagged" is not "wrong".** The reviewer is strict, and most flags are about completeness, definitions or the evidence given. Clear errors that the filing contradicts are 3 of 150 (2%), and 5 (3%) with the precision cases.
+- **The symmetric check found what the miss-only review couldn't.** 9 dev questions are flagged where our answer was judged correct. One of them, 00585, is a real gold error: our answer used the filing's signs, and the judge accepted the sign difference.
+- **It independently flags the cause of a known miss.** All four Ulta "FY2023" questions are flagged, including dev 00606, the fiscal-year naming miss in ERROR_ANALYSIS.
+- **Raw accuracy stays the headline.** A flag never changes a score.
+- **00585 is now the third dispute** in `gold_disputes.csv`, with the filing quote. It won't move dev accuracy, since our answer is already judged correct; it records a gold error the miss-only review could not find. A test checks that every dispute's quote is on its listed page.
+
+**Run notes.** One reply came back empty and stopped the first pass after 98 verdicts. Empty replies are never cached, so no bad verdict was stored. A later pass hit HTTP 429 on the review model at 2 concurrent requests and finished at 1. All 150 verdicts are cached, and `--offline` rebuilds the report for free.

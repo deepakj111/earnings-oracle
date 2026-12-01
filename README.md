@@ -11,15 +11,17 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
 
 - **Corpora**
   - The [FinanceBench](https://github.com/patronus-ai/financebench) open sample: 150 questions over public-company filings. This is the external benchmark.
-  - A small set over recent EDGAR 10-Ks for NVDA, WMT, NFLX and UNH. Numeric questions take their gold answers from SEC XBRL. Narrative and unanswerable candidates are grounded in verbatim quotes and pass mechanical checks against the filing. They enter the eval after a model review, which is still pending; none are hand-verified (D-024).
+  - A small set over recent EDGAR 10-Ks for NVDA, WMT, NFLX and UNH. Numeric questions take their gold answers from SEC XBRL. Narrative and unanswerable candidates are grounded in verbatim quotes and pass mechanical checks against the filing. A third-model review passed 16 of 18, and only those enter the eval. None are hand-verified (D-024).
 - **Pipeline**
   - Parse filings (PDF and EDGAR HTML), keeping page numbers so answers can cite pages.
   - Dense retrieval, routed to the filings of the company and fiscal year a question names. Hybrid BM25 search and open cross-encoder reranking were tested and rejected.
   - Generate answers with page-level citations, and decline when the filings don't support an answer.
-  - Answer numeric questions from SEC's XBRL `companyfacts` API.
+  - SEC's XBRL `companyfacts` API supplies exact gold values for the EDGAR numeric questions. It isn't yet a tool the pipeline answers with: retrieval already gets all 32 right.
 - **Evaluation**
   - Retrieval scored against gold evidence pages.
-  - Answers scored by an LLM judge, checked by cross-model agreement (κ 0.94). A second, automatic check against exact XBRL scores is built and tested, but pending: the EDGAR answer runs need the API (D-024).
+  - Answers scored by an LLM judge, checked by cross-model agreement (κ 0.94). On the EDGAR numeric set, it also agrees with exact XBRL scores on all 96 answers (D-024). No answer there had a wrong number, so this doesn't yet show it catches one.
+  - On the 16 machine-verified narrative, unanswerable and false-premise questions, retrieval answers all 16 and closed-book none of the 11 narrative ones. The oracle scores 15/16 because two unanswerable questions have no evidence page to give it ([`docs/DATA_AND_EVAL.md`](docs/DATA_AND_EVAL.md)).
+  - All 150 FinanceBench gold answers checked by a third model, missed or not, flags only: 34 flagged, mostly completeness and definitions; 3 contradicted by the filing, one of them new (D-029).
   - Baselines: closed-book, oracle-evidence and long-context.
   - Every component is kept only if an ablation shows it helps.
 
@@ -44,6 +46,8 @@ What was tried and why each choice was made, with paired confidence intervals, i
 - Open cross-encoder rerankers (MS MARCO MiniLM and TinyBERT) lowered evidence MRR from 0.70 to 0.33–0.42 by demoting financial-statement tables, so they were rejected (D-015).
 
 Every wrong or declined dev answer is tagged with a cause in [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md). In the main setting, the misses are disputed gold answers, one abbreviation retrieval miss and one fiscal-year naming mismatch, with no arithmetic or reasoning errors. Closed-book is wrong on 27% of the questions it answers, retrieval on 4%. The two causes it found are now candidate arms (abbreviation expansion, a fiscal-year note), each with a keep rule written down before it runs. Their runs are pending the API (D-026).
+
+What the system searches, which questions it's tested on and how each answer is scored, with every count and result linked to a committed file, is on one page: [`docs/DATA_AND_EVAL.md`](docs/DATA_AND_EVAL.md).
 
 Raw per-question results are under [`evals/results/`](evals/results/).
 
