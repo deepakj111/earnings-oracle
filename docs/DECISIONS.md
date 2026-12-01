@@ -809,7 +809,7 @@ Every committed summary was rebuilt offline from the cache: every rate and inter
 - **The dev decisions hold on test.**
   - Retrieval matches the oracle.
   - 4,000 words beats 2,000 (D-018): 5 of its 7 gains are questions where the income statement didn't fit in 2,000 words.
-  - Long context isn't significantly better, at about 8x the cost. Its wins are mostly questions that don't name the company or year, where the long-context setting is handed the right filing (ERROR_ANALYSIS).
+  - Long context isn't significantly better, at about 8x the cost. It wins 5 and loses 2. Two of its wins are questions that don't name the company or year, where the long-context setting is handed the right filing (ERROR_ANALYSIS).
 - **Cut-off replies.** 6 of 495 answers stopped at the 4,096-token output limit, 3 of them in the final setting. They are judged as returned and not re-run: re-running only failures on test would be choosing results after seeing them. Counting all 3 as wrong, the final setting is 0.89. Summaries now report them as `cut_off`.
 - **No test result changes v2.** The misses are analysed in [ERROR_ANALYSIS.md](ERROR_ANALYSIS.md). What they suggest goes into the next design (D-031): explicit fiscal periods, asking which company or filing when a question doesn't say, and retrying a reply that hits the limit.
 

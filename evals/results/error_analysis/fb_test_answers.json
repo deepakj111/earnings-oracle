@@ -359,7 +359,7 @@
       "question_type": "metrics-generated",
       "auto_tag": "declined_with_evidence",
       "cause": "context_budget",
-      "explanation": "Walmart's income statement wasn't in the 2"
+      "explanation": "Walmart's income statement wasn't in the 2,000-word context; declined. Right at 4,000 words."
     },
     {
       "id": "financebench_id_06655",
@@ -368,7 +368,7 @@
       "question_type": "metrics-generated",
       "auto_tag": "declined_with_evidence",
       "cause": "context_budget",
-      "explanation": "Amazon's COGS wasn't in the 2"
+      "explanation": "Amazon's COGS wasn't in the 2,000-word context; declined. Right at 4,000 words."
     },
     {
       "id": "financebench_id_10130",
@@ -377,7 +377,7 @@
       "question_type": "metrics-generated",
       "auto_tag": "declined_with_evidence",
       "cause": "context_budget",
-      "explanation": "Corning's income statement wasn't in the 2"
+      "explanation": "Corning's income statement wasn't in the 2,000-word context; declined. Right at 4,000 words."
     },
     {
       "id": "financebench_id_00521",

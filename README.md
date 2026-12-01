@@ -68,9 +68,16 @@ Paired against the final setup on the same questions ([`test_settings.json`](eva
 - **Retrieval vs closed-book:** +0.38 [+0.28, +0.48]. Closed-book is wrong on 32% of the questions it answers, retrieval on 5%.
 - **Retrieval vs the oracle:** the same score, with 3 questions each way.
 - **4,000 vs 2,000 words:** +0.07 [+0.02, +0.12], 7 questions to none. The dev choice (D-018) holds on test.
-- **Long context:** +0.03 [−0.02, +0.08], McNemar p = 0.45, at about 8x the generation cost and 1.6x the median latency. Its wins are mostly questions that don't name the company or year, where it is handed the right filing.
+- **Long context:** +0.03 [−0.02, +0.08], McNemar p = 0.45, at about 8x the generation cost and 1.6x the median latency. It wins 5 questions and loses 2. Two of the wins are questions that don't name the company or year, where it is handed the right filing.
 
-Of the 9 misses, 4 are questions where every setting gives the same answer and the gold check flags the gold (D-029). Two name no company or no year. One is a retrieval miss, and two are Ulta's fiscal-year naming, the one system failure seen on both splits. There are no arithmetic errors. 3 replies stopped at the output-token limit; counting all 3 as wrong gives 0.89 ([`ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md)).
+Of the 9 misses:
+- 3 are questions where every setting gives the same answer and the gold check flags the gold (D-029).
+- 1 (02119, a JPMorgan "liquidation" question the gold check also flags) is answered only closed-book and with long context.
+- 2 name no company or no year.
+- 1 is a retrieval miss.
+- 2 are Ulta's fiscal-year naming, the one system failure seen on both splits.
+
+There are no arithmetic errors. 3 replies stopped at the output-token limit; counting all 3 as wrong gives 0.89 ([`ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md)).
 
 **Dev split (51 questions)**, which guided every decision, so these numbers are optimistic:
 

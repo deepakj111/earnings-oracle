@@ -36,6 +36,6 @@ financebench_id_02419,rag_w2000,gold_flagged,Same as oracle.
 financebench_id_02419,rag_w4000,gold_flagged,Same as oracle.
 financebench_id_02419,full_filing,gold_flagged,Same as oracle.
 financebench_id_04103,rag_w2000,context_budget,"COGS wasn't in the 2,000-word context; declined. Right at 4,000 words (that reply was cut off at the token limit, but the figure came first)."
-financebench_id_06247,rag_w2000,context_budget,Walmart's income statement wasn't in the 2,000-word context; declined. Right at 4,000 words.
-financebench_id_06655,rag_w2000,context_budget,Amazon's COGS wasn't in the 2,000-word context; declined. Right at 4,000 words.
-financebench_id_10130,rag_w2000,context_budget,Corning's income statement wasn't in the 2,000-word context; declined. Right at 4,000 words.
+financebench_id_06247,rag_w2000,context_budget,"Walmart's income statement wasn't in the 2,000-word context; declined. Right at 4,000 words."
+financebench_id_06655,rag_w2000,context_budget,"Amazon's COGS wasn't in the 2,000-word context; declined. Right at 4,000 words."
+financebench_id_10130,rag_w2000,context_budget,"Corning's income statement wasn't in the 2,000-word context; declined. Right at 4,000 words."

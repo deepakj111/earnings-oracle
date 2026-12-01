@@ -23,6 +23,7 @@ import argparse
 import csv
 import json
 from collections import Counter
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -114,12 +115,22 @@ def analyse(runs: dict[str, dict[str, dict[str, Any]]], causes: list[dict[str, s
     }
 
 
+def read_causes(f: Iterable[str]) -> list[dict[str, str]]:
+    """Rows of a causes CSV. An unquoted comma in an explanation splits it into an extra
+    field, which csv.DictReader keeps under the key None and the analysis would drop."""
+    rows = list(csv.DictReader(f))
+    for row in rows:
+        if None in row:
+            raise SystemExit(f"{row['id']} / {row['run']}: extra fields; quote the explanation")
+    return rows
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("config", help="results directory under evals/results/answers")
     args = parser.parse_args()
     with (CAUSES_DIR / f"{args.config}_causes.csv").open(newline="", encoding="utf-8") as f:
-        causes = list(csv.DictReader(f))
+        causes = read_causes(f)
     report = analyse(load_runs(args.config), causes)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / f"{args.config}.json").write_text(json.dumps(report, indent=2) + "\n")

@@ -94,15 +94,16 @@ python -m filing_analyst.evals.error_analysis fb_test_answers
 |---|---|---|
 | Fiscal-year naming | 00521, 00605 | Ulta again. The question's "FY2023" is the year Ulta calls fiscal 2022. The model answers for fiscal 2022 and declines "FY2023", or declines outright. 00605 is declined in every setting, long context included, so retrieval isn't the cause. |
 | Gold flagged by the gold check | 00790, 02419 | Every setting gives the same answer, and the gold looks wrong. CVS's PP&E is 5.6% of assets, but the gold calls it capital-intensive from its ROA. Pfizer's Upjohn separation was completed in 2020, but the gold says it is "spinning off" as of Q2 2023. Both were flagged in D-029. Neither is a filed dispute, so raw scores stand. |
-| Ambiguous question | 01911, 02119 | Every setting declines. MGM reports no "Adjusted EBIT", and the gold sets a negative ratio to zero. The JPMorgan "liquidation" gold uses tangible book value per share as the payout. Both were flagged in D-029. |
+| Ambiguous question | 01911, 02119 | MGM 01911: every setting declines, because MGM reports no "Adjusted EBIT" and the gold sets a negative ratio to zero. JPMorgan 02119: the "liquidation" gold uses tangible book value per share as the payout. The oracle and both retrieval settings decline it, while closed-book and long context give the gold's answer. Both were flagged in D-029. |
 | Company not named | 00601 | "What drove the reduction in SG&A … in FY2023?" names no company. Over all 358 filings, retrieval can't know it means Ulta. Long context, which is given Ulta's filing, gets it right. |
 | Period not named | 02416 | "This 10-K report" names no year. Retrieval picked an older Pfizer 10-K, and the answer lists that filing's acquisitions. |
 | Retrieval miss | 00651 | The page comparing FY2022 with FY2023 adjusted EPS growth wasn't retrieved. The answer compares guidance updates during 2023 instead. Flagged in D-029 as a definition choice. |
 
 **What the misses show:**
 - **No arithmetic errors.** All 33 `metrics-generated` questions (fixed formulas such as DPO or the cash conversion cycle) are correct with the oracle, with 4,000-word retrieval and with long context. Where a ratio answer was wrong in another setting, it used a different definition of the ratio (the quick ratio in 00799 and 00807), not wrong arithmetic.
-- **About half the misses aren't the system's.**
-  - 4 of 9 are questions where every setting, long context included, gives the same answer, and the gold check flags the gold (00790, 02419, 01911, 02119).
+- **A third of the misses look like the gold's, not the system's.**
+  - 3 of 9 are questions where every setting, long context included, gives the same answer, and the gold check flags the gold (00790, 02419, 01911).
+  - 02119 is flagged too, but closed-book and long context give the gold's figure, so it isn't counted here.
   - 2 more come from questions that don't name the company or year (00601, 02416). An analyst's tool would ask, or show which filing it used.
 - **Fiscal-year naming is the one system failure seen on both splits.** On dev, the prompt note aimed at it was rejected (D-026). In the next design, every figure carries its fiscal period and period end date (PRODUCT.md).
 - **One retrieval miss in 99**, against one in 51 on dev.
