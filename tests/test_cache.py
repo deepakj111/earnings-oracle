@@ -34,3 +34,20 @@ def test_persists_across_instances(tmp_path: Path) -> None:
     first.put(key, "ns", {"text": "answer"})
     first.close()
     assert ResponseCache(path).get(key) == {"text": "answer"}
+
+
+def test_an_open_reader_does_not_block_a_write(tmp_path: Path) -> None:
+    import sqlite3
+    import time
+
+    path = tmp_path / "c.sqlite"
+    cache = ResponseCache(path)
+    cache.put("k1", "ns", {"v": 1})
+    reader = sqlite3.connect(str(path))
+    reader.execute("BEGIN")
+    reader.execute("SELECT count(*) FROM responses").fetchone()  # holds a read snapshot
+    start = time.monotonic()
+    cache.put("k2", "ns", {"v": 2})
+    assert time.monotonic() - start < 1
+    reader.rollback()
+    assert cache.get("k2") == {"v": 2}
