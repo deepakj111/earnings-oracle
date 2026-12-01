@@ -511,7 +511,7 @@ This supersedes the "a person checks it" part of D-006 for narrative items, and 
 - All 18 candidates pass.
 
 **Model review** (`python -m finrag.evals.review_candidates`) → `narrative_review.json`. **Pending:** it needs the API and hasn't run yet, so no candidate is in the eval today.
-- **Reviewer:** `review_model` (`gemini-4-neon`), deliberately neither the generator nor the judge.
+- **Reviewer:** `review_model`, deliberately neither the generator nor the judge. It was `gemini-4-neon`, but on 2026-12-01 that model returned 403, "Access requires an eligible paid billing account", on this credits account, as did `gemini-4-carbon`. One-word probe calls found `gemini-4-hydrogen`, `gemini-3.1-pro-preview` and `gemini-2.5-pro` accessible. The reviewer is now `gemini-4-hydrogen`, the newest family that is still neither generator nor judge. No candidate had been reviewed before the switch.
 - **Input:** only the filing text and the candidate.
 - **Output:** strict yes/no fields. Is every fact supported? Is the answer complete? Is the question unambiguous? Does the text answer it?
 - **Full filing for unanswerable questions,** since absence can't be judged from a few pages.
