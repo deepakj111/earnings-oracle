@@ -661,3 +661,9 @@ The total is about $24 at these estimates, out of roughly $210 in credits that e
 **Order rationale.**
 - EDGAR first: its runs check the judge against exact XBRL scores (D-022, D-024), and the arms' no-harm check needs them.
 - The test split runs once, after the arms are decided, so the final configuration is fixed before test is seen.
+
+**Two reliability fixes found on the queue (2026-12-01).**
+- **Request deadline.** A dropped connection stalled the narrative run for an hour: the client had no request timeout, and retries only caught HTTP errors. Requests now time out after `request_timeout_s` (default 300 s, sized for long-context calls), and timeouts and transport errors are retried with the 5xx backoff. They are counted as status 0 in a run's retry tally.
+- **Cache readers never block the run.** A progress query on the 1 GB response cache made the rerun's commit fail with `database is locked`: under SQLite's rollback journal, a reader blocks the writer, and Python waits only 5 s. The cache now uses WAL mode with a 30 s busy timeout. A test holds a read transaction open during a write.
+
+Both fixes have tests. Answers cached before each failure were reused on restart, so none was paid for twice.
