@@ -6,6 +6,11 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
 > [`v1-prototype`](https://github.com/deepakj111/earnings-oracle/tree/v1-prototype) tag.
 > [`docs/V1_POSTMORTEM.md`](docs/V1_POSTMORTEM.md) explains why it was rebuilt: its
 > benchmark turned out to be invalid, and it had grown larger than it could justify.
+>
+> **Next:** extending it from questions about one filing to analyst research across
+> companies and years, with retrieval as one tool of an agent. What it is for and why each
+> component exists: [`docs/PRODUCT.md`](docs/PRODUCT.md); the steps:
+> [`docs/ROADMAP.md`](docs/ROADMAP.md) (D-031).
 
 ## What v2 is
 

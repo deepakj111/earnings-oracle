@@ -781,3 +781,39 @@ Every committed summary was rebuilt offline from the cache: every rate and inter
   - Both settings miss 00283 (disputed gold) and 00606 (Ulta's fiscal-year naming).
   - `compare.py` compares only arm runs, so this pairing was done by hand from the two answer files.
   - The test split repeats this comparison on 99 questions.
+
+---
+
+## D-031 The system becomes a research assistant over SEC filings, and retrieval becomes one of its tools
+
+**Context.** By 2026-12-01, retrieval on FinanceBench was close to its ceiling. On dev, retrieval at 4,000 words with abbreviation expansion scored 0.94. The whole filing as context scored 0.96 at about 10x the generation cost. The only question that separated them (00585) flips between identical runs. The dev error analysis found one retrieval miss and no generation errors (D-025). On this benchmark, no further technique can show a gain larger than run-to-run noise. Analysts also ask questions FinanceBench doesn't cover: several companies and years, ratios, screening, what changed between filings, figures from earnings releases.
+
+**Decision.** Extend the system to those questions as described in [PRODUCT.md](PRODUCT.md), in the order of [ROADMAP.md](ROADMAP.md).
+- **One agent with five tools:**
+  - `xbrl_facts`, SQL over XBRL company facts;
+  - `search_filing`, the v2 retrieval pipeline inside one filing, indexed on demand;
+  - `edgar_fulltext`;
+  - `read_section`;
+  - `calculator`.
+
+  Plus a verifier that checks every figure against its source, and parallel workers for peer comparisons only.
+- **Retrieval stays, as a tool.** It is still needed for:
+  - narrative, KPI and non-GAAP questions, which XBRL doesn't cover;
+  - earnings releases, which have no XBRL statements;
+  - finding the page behind a figure;
+  - controlling cost, since reading whole filings cost about 10x more on dev for no measurable gain.
+- **Three evaluation levels:**
+  - FinanceBench evaluates `search_filing` (the v2 results, frozen at the `v2.0` tag);
+  - a new analyst set, built and split before any agent code runs on it, evaluates the system, and every ablation runs on it;
+  - the 27 public Finance Agent Benchmark questions serve as an outside reference.
+- **Every component has a keep rule written before it runs, as in v2.** That includes each tool, the verifier and the parallel workers. Among them, the tool ablation (XBRL only, text only, both, whole sections in place of search) tests this decision's claim that retrieval earns its place.
+
+**Alternatives.**
+- *Move to a harder public benchmark only.* The Finance Agent Benchmark is the closest to analyst work, but only 27 questions are public, and its leaderboard is scored on a private test set. That is too few for paired ablations, so it is a reference, not the development set.
+- *Long context in place of retrieval.* Measured on dev: no gain, at 10x cost and 2x latency.
+- *More techniques on FinanceBench* (query rewriting, a second embedder). No failure on dev for them to fix, and retrieval is frozen since the test split was scored (D-016).
+- *Several agent roles.* More prompts and more coordination errors. Parallel workers are tested only where the per-company work is independent.
+
+**What would change it.** If the tool ablation shows text search adds nothing on the analyst set, `search_filing` is dropped from the agent and kept only as the v2 result. If the single agent matches the parallel workers on comparisons, the workers are removed.
+
+**v2 carries on unchanged:** the FinanceBench test answer run happens once, with the setup frozen by D-030 (ROADMAP step 1).
