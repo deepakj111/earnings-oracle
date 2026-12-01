@@ -69,6 +69,7 @@ def test_arm_flags_follow_what_the_arm_changes() -> None:
     assert arm_applied("What was COGS?", abbrev) is True
     assert arm_applied("What was revenue?", abbrev) is False
     assert arm_applied("What was revenue?", {"fiscal_year_note": True}) is True
+    assert arm_applied("What was revenue?", {"thinking_budget": 0}) is True  # 0 is a setting
     assert arm_applied("What was COGS?", {}) is None  # not an arm run
 
 

@@ -83,10 +83,11 @@ def retrieval_query(question: str, run: dict[str, Any]) -> str:
 def arm_applied(question: str, run: dict[str, Any]) -> bool | None:
     """Whether this run's candidate arm changed this question's input; None if no arm.
 
-    The fiscal-year note changes every prompt; abbreviation expansion only queries
-    with a known abbreviation. Comparisons split flips by this flag (evals/compare.py).
+    The fiscal-year note and a thinking budget change every question; abbreviation
+    expansion only queries with a known abbreviation. Comparisons split flips by this
+    flag (evals/compare.py).
     """
-    if run.get("fiscal_year_note"):
+    if run.get("fiscal_year_note") or run.get("thinking_budget") is not None:
         return True
     if run.get("expand_abbreviations"):
         return retrieval_query(question, run) != question

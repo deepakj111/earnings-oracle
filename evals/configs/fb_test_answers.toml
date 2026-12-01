@@ -1,5 +1,7 @@
-# End-to-end answers on the test split (99 questions), run once with the settings
-# fixed on dev (D-018). Same four settings as fb_dev_answers so the tables line up.
+# End-to-end answers on the test split (99 questions), run once, after every dev
+# decision (D-016, D-030). The same four settings as fb_dev_answers so the tables line
+# up, plus the long-context baseline. Before the run, the retrieval settings get the
+# options of any arm that passed its keep rule and the chosen thinking budget (D-030).
 split = "test"
 
 [[run]]
@@ -19,3 +21,7 @@ word_budget = 2000
 name = "rag_w4000"
 context = "retrieval"
 word_budget = 4000
+
+[[run]]
+name = "full_filing"
+context = "full_filing"
