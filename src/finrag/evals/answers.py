@@ -273,7 +273,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="FinanceBench end-to-end answer eval")
     parser.add_argument("config", type=Path)
     parser.add_argument("--limit", type=int, default=None, help="first N questions (smoke test)")
-    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument(
+        "--workers", type=int, default=None, help="questions at once (default: max_concurrency)"
+    )
     parser.add_argument(
         "--offline", action="store_true", help="use cached responses only; never call the API"
     )
@@ -327,7 +329,7 @@ def main() -> None:
             matcher=matcher,
             numeric=numeric,
         )
-        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        with ThreadPoolExecutor(max_workers=args.workers or s.max_concurrency) as pool:
             rows = list(pool.map(task, questions))
         model = run.get("model", s.generation_model)
         results = summarize(rows, model, s.judge_model)

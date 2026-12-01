@@ -35,6 +35,11 @@ class Settings(BaseSettings):
     data_dir: Path = Path("data")
     cache_path: Path = Path("data/cache/llm_responses.sqlite")
 
+    # Parallel requests to Vertex AI: embedding batches in flight, and questions
+    # answered at once by the eval runner. Kept low after the project's suspension
+    # (likely triggered by a burst of parallel embedding calls); raise with care.
+    max_concurrency: int = 2
+
     # The API (api.py). `api_scope` picks the corpus: "all_docs" (FinanceBench's 358
     # filings) or "edgar". With `api_offline`, answers come only from the response
     # cache, so a demo runs without cloud credentials; `api_namespace` names the cache
