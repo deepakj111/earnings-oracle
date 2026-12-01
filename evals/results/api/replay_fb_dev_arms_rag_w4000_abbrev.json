@@ -1,0 +1,11 @@
+{
+  "run": "fb_dev_arms/rag_w4000_abbrev",
+  "target": "in-process",
+  "namespace": "answers:fb_dev_arms:rag_w4000_abbrev:r0",
+  "questions": 51,
+  "identical": 51,
+  "differs": [],
+  "startup_seconds": 7.1,
+  "retrieve_ms_median": 29.2,
+  "note": "timings depend on the machine; the match counts don't"
+}

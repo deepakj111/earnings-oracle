@@ -1,6 +1,7 @@
 """The question-answering pipeline as evaluated: route, retrieve, generate.
 
     question -> route to the filings of the company and fiscal year it names
+             -> spell out finance abbreviations in the search query (D-026)
              -> dense search over 256-word chunks, top 50
              -> chunks in rank order up to 4,000 words
              -> answer with numbered excerpts and citations, or decline
@@ -133,7 +134,7 @@ class Pipeline:
         gen_llm: LLM,
         model: str | None = None,
         word_budget: int = WORD_BUDGET,
-        expand_abbreviations: bool = False,
+        expand_abbreviations: bool = True,  # kept by its keep rule (D-026)
         fiscal_year_note: bool = False,
     ) -> None:
         self.retriever = retriever

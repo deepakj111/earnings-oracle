@@ -1,6 +1,6 @@
 """Check that the API is the evaluated system: replay an eval run through it.
 
-    python -m filing_analyst.evals.api_replay fb_dev_answers rag_w4000
+    python -m filing_analyst.evals.api_replay fb_dev_arms rag_w4000_abbrev
 
 Starts the API in-process in replay mode, reading answers from the run's
 cache namespace (answers:<config>:<run>:r0). It sends every question of that
@@ -11,7 +11,7 @@ and prompt as the eval. Writes evals/results/api/replay_<config>_<run>.json
 and fails if any question differs.
 
 With --url it checks a running server instead, such as the compose stack
-(which replays fb_dev_answers/rag_w4000 by default), and writes
+(which replays fb_dev_arms/rag_w4000_abbrev by default), and writes
 replay_<config>_<run>_http.json. Needs no API access; FinanceBench runs
 only (the API's default corpus).
 """

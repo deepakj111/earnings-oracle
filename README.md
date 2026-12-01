@@ -97,12 +97,12 @@ Raw per-question results are under [`evals/results/`](evals/results/).
 docker compose up --build    # then open http://localhost:8501
 ```
 
-The page asks the API, which runs the evaluated pipeline (D-027): routing, retrieval, then an answer with page citations, or a decline when the filings don't support one. By default it runs in **replay mode**, answering from the response cache with no cloud credentials, so the example questions work offline. Live answers from Vertex AI use `compose.live.yaml`, which mounts gcloud application-default credentials.
+The page asks the API, which runs the evaluated pipeline (D-027): routing, retrieval with finance abbreviations spelled out, then an answer with page citations, or a decline when the filings don't support one. By default it runs in **replay mode**, answering from the response cache with no cloud credentials, so the example questions work offline. Live answers from Vertex AI use `compose.live.yaml`, which mounts gcloud application-default credentials.
 
 To check that the running stack answers exactly as the evaluation did (51 of 51 dev questions, D-027):
 
 ```bash
-uv run python -m filing_analyst.evals.api_replay fb_dev_answers rag_w4000 --url http://localhost:8000
+uv run python -m filing_analyst.evals.api_replay fb_dev_arms rag_w4000_abbrev --url http://localhost:8000
 ```
 
 Both need the FinanceBench files and the shared index under `data/`:

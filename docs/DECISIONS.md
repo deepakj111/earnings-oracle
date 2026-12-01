@@ -367,7 +367,15 @@ The judge is validated by cross-model agreement (κ = 0.94, D-019) and by exact 
 - `financebench_id_00283` (Pfizer, Upjohn separation cost). The filing says about $700M total, of which about 90% has been incurred, so about **$70M** remains. The gold's 77.78 (700/9) is an arithmetic error.
 - `financebench_id_00080` (PayPal working capital). The gold's $1.6B uses a non-standard definition that excludes cash and investments. The standard measure is $57,517M − $45,101M = **$12,416M**, and the yes/no conclusion is unchanged.
 
-Results will be reported **raw** (FinanceBench as published) and **adjusted** (affected answers re-judged against the corrected gold, `python -m filing_analyst.evals.adjusted`). The script exists; its run is queued (D-028, D-030).
+Results are reported **raw** (FinanceBench as published) and **adjusted** (affected answers re-judged against the corrected gold, `python -m filing_analyst.evals.adjusted`).
+
+**Result (2026-12-01):**
+- **Dev** ([`fb_dev_answers.json`](../evals/results/adjusted/fb_dev_answers.json)):
+  - retrieval at 4,000 words goes from 0.92 raw to 0.96 adjusted, as 00080 and 00283 turn correct;
+  - the oracle goes from 0.94 to 0.98;
+  - 2,000 words goes from 0.88 to 0.90;
+  - closed-book is unchanged.
+- **Test:** unchanged, since no dispute is a test question ([`fb_test_answers.json`](../evals/results/adjusted/fb_test_answers.json)).
 
 ---
 
@@ -640,6 +648,8 @@ The EDGAR numeric arm run first lost 6 questions to a dropped network connection
 - **The API never builds an index.** Building one embeds the whole corpus, so a missing index fails at startup rather than starting a paid job.
 - **Replay mode** (`FILING_ANALYST_API_OFFLINE`) answers only from the response cache, and an uncached question gets a 503. The demo runs with no cloud credentials, which keeps it working after the cloud credits expire.
 - **Localhost only.** There is no authentication, so compose binds both ports to 127.0.0.1. Question text is not logged, only lengths and timings.
+
+**Update (2026-12-01).** Abbreviation expansion joined the final setup (D-026), so it is now `Pipeline`'s default, and the API runs it. The replay check and the compose stack's default namespace point at that run, `fb_dev_arms/rag_w4000_abbrev`. `python -m filing_analyst.evals.api_replay fb_dev_arms rag_w4000_abbrev` gives 51 of 51 identical ([`replay_fb_dev_arms_rag_w4000_abbrev.json`](../evals/results/api/replay_fb_dev_arms_rag_w4000_abbrev.json)). The HTTP replay against the container below was made before this change, on `fb_dev_answers/rag_w4000`, and has not been repeated.
 
 **The evidence that the service is the evaluated system.** `python -m filing_analyst.evals.api_replay fb_dev_answers rag_w4000` starts the API in replay mode on the eval run's cache namespace and sends all 51 dev questions through `POST /ask`. Every response matches the eval run exactly in answer text, cited pages and context size ([`evals/results/api/replay_fb_dev_answers_rag_w4000.json`](../evals/results/api/replay_fb_dev_answers_rag_w4000.json): 51 of 51 identical). A cached answer is served only for a byte-identical prompt, so a changed context or prompt would have shown up as a 503 or a difference. The refactor can also be checked against the eval itself: `python -m filing_analyst.evals.answers evals/configs/fb_dev_answers.toml --offline` regenerates every `answers.jsonl` from the cache, and `git diff` then shows no change to any answer, only run metadata in `summary.json`.
 

@@ -20,7 +20,7 @@ services:
     environment:
       FILING_ANALYST_API_SCOPE: ${FILING_ANALYST_API_SCOPE:-all_docs}
       FILING_ANALYST_API_OFFLINE: "true"
-      FILING_ANALYST_API_NAMESPACE: ${FILING_ANALYST_API_NAMESPACE:-answers:fb_dev_answers:rag_w4000:r0}
+      FILING_ANALYST_API_NAMESPACE: ${FILING_ANALYST_API_NAMESPACE:-answers:fb_dev_arms:rag_w4000_abbrev:r0}
     volumes:
       - ./data:/app/data  # read-write: the response cache is a SQLite file
     healthcheck:

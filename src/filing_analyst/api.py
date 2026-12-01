@@ -17,7 +17,7 @@ Settings come from the environment (config.py):
   cache, so the demo runs with no cloud credentials, and a question never
   asked before gets a 503.
 - FILING_ANALYST_API_NAMESPACE: the cache namespace for answers. Pointing it at an
-  eval run's namespace (e.g. answers:fb_dev_answers:rag_w4000:r0) replays
+  eval run's namespace (e.g. answers:fb_dev_arms:rag_w4000_abbrev:r0) replays
   that run's answers, since the API builds the same prompts. Only the main
   setting replays: the API doesn't take an arm run's options.
 
