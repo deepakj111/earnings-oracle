@@ -145,7 +145,9 @@ class LLM:
             ),
             cached=False,
         )
-        if self._cache is not None:
+        # An empty reply (e.g. thinking used the whole output budget) is never cached:
+        # a cached failure would come back on every re-run, even with the cause fixed.
+        if self._cache is not None and result.text:
             stored = {k: v for k, v in result.__dict__.items() if k != "cached"}
             self._cache.put(key, self.namespace, stored)
         return result

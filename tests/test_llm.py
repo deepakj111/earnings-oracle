@@ -15,7 +15,7 @@ from google.genai import errors
 
 from finrag.cache import ResponseCache
 from finrag.config import get_settings
-from finrag.llm import LLM
+from finrag.llm import LLM, CacheMissError
 
 
 class FakeModels:
@@ -175,3 +175,16 @@ def test_embedding_concurrency_defaults_to_the_setting(
     llm.embed(["a"], model="e", task_type="RETRIEVAL_QUERY")
     llm.embed(["b"], model="e", task_type="RETRIEVAL_QUERY", workers=1)
     assert seen == [get_settings().max_concurrency, 1] and seen[0] == 2
+
+
+def test_empty_replies_are_not_cached(tmp_path: Path) -> None:
+    llm, models = make_llm(tmp_path)
+    models.generate_content = lambda **kw: SimpleNamespace(  # type: ignore[method-assign]
+        text="", usage_metadata=SimpleNamespace(
+            prompt_token_count=10, candidates_token_count=0, thoughts_token_count=1024
+        ),
+    )  # fmt: skip
+    assert llm.generate("q", model="m").text == ""
+    llm.offline = True
+    with pytest.raises(CacheMissError):
+        llm.generate("q", model="m")

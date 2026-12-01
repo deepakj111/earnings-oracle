@@ -28,7 +28,9 @@ class Settings(BaseSettings):
     judge_model: str = "gemini-4-argon"
     # Reviews model-drafted question candidates (D-024). Deliberately neither the
     # generator nor the judge, so no model grades questions it wrote or answers.
-    review_model: str = "gemini-4-neon"
+    # gemini-4-neon was the first choice, but it returns 403 "requires an eligible paid
+    # billing account" on this credits account (D-024 update, 2026-12-01).
+    review_model: str = "gemini-4-hydrogen"
     embedding_model: str = "gemini-embedding-001"
     embedding_dim: int = 768
 

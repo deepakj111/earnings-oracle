@@ -92,7 +92,8 @@ def review(c: Candidate, pages: list[str], llm: LLM, model: str) -> dict[str, An
         model=model,
         system=SYSTEM,
         temperature=0.0,
-        max_output_tokens=1024,
+        # Thinking tokens count against this: at 1,024 a review came back empty.
+        max_output_tokens=8192,
         json_schema=SCHEMA,
     )
     try:
