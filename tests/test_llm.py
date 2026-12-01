@@ -19,7 +19,7 @@ from finrag.llm import LLM, CacheMissError
 
 
 class FakeModels:
-    def __init__(self, failures: list[int] | None = None) -> None:
+    def __init__(self, failures: list[int | Exception] | None = None) -> None:
         self.generate_calls: list[dict[str, Any]] = []
         self.embed_calls: list[list[str]] = []
         self._failures = list(failures or [])
@@ -27,7 +27,10 @@ class FakeModels:
     def generate_content(self, *, model: str, contents: str, config: Any) -> Any:
         self.generate_calls.append({"model": model, "contents": contents, "config": config})
         if self._failures:
-            raise errors.APIError(self._failures.pop(0), {"error": {"message": "fake"}})
+            failure = self._failures.pop(0)
+            if isinstance(failure, Exception):
+                raise failure
+            raise errors.APIError(failure, {"error": {"message": "fake"}})
         usage = SimpleNamespace(
             prompt_token_count=10, candidates_token_count=5, thoughts_token_count=7
         )
@@ -188,3 +191,23 @@ def test_empty_replies_are_not_cached(tmp_path: Path) -> None:
     llm.offline = True
     with pytest.raises(CacheMissError):
         llm.generate("q", model="m")
+
+
+def test_timeouts_and_dropped_connections_are_retried(tmp_path: Path) -> None:
+    import httpx
+
+    llm, models = make_llm(
+        tmp_path, failures=[httpx.ReadTimeout("slow"), httpx.RemoteProtocolError("dropped")]
+    )
+    assert llm.generate("q", model="m").text == "answer to: q"
+    assert len(models.generate_calls) == 3
+    assert llm.retries == {0: 2}
+
+
+def test_real_client_is_created_with_a_request_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
+    from finrag import llm as llm_module
+
+    created: list[dict[str, Any]] = []
+    monkeypatch.setattr(llm_module.genai, "Client", lambda **kw: created.append(kw) or object())
+    LLM()._client_for("us-central1")
+    assert created[0]["http_options"].timeout == get_settings().request_timeout_s * 1000

@@ -9,6 +9,7 @@ identical outputs.
 from __future__ import annotations
 
 import base64
+import importlib
 import logging
 import random
 import threading
@@ -25,6 +26,24 @@ from finrag.cache import ResponseCache, request_key
 from finrag.config import get_settings
 
 _RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+
+
+def _transport_errors() -> tuple[type[BaseException], ...]:
+    """Timeouts and dropped connections, from whichever HTTP library the SDK uses."""
+    found: list[type[BaseException]] = []
+    for module, names in (("httpx", ("TransportError",)), ("httpx2", ("TransportError",)),
+                          ("requests", ("ConnectionError", "Timeout"))):  # fmt: skip
+        try:
+            mod = importlib.import_module(module)
+        except ImportError:
+            continue
+        found += [getattr(mod, n) if module != "requests" else getattr(mod.exceptions, n)
+                  for n in names]  # fmt: skip
+    return tuple(found)
+
+
+_RETRYABLE_ERRORS: tuple[type[BaseException], ...] = (errors.APIError, *_transport_errors())
+NO_RESPONSE = 0  # key in LLM.retries for a timeout or dropped connection
 logger = logging.getLogger(__name__)
 
 
@@ -85,9 +104,11 @@ class LLM:
         with self._clients_lock:
             if location not in self._clients:
                 project = get_settings().gcp_project or None
+                timeout_ms = get_settings().request_timeout_s * 1000
                 self._clients[location] = genai.Client(
-                    vertexai=True, project=project, location=location
-                )
+                    vertexai=True, project=project, location=location,
+                    http_options=types.HttpOptions(timeout=timeout_ms),
+                )  # fmt: skip
             return self._clients[location]
 
     def generate(
@@ -236,11 +257,13 @@ class LLM:
         for attempt in range(self._max_retries + 1):
             try:
                 return call()
-            except errors.APIError as exc:
-                if exc.code not in _RETRYABLE_STATUS or attempt == self._max_retries:
+            except _RETRYABLE_ERRORS as exc:
+                code = exc.code if isinstance(exc, errors.APIError) else NO_RESPONSE
+                if code not in _RETRYABLE_STATUS | {NO_RESPONSE} or attempt == self._max_retries:
                     raise
-                self.retries[exc.code] = self.retries.get(exc.code, 0) + 1
-                logger.warning("retrying after HTTP %s (attempt %d)", exc.code, attempt + 1)
+                self.retries[code] = self.retries.get(code, 0) + 1
+                reason = f"HTTP {code}" if code else type(exc).__name__
+                logger.warning("retrying after %s (attempt %d)", reason, attempt + 1)
                 delay = self._base_delay * 2**attempt * (0.5 + random.random())  # noqa: S311 (retry jitter)
                 time.sleep(delay)
         raise AssertionError("unreachable")
