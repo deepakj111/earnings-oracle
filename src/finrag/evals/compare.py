@@ -51,6 +51,8 @@ def flips(
 def compare_metric(
     base: dict[str, dict[str, Any]], arm: dict[str, dict[str, Any]], ids: list[str], metric: str
 ) -> dict[str, Any]:
+    if not ids:
+        return {"n": 0, "wins": 0, "losses": 0, "touched": {"n": 0, "wins": 0, "losses": 0}}
     a = [base[i][metric] for i in ids]
     b = [arm[i][metric] for i in ids]
     diff, lo, hi = paired_bootstrap_diff(a, b)
@@ -75,12 +77,18 @@ def compare_pair(base: dict[str, dict[str, Any]], arm: dict[str, dict[str, Any]]
         raise SystemExit("the two runs answer different questions; not a paired comparison")
     if not any("arm_applied" in r for r in arm.values()):
         raise SystemExit("the second run has no `arm_applied` field; is it an arm run?")
-    ids = sorted(i for i in base if "unjudged" not in (base[i]["label"], arm[i]["label"]))
-    out: dict[str, Any] = {"paired": len(ids), "unjudged": len(base) - len(ids)}
+    unscored = ("unjudged", "error")
+    ids = sorted(i for i in base if base[i]["label"] not in unscored
+                 and arm[i]["label"] not in unscored)  # fmt: skip
+    out: dict[str, Any] = {"paired": len(ids), "unjudged_or_failed": len(base) - len(ids)}
     out["correct"] = compare_metric(base, arm, ids, "correct")
-    if all("numeric_correct" in base[i] and "numeric_correct" in arm[i] for i in base):
-        every = sorted(base)  # the numeric scorer needs no judge, so nothing is left out
+    if any("numeric_correct" in r for r in (*base.values(), *arm.values())):
+        # The numeric scorer needs no judge, so only a failed question is left out. A
+        # failure must not silently drop this check, which is the keep rule's veto.
+        every = sorted(i for i in base if "numeric_correct" in base[i]
+                       and "numeric_correct" in arm[i])  # fmt: skip
         out["numeric_correct"] = compare_metric(base, arm, every, "numeric_correct")
+        out["numeric_correct"]["missing"] = len(base) - len(every)
     return out
 
 
