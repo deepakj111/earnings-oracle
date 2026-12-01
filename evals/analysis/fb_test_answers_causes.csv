@@ -1,0 +1,41 @@
+id,run,cause,explanation
+financebench_id_00521,rag_w2000,fiscal_year_convention,"Ulta: the question's FY2023 is the year Ulta calls fiscal 2022 (ended January 28, 2023). The answer covers fiscal 2022 and declines the 'FY2023' half."
+financebench_id_00521,rag_w4000,fiscal_year_convention,Same as rag_w2000: answers fiscal 2022 (no acquisitions) and says FY2023 results aren't in the filings; judged partly correct.
+financebench_id_00601,oracle,fiscal_year_convention,The excerpt covers what Ulta calls fiscal 2022; the model reads FY2023 as Ulta's fiscal 2023 and declines. Gold-check flag: unverifiable (the FY mapping isn't in the evidence).
+financebench_id_00601,rag_w2000,company_unspecified,"The question names no company. Retrieval searched every filing, and the answer discusses Walmart's fiscal 2023."
+financebench_id_00601,rag_w4000,company_unspecified,"The question names no company; the model says so and declines. The reply was also cut off at the output-token limit."
+financebench_id_00603,oracle,fiscal_year_convention,Same Ulta naming: the model looks for fiscal 2023 in a filing about fiscal 2022 and declines.
+financebench_id_00603,rag_w2000,fiscal_year_convention,"Ulta naming, and the gold page wasn't retrieved; the reply was cut off at the output-token limit before giving an answer."
+financebench_id_00605,oracle,fiscal_year_convention,"Ulta naming: declines because the filing reports fiscal 2022, which is the question's FY2023. Gold-check flag: ambiguous, definition choice."
+financebench_id_00605,rag_w2000,fiscal_year_convention,Same as oracle.
+financebench_id_00605,rag_w4000,fiscal_year_convention,Same as oracle.
+financebench_id_00605,full_filing,fiscal_year_convention,"Same as oracle, with the whole filing in context: the miss is the naming, not retrieval."
+financebench_id_00651,rag_w2000,retrieval_miss,"The gold page (FY2022 vs FY2023 adjusted EPS growth) wasn't retrieved; the answer compares guidance updates during 2023 instead. Gold-check flag: unverifiable, definition choice."
+financebench_id_00651,rag_w4000,retrieval_miss,Same as rag_w2000.
+financebench_id_00711,rag_w2000,context_budget,"Cost of products sold wasn't in the 2,000-word context; declined. Right at 4,000 words."
+financebench_id_00790,oracle,gold_flagged,"Every setting concludes CVS is not capital-intensive (PP&E is 5.6% of assets, capex about 0.8% of revenue). The gold says yes from a low ROA. Gold-check flag: wrong, incomplete or overstated."
+financebench_id_00790,rag_w2000,gold_flagged,Same as oracle.
+financebench_id_00790,rag_w4000,gold_flagged,Same as oracle.
+financebench_id_00790,full_filing,gold_flagged,Same as oracle.
+financebench_id_00799,oracle,definition_choice,"Quick ratio from cash plus receivables (0.53 to 0.57) vs the gold's current assets less inventories (0.67 to 0.69); the direction matches."
+financebench_id_00807,oracle,definition_choice,Quick ratio 0.85 (cash and receivables) vs the gold's 0.96 (current assets less inventories); the conclusion matches.
+financebench_id_00807,rag_w2000,judgment_threshold,"Same ratio as the gold (0.96), opposite conclusion: calls it reasonably solid, where the gold says it needs improvement to reach 1."
+financebench_id_00807,full_filing,definition_choice,Same as oracle: 0.85 from cash and receivables.
+financebench_id_01328,full_filing,ambiguous_question,"Answers 0 because restructuring isn't a separate line on the income statement, as the question allows; the gold takes $411M from the restructuring note. Gold-check flag: unverifiable."
+financebench_id_01911,oracle,ambiguous_question,"MGM reports no Adjusted EBIT, so every setting declines; the gold sets the ratio to zero because the measure is negative. Gold-check flag: wrong, definition choice."
+financebench_id_01911,rag_w2000,ambiguous_question,Same as oracle.
+financebench_id_01911,rag_w4000,ambiguous_question,Same as oracle.
+financebench_id_01911,full_filing,ambiguous_question,Same as oracle.
+financebench_id_02119,oracle,ambiguous_question,The gold treats tangible book value per share as liquidation proceeds; the filing has no liquidation analysis and the model declines. Gold-check flag: unverifiable.
+financebench_id_02119,rag_w2000,ambiguous_question,"Same as oracle; it reports book value per share but won't call it a liquidation payout."
+financebench_id_02119,rag_w4000,ambiguous_question,Same as rag_w2000.
+financebench_id_02416,rag_w2000,period_unspecified,"'This 10-K report' names no year. Retrieval picked an older Pfizer 10-K, and the answer lists that filing's acquisitions (Hospira, Anacor, Medivation)."
+financebench_id_02416,rag_w4000,period_unspecified,Same as rag_w2000.
+financebench_id_02419,oracle,gold_flagged,"The gold says Pfizer is spinning off Upjohn as of Q2 2023; the 10-Q says the Upjohn separation was completed in November 2020, and every setting answers no. Gold-check flag: unverifiable."
+financebench_id_02419,rag_w2000,gold_flagged,Same as oracle.
+financebench_id_02419,rag_w4000,gold_flagged,Same as oracle.
+financebench_id_02419,full_filing,gold_flagged,Same as oracle.
+financebench_id_04103,rag_w2000,context_budget,"COGS wasn't in the 2,000-word context; declined. Right at 4,000 words (that reply was cut off at the token limit, but the figure came first)."
+financebench_id_06247,rag_w2000,context_budget,Walmart's income statement wasn't in the 2,000-word context; declined. Right at 4,000 words.
+financebench_id_06655,rag_w2000,context_budget,Amazon's COGS wasn't in the 2,000-word context; declined. Right at 4,000 words.
+financebench_id_10130,rag_w2000,context_budget,Corning's income statement wasn't in the 2,000-word context; declined. Right at 4,000 words.

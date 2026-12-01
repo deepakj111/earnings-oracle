@@ -291,6 +291,8 @@ These models were trained on MS MARCO web passages, which answer in sentences, n
 
 A fix would add the prior year when the question is forward-looking ("expected", "guidance", "outlook"). It is **not** applied, because changing the router after seeing test results would invalidate the test set. Candidate fixes will be validated on the EDGAR question set instead (machine-verified, D-024).
 
+**Answer run (2026-12-01).** The test split's one answer run, with the same retrieval setup plus abbreviation expansion, is in D-030: 0.91 [0.85, 0.96] correct at 4,000 words, the same as the oracle.
+
 ---
 
 ## D-017 No further reranker experiments before generation
@@ -770,7 +772,7 @@ Every committed summary was rebuilt offline from the cache: every rate and inter
 | **Default thinking budget** | **0.94** [0.86, 1.00] | $1.10 | 5.8 s / 17.8 s | — |
 | No thinking (`think0`) | 0.92 [0.84, 0.98] | $0.78 | 3.2 s / 6.2 s | −0.02 [−0.10, +0.04]; 1 win, 2 losses |
 | 8,192-token thinking (`think8k`) | 0.96 [0.90, 1.00] | $1.09 | 7.0 s / 19.0 s | +0.02 [0.00, +0.06]; 1 win, 0 losses |
-| Long context (whole filing, about 80k words) | 0.96 [0.90, 1.00] | $10.67 | 10.5 s / 23.1 s | 1 win, 0 losses (by hand) |
+| Long context (whole filing, about 80k words) | 0.96 [0.90, 1.00] | $10.67 | 10.5 s / 23.1 s | +0.02 [0.00, +0.06]; 1 win, 0 losses |
 
 - **Thinking budget: the default stays.**
   - `think0` loses more questions than it wins (00080 and 01009 lost, 00585 won), so it fails the rule above. It is still about 30% cheaper and three times faster at p95: a real option where latency matters more than one question in fifty.
@@ -779,8 +781,27 @@ Every committed summary was rebuilt offline from the cache: every rate and inter
 - **Long context: no gain, at about 10x the cost.**
   - It answers every question the same way as retrieval except 00585, the question that flips between identical runs.
   - Both settings miss 00283 (disputed gold) and 00606 (Ulta's fiscal-year naming).
-  - `compare.py` compares only arm runs, so this pairing was done by hand from the two answer files.
+  - Pairing: [`dev_long_context.json`](../evals/results/compare/dev_long_context.json), from `python -m finrag.evals.compare --describe`.
   - The test split repeats this comparison on 99 questions.
+
+**Test results (2026-12-01).** `fb_test_answers` ran once, on 99 questions, with the configuration committed before the run (abbreviation expansion on both retrieval settings, the default thinking budget). Every question was answered in every setting, with no failures.
+
+| Test (n=99) | Correct | Generation cost | Latency p50 / p95 | Paired vs final |
+|---|---|---|---|---|
+| Closed-book | 0.53 [0.42, 0.63] | $0.73 | 9.7 s / 44.4 s | −0.38 [−0.48, −0.28]; 2 / 40 |
+| Oracle | 0.91 [0.85, 0.96] | $0.82 | 6.2 s / 18.3 s | 0.00 [−0.05, +0.05]; 3 / 3 |
+| Retrieval, 2,000 words | 0.84 [0.76, 0.91] | $1.59 | 7.6 s / 16.0 s | −0.07 [−0.12, −0.02]; 0 / 7, p = 0.016 |
+| **Retrieval, 4,000 words (final)** | **0.91** [0.85, 0.96] | $2.33 | 7.9 s / 26.6 s | — |
+| Long context | 0.94 [0.89, 0.98] | $19.69 | 12.3 s / 40.2 s | +0.03 [−0.02, +0.08]; 5 / 2, p = 0.45 |
+
+(Wins / losses are questions right only in that setting / right only in the final one; [`test_settings.json`](../evals/results/compare/test_settings.json), from `python -m finrag.evals.compare --describe`.)
+
+- **The dev decisions hold on test.**
+  - Retrieval matches the oracle.
+  - 4,000 words beats 2,000 (D-018): 5 of its 7 gains are questions where the income statement didn't fit in 2,000 words.
+  - Long context isn't significantly better, at about 8x the cost. Its wins are mostly questions that don't name the company or year, where the long-context setting is handed the right filing (ERROR_ANALYSIS).
+- **Cut-off replies.** 6 of 495 answers stopped at the 4,096-token output limit, 3 of them in the final setting. They are judged as returned and not re-run: re-running only failures on test would be choosing results after seeing them. Counting all 3 as wrong, the final setting is 0.89. Summaries now report them as `cut_off`.
+- **No test result changes v2.** The misses are analysed in [ERROR_ANALYSIS.md](ERROR_ANALYSIS.md). What they suggest goes into the next design (D-031): explicit fiscal periods, asking which company or filing when a question doesn't say, and retrying a reply that hits the limit.
 
 ---
 

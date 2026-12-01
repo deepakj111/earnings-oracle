@@ -69,13 +69,13 @@
     "parse_failures": 0
   },
   "git": {
-    "commit": "3bbf2ac7b0348ffe04226bebd9cd43254497a7d3",
+    "commit": "336cc5a1f72d7a0c75510adbbd0aa5d89198c6e7",
     "uncommitted": []
   },
-  "seconds": 13.2,
+  "seconds": 6.8,
   "api_retries": {
     "generation": {},
     "judge": {}
   },
-  "offline": true
+  "offline": false
 }

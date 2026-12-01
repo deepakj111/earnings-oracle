@@ -7,7 +7,7 @@
   ],
   "pattern_key": "one letter per run, in `runs` order: c correct, i incorrect, d declined, u unjudged",
   "patterns": {
-    "cccc": 28,
+    "cccc": 29,
     "iccc": 8,
     "dccc": 8,
     "iiii": 1,
@@ -15,7 +15,6 @@
     "icdd": 1,
     "icic": 1,
     "dddd": 1,
-    "cccu": 1,
     "ccdc": 1
   },
   "per_run": {
@@ -44,15 +43,15 @@
       "correct_citing_evidence": "40/45"
     },
     "rag_w4000": {
-      "judged": 50,
-      "answered": 48,
-      "wrong_when_answered": 0.0417,
+      "judged": 51,
+      "answered": 49,
+      "wrong_when_answered": 0.0408,
       "correct_without_gold_evidence": [
         "financebench_id_00206",
         "financebench_id_00702",
         "financebench_id_01858"
       ],
-      "correct_citing_evidence": "43/46"
+      "correct_citing_evidence": "44/47"
     }
   },
   "causes_per_run": {
@@ -71,8 +70,7 @@
     "rag_w4000": {
       "gold_error": 2,
       "retrieval_miss_vocabulary": 1,
-      "fiscal_year_convention": 1,
-      "unjudged": 1
+      "fiscal_year_convention": 1
     }
   },
   "misses": [
@@ -192,15 +190,6 @@
       "auto_tag": "declined_with_evidence",
       "cause": "fiscal_year_convention",
       "explanation": "Same as oracle: declined because the filing labels that year fiscal 2022."
-    },
-    {
-      "id": "financebench_id_00839",
-      "run": "rag_w4000",
-      "label": "unjudged",
-      "question_type": "novel-generated",
-      "auto_tag": "unjudged",
-      "cause": "unjudged",
-      "explanation": "No cached judge verdict (the run was rebuilt offline); the answer matches the gold."
     }
   ]
 }

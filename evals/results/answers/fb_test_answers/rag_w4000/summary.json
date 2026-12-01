@@ -1,0 +1,91 @@
+{
+  "config": {
+    "split": "test",
+    "run": {
+      "name": "rag_w4000",
+      "context": "retrieval",
+      "word_budget": 4000,
+      "expand_abbreviations": true
+    }
+  },
+  "models": {
+    "generator": "gemini-3.8-flash",
+    "judge": "gemini-4-argon"
+  },
+  "versions": {
+    "prompt": "answer-v1",
+    "judge": "judge-v2"
+  },
+  "questions": 99,
+  "results": {
+    "n": 99,
+    "unjudged": 0,
+    "correct": {
+      "mean": 0.9091,
+      "ci95": [
+        0.8485,
+        0.9596
+      ]
+    },
+    "declined": {
+      "mean": 0.0404,
+      "ci95": [
+        0.0101,
+        0.0808
+      ]
+    },
+    "evidence_in_context": {
+      "mean": 0.9596,
+      "ci95": [
+        0.9192,
+        0.9899
+      ]
+    },
+    "cites_evidence": {
+      "mean": 0.8889,
+      "ci95": [
+        0.8182,
+        0.9495
+      ]
+    },
+    "incorrect": 0.0505,
+    "correct_by_type": {
+      "domain-relevant": 0.9394,
+      "metrics-generated": 1.0,
+      "novel-generated": 0.7879
+    },
+    "tokens": {
+      "gen_in": 903338,
+      "gen_out": 108486,
+      "judge_in": 88757,
+      "judge_out": 7391
+    },
+    "estimated_cost_usd": {
+      "generation": 2.331,
+      "judge": 0.251,
+      "note": "high estimates from list prices; includes cached calls; check GCP billing"
+    },
+    "mean_context_words": 3890.3,
+    "no_context": 0,
+    "parse_failures": 3,
+    "cut_off": {
+      "n": 3,
+      "judged_correct": 2
+    },
+    "generation_latency_s": {
+      "n": 99,
+      "p50": 7.89,
+      "p95": 26.61
+    }
+  },
+  "git": {
+    "commit": "9b5c58cd7baefe51a0596eac0523648883dee6b1",
+    "uncommitted": []
+  },
+  "seconds": 1053.3,
+  "api_retries": {
+    "generation": {},
+    "judge": {}
+  },
+  "offline": false
+}

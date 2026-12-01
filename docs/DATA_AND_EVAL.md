@@ -48,13 +48,19 @@ The full FinanceBench ([paper](https://arxiv.org/abs/2311.11944)) has 10,231 que
 - **closed-book:** no documents, to measure what the model already knows;
 - **oracle:** the gold evidence pages, as a ceiling for generation;
 - **retrieval:** the full pipeline, at a 2,000- or 4,000-word context budget;
-- **long context:** the whole gold filing in the prompt. On dev it scored 0.96 against 0.94 for the final retrieval setup, with the same answers except one noisy question, at about 10x the generation cost (D-030).
+- **long context:** the whole gold filing in the prompt. On dev it scored 0.96 against 0.94 for the final retrieval setup, with the same answers except one noisy question, at about 10x the generation cost. On test, 0.94 against 0.91: +0.03 [−0.02, +0.08], not significant, at about 8x the cost (D-030).
 
 **The judge** (`gemini-4-argon`, `judge-v2`) labels each answer *correct*, *incorrect* or *declined*. It is checked two ways:
 1. **Cross-model agreement:** κ = 0.94 on 52 dev answers (D-019).
 2. **Exact XBRL scores** on every EDGAR numeric answer (D-022). On an unanswerable question, declining counts as correct.
 
-**Disputed gold.** Three FinanceBench gold answers are disputed (Pfizer 00283: an arithmetic error; PayPal 00080: a non-standard definition; Boeing 00585: both tax-rate signs reversed, found by the gold check below). They are listed with the filing text in [`gold_disputes.csv`](../evals/gold_disputes.csv). The gold is never edited. Raw accuracy and adjusted accuracy, with the disputed answers re-judged against the corrected answer, are reported side by side (`python -m finrag.evals.adjusted`; pending).
+**Disputed gold.** Three FinanceBench gold answers are disputed (Pfizer 00283: an arithmetic error; PayPal 00080: a non-standard definition; Boeing 00585: both tax-rate signs reversed, found by the gold check below). They are listed with the filing text in [`gold_disputes.csv`](../evals/gold_disputes.csv). The gold is never edited. Raw accuracy and adjusted accuracy, with the disputed answers re-judged against the corrected answer, are reported side by side (`python -m finrag.evals.adjusted`):
+- **Dev:**
+  - retrieval at 4,000 words goes from 0.92 raw to 0.96 adjusted ([`fb_dev_answers.json`](../evals/results/adjusted/fb_dev_answers.json)), as 00080 and 00283 turn correct;
+  - the oracle goes from 0.94 to 0.98;
+  - 2,000 words goes from 0.88 to 0.90, where only 00080 turns;
+  - closed-book is unchanged.
+- **Test:** unchanged, since none of the three disputes is a test question ([`fb_test_answers.json`](../evals/results/adjusted/fb_test_answers.json)). Two test questions the gold check flags (00790, 02419) are not filed disputes, so their raw scores stand.
 
 **Adjusted accuracy is biased upward.** The first two disputes were found by reviewing our own misses, and a gold error behind an answer we got "right" is never reviewed that way. So adjustment can only raise the score. Raw accuracy is the headline; adjusted is context. To estimate benchmark noise without that bias, a flag-only gold check reviews all 150 gold answers the same way, missed or not (`python -m finrag.evals.gold_check`). It never changes a score or the gold. It flagged 34 of 150 (22.7%), including both known disputes. Most flags are about completeness, definitions or thin evidence; the filing clearly contradicts the gold in 3 (2%), one of them new: Boeing 00585, where the gold reverses the signs of the tax rates the 10-K reports. That one sits behind an answer we got right, so only a symmetric check could find it. Groups and reasons: D-029 and [`gold_check_flags.csv`](../evals/analysis/gold_check_flags.csv).
 
@@ -65,10 +71,15 @@ The full FinanceBench ([paper](https://arxiv.org/abs/2311.11944)) has 10,231 que
 | Set | Setting | Result | Run |
 |---|---|---|---|
 | FinanceBench test (99) | Retrieval, shared index, routed | evidence hit@5 0.92, MRR@20 0.63 | [`fb_test_shared/final_routed`](../evals/results/retrieval/fb_test_shared/final_routed/summary.json) |
+| FinanceBench test (99), run once | Closed-book | 0.53 correct [0.42, 0.63] | [`closed_book`](../evals/results/answers/fb_test_answers/closed_book/summary.json) |
+| | Oracle | 0.91 [0.85, 0.96] | [`oracle`](../evals/results/answers/fb_test_answers/oracle/summary.json) |
+| | Retrieval, 2,000 words | 0.84 [0.76, 0.91] | [`rag_w2000`](../evals/results/answers/fb_test_answers/rag_w2000/summary.json) |
+| | **Retrieval, 4,000 words** (final) | **0.91** [0.85, 0.96]; 0.89 counting 3 cut-off replies as wrong | [`rag_w4000`](../evals/results/answers/fb_test_answers/rag_w4000/summary.json) |
+| | Long context | 0.94 [0.89, 0.98], at about 8x the generation cost | [`full_filing`](../evals/results/answers/fb_test_answers/full_filing/summary.json) |
 | FinanceBench dev (51) | Closed-book | 0.59 correct [0.45, 0.73] | [`closed_book`](../evals/results/answers/fb_dev_answers/closed_book/summary.json) |
 | | Oracle | 0.94 [0.86, 1.00] | [`oracle`](../evals/results/answers/fb_dev_answers/oracle/summary.json) |
 | | Retrieval, 2,000 words | 0.88 [0.78, 0.96] | [`rag_w2000`](../evals/results/answers/fb_dev_answers/rag_w2000/summary.json) |
-| | Retrieval, 4,000 words | 0.92 [0.84, 0.98] (50 judged) | [`rag_w4000`](../evals/results/answers/fb_dev_answers/rag_w4000/summary.json) |
+| | Retrieval, 4,000 words | 0.92 [0.84, 0.98] | [`rag_w4000`](../evals/results/answers/fb_dev_answers/rag_w4000/summary.json) |
 | EDGAR numeric (32) | Closed-book | 5/32 correct, 27 declined | [`closed_book`](../evals/results/answers/edgar_numeric_answers/closed_book/summary.json) |
 | | Oracle | 32/32 | [`oracle`](../evals/results/answers/edgar_numeric_answers/oracle/summary.json) |
 | | Retrieval, 4,000 words | **32/32** | [`rag_w4000`](../evals/results/answers/edgar_numeric_answers/rag_w4000/summary.json) |
@@ -93,4 +104,4 @@ The full FinanceBench ([paper](https://arxiv.org/abs/2311.11944)) has 10,231 que
 
 **Done on dev (2026-12-01):** the two candidate arms (abbreviation expansion kept, the fiscal-year note rejected; D-026), the thinking budget (default kept) and long context (D-030).
 
-**Pending:** the one FinanceBench test-split answer run, with abbreviation expansion on the retrieval settings and a long-context setting, then raw vs adjusted accuracy.
+**Done on test (2026-12-01):** the one FinanceBench test-split answer run, with the setup frozen and committed before it ran (`fb_test_answers.toml`), and the miss analysis in [`ERROR_ANALYSIS.md`](ERROR_ANALYSIS.md).

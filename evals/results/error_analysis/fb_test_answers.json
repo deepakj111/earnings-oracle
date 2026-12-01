@@ -1,0 +1,464 @@
+{
+  "runs": [
+    "closed_book",
+    "full_filing",
+    "oracle",
+    "rag_w2000",
+    "rag_w4000"
+  ],
+  "pattern_key": "one letter per run, in `runs` order: c correct, i incorrect, d declined, u unjudged",
+  "patterns": {
+    "ccccc": 48,
+    "icccc": 17,
+    "dcccc": 16,
+    "ddddd": 2,
+    "iiiii": 2,
+    "dccdc": 2,
+    "cccdc": 2,
+    "cccdi": 1,
+    "dcddd": 1,
+    "icdic": 1,
+    "iccii": 1,
+    "iccdc": 1,
+    "dcicc": 1,
+    "iiiic": 1,
+    "iiccc": 1,
+    "ccddd": 1,
+    "dccii": 1
+  },
+  "per_run": {
+    "closed_book": {
+      "judged": 99,
+      "answered": 76,
+      "wrong_when_answered": 0.3158
+    },
+    "full_filing": {
+      "judged": 99,
+      "answered": 97,
+      "wrong_when_answered": 0.0412,
+      "correct_without_gold_evidence": [],
+      "correct_citing_evidence": "92/93"
+    },
+    "oracle": {
+      "judged": 99,
+      "answered": 94,
+      "wrong_when_answered": 0.0426,
+      "correct_without_gold_evidence": [],
+      "correct_citing_evidence": "90/90"
+    },
+    "rag_w2000": {
+      "judged": 99,
+      "answered": 89,
+      "wrong_when_answered": 0.0674,
+      "correct_without_gold_evidence": [
+        "financebench_id_00685",
+        "financebench_id_01290"
+      ],
+      "correct_citing_evidence": "78/83"
+    },
+    "rag_w4000": {
+      "judged": 99,
+      "answered": 95,
+      "wrong_when_answered": 0.0526,
+      "correct_without_gold_evidence": [
+        "financebench_id_00685",
+        "financebench_id_01290"
+      ],
+      "correct_citing_evidence": "84/90"
+    }
+  },
+  "causes_per_run": {
+    "full_filing": {
+      "gold_flagged": 2,
+      "ambiguous_question": 2,
+      "fiscal_year_convention": 1,
+      "definition_choice": 1
+    },
+    "oracle": {
+      "fiscal_year_convention": 3,
+      "gold_flagged": 2,
+      "definition_choice": 2,
+      "ambiguous_question": 2
+    },
+    "rag_w2000": {
+      "context_budget": 5,
+      "fiscal_year_convention": 3,
+      "gold_flagged": 2,
+      "ambiguous_question": 2,
+      "company_unspecified": 1,
+      "retrieval_miss": 1,
+      "judgment_threshold": 1,
+      "period_unspecified": 1
+    },
+    "rag_w4000": {
+      "fiscal_year_convention": 2,
+      "gold_flagged": 2,
+      "ambiguous_question": 2,
+      "company_unspecified": 1,
+      "retrieval_miss": 1,
+      "period_unspecified": 1
+    }
+  },
+  "misses": [
+    {
+      "id": "financebench_id_00605",
+      "run": "full_filing",
+      "label": "declined",
+      "question_type": "novel-generated",
+      "auto_tag": "declined_with_evidence",
+      "cause": "fiscal_year_convention",
+      "explanation": "Same as oracle, with the whole filing in context: the miss is the naming, not retrieval."
+    },
+    {
+      "id": "financebench_id_00790",
+      "run": "full_filing",
+      "label": "incorrect",
+      "question_type": "domain-relevant",
+      "auto_tag": "wrong_with_evidence",
+      "cause": "gold_flagged",
+      "explanation": "Same as oracle."
+    },
+    {
+      "id": "financebench_id_00807",
+      "run": "full_filing",
+      "label": "incorrect",
+      "question_type": "domain-relevant",
+      "auto_tag": "wrong_with_evidence",
+      "cause": "definition_choice",
+      "explanation": "Same as oracle: 0.85 from cash and receivables."
+    },
+    {
+      "id": "financebench_id_01328",
+      "run": "full_filing",
+      "label": "incorrect",
+      "question_type": "domain-relevant",
+      "auto_tag": "wrong_with_evidence",
+      "cause": "ambiguous_question",
+      "explanation": "Answers 0 because restructuring isn't a separate line on the income statement, as the question allows; the gold takes $411M from the restructuring note. Gold-check flag: unverifiable."
+    },
+    {
+      "id": "financebench_id_01911",
+      "run": "full_filing",
+      "label": "declined",
+      "question_type": "novel-generated",
+      "auto_tag": "declined_with_evidence",
+      "cause": "ambiguous_question",
+      "explanation": "Same as oracle."
+    },
+    {
+      "id": "financebench_id_02419",
+      "run": "full_filing",
+      "label": "incorrect",
+      "question_type": "novel-generated",
+      "auto_tag": "wrong_with_evidence",
+      "cause": "gold_flagged",
+      "explanation": "Same as oracle."
+    },
+    {
+      "id": "financebench_id_00601",
+      "run": "oracle",
+      "label": "declined",
+      "question_type": "novel-generated",
+      "auto_tag": "declined_with_evidence",
+      "cause": "fiscal_year_convention",
+      "explanation": "The excerpt covers what Ulta calls fiscal 2022; the model reads FY2023 as Ulta's fiscal 2023 and declines. Gold-check flag: unverifiable (the FY mapping isn't in the evidence)."
+    },
+    {
+      "id": "financebench_id_00603",
+      "run": "oracle",
+      "label": "declined",
+      "question_type": "novel-generated",
+      "auto_tag": "declined_with_evidence",
+      "cause": "fiscal_year_convention",
+      "explanation": "Same Ulta naming: the model looks for fiscal 2023 in a filing about fiscal 2022 and declines."
+    },
+    {
+      "id": "financebench_id_00605",
+      "run": "oracle",
+      "label": "declined",
+      "question_type": "novel-generated",
+      "auto_tag": "declined_with_evidence",
+      "cause": "fiscal_year_convention",
+      "explanation": "Ulta naming: declines because the filing reports fiscal 2022, which is the question's FY2023. Gold-check flag: ambiguous, definition choice."
+    },
+    {
+      "id": "financebench_id_00790",
+      "run": "oracle",
+      "label": "incorrect",
+      "question_type": "domain-relevant",
+      "auto_tag": "wrong_with_evidence",
+      "cause": "gold_flagged",
+      "explanation": "Every setting concludes CVS is not capital-intensive (PP&E is 5.6% of assets, capex about 0.8% of revenue). The gold says yes from a low ROA. Gold-check flag: wrong, incomplete or overstated."
+    },
+    {
+      "id": "financebench_id_00799",
+      "run": "oracle",
+      "label": "incorrect",
+      "question_type": "domain-relevant",
+      "auto_tag": "wrong_with_evidence",
+      "cause": "definition_choice",
+      "explanation": "Quick ratio from cash plus receivables (0.53 to 0.57) vs the gold's current assets less inventories (0.67 to 0.69); the direction matches."
+    },
+    {
+      "id": "financebench_id_00807",
+      "run": "oracle",
+      "label": "incorrect",
+      "question_type": "domain-relevant",
+      "auto_tag": "wrong_with_evidence",
+      "cause": "definition_choice",
+      "explanation": "Quick ratio 0.85 (cash and receivables) vs the gold's 0.96 (current assets less inventories); the conclusion matches."
+    },
+    {
+      "id": "financebench_id_01911",
+      "run": "oracle",
+      "label": "declined",
+      "question_type": "novel-generated",
+      "auto_tag": "declined_with_evidence",
+      "cause": "ambiguous_question",
+      "explanation": "MGM reports no Adjusted EBIT, so every setting declines; the gold sets the ratio to zero because the measure is negative. Gold-check flag: wrong, definition choice."
+    },
+    {
+      "id": "financebench_id_02119",
+      "run": "oracle",
+      "label": "declined",
+      "question_type": "novel-generated",
+      "auto_tag": "declined_with_evidence",
+      "cause": "ambiguous_question",
+      "explanation": "The gold treats tangible book value per share as liquidation proceeds; the filing has no liquidation analysis and the model declines. Gold-check flag: unverifiable."
+    },
+    {
+      "id": "financebench_id_02419",
+      "run": "oracle",
+      "label": "incorrect",
+      "question_type": "novel-generated",
+      "auto_tag": "wrong_with_evidence",
+      "cause": "gold_flagged",
+      "explanation": "The gold says Pfizer is spinning off Upjohn as of Q2 2023; the 10-Q says the Upjohn separation was completed in November 2020, and every setting answers no. Gold-check flag: unverifiable."
+    },
+    {
+      "id": "financebench_id_00521",
+      "run": "rag_w2000",
+      "label": "declined",
+      "question_type": "domain-relevant",
+      "auto_tag": "declined_with_evidence",
+      "cause": "fiscal_year_convention",
+      "explanation": "Ulta: the question's FY2023 is the year Ulta calls fiscal 2022 (ended January 28, 2023). The answer covers fiscal 2022 and declines the 'FY2023' half."
+    },
+    {
+      "id": "financebench_id_00601",
+      "run": "rag_w2000",
+      "label": "declined",
+      "question_type": "novel-generated",
+      "auto_tag": "declined_with_evidence",
+      "cause": "company_unspecified",
+      "explanation": "The question names no company. Retrieval searched every filing, and the answer discusses Walmart's fiscal 2023."
+    },
+    {
+      "id": "financebench_id_00603",
+      "run": "rag_w2000",
+      "label": "incorrect",
+      "question_type": "novel-generated",
+      "auto_tag": "retrieval_miss",
+      "cause": "fiscal_year_convention",
+      "explanation": "Ulta naming, and the gold page wasn't retrieved; the reply was cut off at the output-token limit before giving an answer."
+    },
+    {
+      "id": "financebench_id_00605",
+      "run": "rag_w2000",
+      "label": "declined",
+      "question_type": "novel-generated",
+      "auto_tag": "declined_with_evidence",
+      "cause": "fiscal_year_convention",
+      "explanation": "Same as oracle."
+    },
+    {
+      "id": "financebench_id_00651",
+      "run": "rag_w2000",
+      "label": "incorrect",
+      "question_type": "novel-generated",
+      "auto_tag": "retrieval_miss",
+      "cause": "retrieval_miss",
+      "explanation": "The gold page (FY2022 vs FY2023 adjusted EPS growth) wasn't retrieved; the answer compares guidance updates during 2023 instead. Gold-check flag: unverifiable, definition choice."
+    },
+    {
+      "id": "financebench_id_00711",
+      "run": "rag_w2000",
+      "label": "declined",
+      "question_type": "domain-relevant",
+      "auto_tag": "declined_with_evidence",
+      "cause": "context_budget",
+      "explanation": "Cost of products sold wasn't in the 2,000-word context; declined. Right at 4,000 words."
+    },
+    {
+      "id": "financebench_id_00790",
+      "run": "rag_w2000",
+      "label": "incorrect",
+      "question_type": "domain-relevant",
+      "auto_tag": "wrong_with_evidence",
+      "cause": "gold_flagged",
+      "explanation": "Same as oracle."
+    },
+    {
+      "id": "financebench_id_00807",
+      "run": "rag_w2000",
+      "label": "incorrect",
+      "question_type": "domain-relevant",
+      "auto_tag": "wrong_with_evidence",
+      "cause": "judgment_threshold",
+      "explanation": "Same ratio as the gold (0.96), opposite conclusion: calls it reasonably solid, where the gold says it needs improvement to reach 1."
+    },
+    {
+      "id": "financebench_id_01911",
+      "run": "rag_w2000",
+      "label": "declined",
+      "question_type": "novel-generated",
+      "auto_tag": "declined_with_evidence",
+      "cause": "ambiguous_question",
+      "explanation": "Same as oracle."
+    },
+    {
+      "id": "financebench_id_02119",
+      "run": "rag_w2000",
+      "label": "declined",
+      "question_type": "novel-generated",
+      "auto_tag": "retrieval_miss",
+      "cause": "ambiguous_question",
+      "explanation": "Same as oracle; it reports book value per share but won't call it a liquidation payout."
+    },
+    {
+      "id": "financebench_id_02416",
+      "run": "rag_w2000",
+      "label": "incorrect",
+      "question_type": "novel-generated",
+      "auto_tag": "retrieval_miss",
+      "cause": "period_unspecified",
+      "explanation": "'This 10-K report' names no year. Retrieval picked an older Pfizer 10-K, and the answer lists that filing's acquisitions (Hospira, Anacor, Medivation)."
+    },
+    {
+      "id": "financebench_id_02419",
+      "run": "rag_w2000",
+      "label": "incorrect",
+      "question_type": "novel-generated",
+      "auto_tag": "wrong_with_evidence",
+      "cause": "gold_flagged",
+      "explanation": "Same as oracle."
+    },
+    {
+      "id": "financebench_id_04103",
+      "run": "rag_w2000",
+      "label": "declined",
+      "question_type": "metrics-generated",
+      "auto_tag": "declined_with_evidence",
+      "cause": "context_budget",
+      "explanation": "COGS wasn't in the 2,000-word context; declined. Right at 4,000 words (that reply was cut off at the token limit, but the figure came first)."
+    },
+    {
+      "id": "financebench_id_06247",
+      "run": "rag_w2000",
+      "label": "declined",
+      "question_type": "metrics-generated",
+      "auto_tag": "declined_with_evidence",
+      "cause": "context_budget",
+      "explanation": "Walmart's income statement wasn't in the 2"
+    },
+    {
+      "id": "financebench_id_06655",
+      "run": "rag_w2000",
+      "label": "declined",
+      "question_type": "metrics-generated",
+      "auto_tag": "declined_with_evidence",
+      "cause": "context_budget",
+      "explanation": "Amazon's COGS wasn't in the 2"
+    },
+    {
+      "id": "financebench_id_10130",
+      "run": "rag_w2000",
+      "label": "declined",
+      "question_type": "metrics-generated",
+      "auto_tag": "declined_with_evidence",
+      "cause": "context_budget",
+      "explanation": "Corning's income statement wasn't in the 2"
+    },
+    {
+      "id": "financebench_id_00521",
+      "run": "rag_w4000",
+      "label": "incorrect",
+      "question_type": "domain-relevant",
+      "auto_tag": "wrong_with_evidence",
+      "cause": "fiscal_year_convention",
+      "explanation": "Same as rag_w2000: answers fiscal 2022 (no acquisitions) and says FY2023 results aren't in the filings; judged partly correct."
+    },
+    {
+      "id": "financebench_id_00601",
+      "run": "rag_w4000",
+      "label": "declined",
+      "question_type": "novel-generated",
+      "auto_tag": "declined_with_evidence",
+      "cause": "company_unspecified",
+      "explanation": "The question names no company; the model says so and declines. The reply was also cut off at the output-token limit."
+    },
+    {
+      "id": "financebench_id_00605",
+      "run": "rag_w4000",
+      "label": "declined",
+      "question_type": "novel-generated",
+      "auto_tag": "declined_with_evidence",
+      "cause": "fiscal_year_convention",
+      "explanation": "Same as oracle."
+    },
+    {
+      "id": "financebench_id_00651",
+      "run": "rag_w4000",
+      "label": "incorrect",
+      "question_type": "novel-generated",
+      "auto_tag": "retrieval_miss",
+      "cause": "retrieval_miss",
+      "explanation": "Same as rag_w2000."
+    },
+    {
+      "id": "financebench_id_00790",
+      "run": "rag_w4000",
+      "label": "incorrect",
+      "question_type": "domain-relevant",
+      "auto_tag": "wrong_with_evidence",
+      "cause": "gold_flagged",
+      "explanation": "Same as oracle."
+    },
+    {
+      "id": "financebench_id_01911",
+      "run": "rag_w4000",
+      "label": "declined",
+      "question_type": "novel-generated",
+      "auto_tag": "declined_with_evidence",
+      "cause": "ambiguous_question",
+      "explanation": "Same as oracle."
+    },
+    {
+      "id": "financebench_id_02119",
+      "run": "rag_w4000",
+      "label": "declined",
+      "question_type": "novel-generated",
+      "auto_tag": "retrieval_miss",
+      "cause": "ambiguous_question",
+      "explanation": "Same as rag_w2000."
+    },
+    {
+      "id": "financebench_id_02416",
+      "run": "rag_w4000",
+      "label": "incorrect",
+      "question_type": "novel-generated",
+      "auto_tag": "wrong_with_evidence",
+      "cause": "period_unspecified",
+      "explanation": "Same as rag_w2000."
+    },
+    {
+      "id": "financebench_id_02419",
+      "run": "rag_w4000",
+      "label": "incorrect",
+      "question_type": "novel-generated",
+      "auto_tag": "wrong_with_evidence",
+      "cause": "gold_flagged",
+      "explanation": "Same as oracle."
+    }
+  ]
+}

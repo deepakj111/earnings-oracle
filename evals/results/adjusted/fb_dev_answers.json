@@ -1,0 +1,165 @@
+{
+  "judge": {
+    "model": "gemini-4-argon",
+    "version": "judge-v2"
+  },
+  "disputes": [
+    "financebench_id_00080",
+    "financebench_id_00283",
+    "financebench_id_00585"
+  ],
+  "runs": {
+    "closed_book": {
+      "raw": {
+        "n": 51,
+        "mean": 0.5882,
+        "ci95": [
+          0.451,
+          0.7255
+        ]
+      },
+      "adjusted": {
+        "n": 51,
+        "mean": 0.5882,
+        "ci95": [
+          0.451,
+          0.7255
+        ]
+      },
+      "rejudged": [
+        {
+          "id": "financebench_id_00585",
+          "raw": "incorrect",
+          "adjusted": "incorrect",
+          "changed": false
+        },
+        {
+          "id": "financebench_id_00080",
+          "raw": "incorrect",
+          "adjusted": "incorrect",
+          "changed": false
+        },
+        {
+          "id": "financebench_id_00283",
+          "raw": "declined",
+          "adjusted": "declined",
+          "changed": false
+        }
+      ]
+    },
+    "oracle": {
+      "raw": {
+        "n": 51,
+        "mean": 0.9412,
+        "ci95": [
+          0.8627,
+          1.0
+        ]
+      },
+      "adjusted": {
+        "n": 51,
+        "mean": 0.9804,
+        "ci95": [
+          0.9412,
+          1.0
+        ]
+      },
+      "rejudged": [
+        {
+          "id": "financebench_id_00585",
+          "raw": "correct",
+          "adjusted": "correct",
+          "changed": false
+        },
+        {
+          "id": "financebench_id_00080",
+          "raw": "incorrect",
+          "adjusted": "correct",
+          "changed": true
+        },
+        {
+          "id": "financebench_id_00283",
+          "raw": "incorrect",
+          "adjusted": "correct",
+          "changed": true
+        }
+      ]
+    },
+    "rag_w2000": {
+      "raw": {
+        "n": 51,
+        "mean": 0.8824,
+        "ci95": [
+          0.7843,
+          0.9608
+        ]
+      },
+      "adjusted": {
+        "n": 51,
+        "mean": 0.902,
+        "ci95": [
+          0.8235,
+          0.9804
+        ]
+      },
+      "rejudged": [
+        {
+          "id": "financebench_id_00585",
+          "raw": "correct",
+          "adjusted": "correct",
+          "changed": false
+        },
+        {
+          "id": "financebench_id_00080",
+          "raw": "incorrect",
+          "adjusted": "correct",
+          "changed": true
+        },
+        {
+          "id": "financebench_id_00283",
+          "raw": "incorrect",
+          "adjusted": "incorrect",
+          "changed": false
+        }
+      ]
+    },
+    "rag_w4000": {
+      "raw": {
+        "n": 51,
+        "mean": 0.9216,
+        "ci95": [
+          0.8431,
+          0.9804
+        ]
+      },
+      "adjusted": {
+        "n": 51,
+        "mean": 0.9608,
+        "ci95": [
+          0.902,
+          1.0
+        ]
+      },
+      "rejudged": [
+        {
+          "id": "financebench_id_00585",
+          "raw": "correct",
+          "adjusted": "correct",
+          "changed": false
+        },
+        {
+          "id": "financebench_id_00080",
+          "raw": "incorrect",
+          "adjusted": "correct",
+          "changed": true
+        },
+        {
+          "id": "financebench_id_00283",
+          "raw": "incorrect",
+          "adjusted": "correct",
+          "changed": true
+        }
+      ]
+    }
+  }
+}
