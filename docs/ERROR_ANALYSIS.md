@@ -1,12 +1,12 @@
 # Error analysis: FinanceBench dev answers
 
-Every wrong or declined answer in the dev answer runs has a cause, and every number here is reproducible:
+Every wrong or declined answer in the dev runs that have documents (oracle and both retrieval budgets) has a cause, and every number here is reproducible. Closed-book misses are counted but not tagged:
 
 ```bash
 python -m finrag.evals.error_analysis fb_dev_answers
 ```
 
-- **Cause tags:** [`evals/analysis/fb_dev_answers_causes.csv`](../evals/analysis/fb_dev_answers_causes.csv), one row per miss, written by reading the question, the answer, the judge's reason and the filing.
+- **Cause tags:** [`evals/analysis/fb_dev_answers_causes.csv`](../evals/analysis/fb_dev_answers_causes.csv), one row per miss, written by the author from the question, the answer, the judge's reason and the filing. This is analysis, not a label any score depends on (D-024).
 - **Output:** [`evals/results/error_analysis/fb_dev_answers.json`](../evals/results/error_analysis/fb_dev_answers.json).
 - **The script refuses** to run if a miss has no cause, or if a cause is recorded for an answer that is now correct.
 
@@ -32,7 +32,7 @@ There are 5 non-correct answers out of 51:
 
 | Cause | Count | Question |
 |---|---|---|
-| Gold error (disputed, `evals/gold_disputes.csv`) | 2 | PayPal working capital: the gold uses a non-standard definition, and the answer computes the standard one from the balance sheet. Pfizer's remaining Upjohn costs: $70M per the filing, not 77.78 |
+| Gold error (disputed, `evals/gold_disputes.csv`) | 2 | PayPal working capital: the gold uses a non-standard definition, and the answer computes the standard one from the balance sheet. Pfizer's remaining Upjohn costs: the answer gives both the 2019 filing's $355M and the later $70M (the filing's figure); the gold's 77.78 is an arithmetic error |
 | Retrieval miss on an abbreviation | 1 | "Did Pfizer grow its **PPNE**…": the filing says "Property, plant and equipment", the balance sheet wasn't retrieved, and the model declined |
 | Fiscal-year naming | 1 | Ulta "FY2023" in the gold is the year Ulta itself calls fiscal 2022; the model declined, saying FY2023 isn't in the filing |
 | Unjudged | 1 | Foot Locker CEO: no cached verdict after the offline rebuild (D-018) |
@@ -67,7 +67,7 @@ All three cite real filing pages. So `evidence_in_context` slightly understates 
 
 ## What this changes (D-025)
 
-1. **Re-judge the disputed answers** with corrected gold once API access returns, and report raw and adjusted accuracy side by side (D-019). They account for both "wrong" answers in the main setting.
+1. **Re-judge the disputed answers** with corrected gold (`python -m finrag.evals.adjusted`; the run is queued in D-030), and report raw and adjusted accuracy side by side (D-019). They account for both "wrong" answers in the main setting.
 2. **Abbreviation-aware retrieval**, as a candidate arm (built, with its keep rule; D-026): expand finance abbreviations (PPNE → PP&E, D&A, COGS, SG&A) in the query before embedding. It's tested on dev only, since no EDGAR question contains an abbreviation, and never tuned on test.
 3. **Fiscal-year naming**, as a candidate arm (built; D-026): tell the generator that a fiscal year may be named by the calendar year it ends in. It's tested the same way. Ulta-style 52-week years ending in January are common in retail.
 4. **The 4,000-word budget stands.** Both 2,000-word-only misses come from too little context.

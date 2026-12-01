@@ -26,3 +26,7 @@ htmlcov/
 
 # Windows download metadata (alternate data streams copied into WSL)
 *:Zone.Identifier
+
+# Local-only: private notes and run logs
+/private/
+/logs/

@@ -48,7 +48,7 @@ The full FinanceBench ([paper](https://arxiv.org/abs/2311.11944)) has 10,231 que
 - **closed-book:** no documents, to measure what the model already knows;
 - **oracle:** the gold evidence pages, as a ceiling for generation;
 - **retrieval:** the full pipeline, at a 2,000- or 4,000-word context budget;
-- **long context:** the whole filing (pending).
+- **long context:** the whole gold filing in the prompt (pending; dev and test).
 
 **The judge** (`gemini-4-argon`, `judge-v2`) labels each answer *correct*, *incorrect* or *declined*. It is checked two ways:
 1. **Cross-model agreement:** κ = 0.94 on 52 dev answers (D-019).
@@ -82,17 +82,17 @@ The full FinanceBench ([paper](https://arxiv.org/abs/2311.11944)) has 10,231 que
 
 **What EDGAR narrative adds** (16 machine-verified questions, so single cases, not rates; 16/16 still has a one-sided 95% lower bound of about 0.83):
 - **Retrieval answers all 11 narrative questions; closed-book declines all 11.** This matches the numeric set: the model doesn't know these filings.
-- **Retrieval beat the oracle, and the reason is the oracle, not retrieval.** Two unanswerable questions (014, 016) have no gold evidence page, since the answer is nowhere in the filing. Their oracle context is therefore empty, which makes them closed-book. Without a filing in front of it, the model reasoned from its training cutoff ("2025 hasn't happened yet"). On 014 the judge marked that incorrect; on 016 it counted as a decline, which scores as correct on an unanswerable question. With retrieved pages, the model said the filing doesn't report the figure, which is the gold. So on questions about absence, the oracle is not a ceiling.
+- **Retrieval beat the oracle, and the reason is the oracle, not retrieval.** Two unanswerable questions (014, 016) have no gold evidence page, since the answer is nowhere in the filing. Their oracle context is therefore empty, and with no excerpts the generator uses the closed-book prompt (summaries count these rows as `no_context`). Without a filing in front of it, the model reasoned from its training cutoff ("2025 hasn't happened yet"). On 014 the judge marked that incorrect; on 016 it counted as a decline, which scores as correct on an unanswerable question. With retrieved pages, the model said the filing doesn't report the figure, which is the gold. So on questions about absence, the oracle is not a ceiling.
 - **Closed-book's 4 correct answers are not filing knowledge.** They are the 3 unanswerable questions and the Brazil false premise:
   - 015 (NVIDIA fiscal 2027 revenue): "the year hasn't ended" is also the gold's reason.
   - 014 (Netflix memberships): the model knew Netflix stopped reporting memberships in 2025, alongside the wrong claim that 2025 hasn't happened.
   - 016 (UnitedHealth guidance): declined because "the 10-K hasn't been filed", which is the wrong reason. A decline scores as correct on an unanswerable question.
   - 017 (Walmart Brazil sales): answered from general knowledge that Walmart sold its Brazil business.
 - **The judge is inconsistent on a wrong-reason decline.** Three near-identical "that period hasn't happened yet" answers got three labels: correct (closed-book 014), incorrect (oracle 014) and declined (016, both settings). This affects only answers with no filing in context, never retrieval, but it shows the judge's decline label is not stable when the reasoning is wrong and the conclusion is right.
-- **Retrieval put the evidence page in context for all 13 answerable and false-premise questions.** The 3 misses on that metric are the unanswerable questions, where there is no page to find.
+- **Retrieval put the evidence page in context for all 13 answerable and false-premise questions.** The 3 misses on that metric are the unanswerable questions. Two (014, 016) have no gold page to find. 015 has one (page 5 of NVIDIA's 10-K, a forward-looking line about fiscal 2027), and retrieval missed it. The answer was still right: fiscal 2027 hadn't ended when the 10-K was filed.
 
-**Pending** (they need the API; order in D-028):
+**Pending** (they need the API; order in D-030, which puts every dev run before the one test run):
 - the two candidate arms (D-026)
-- the one FinanceBench test-split answer run
-- long context and thinking budget
+- thinking budget and long context on dev
+- the one FinanceBench test-split answer run, now with a long-context setting too
 - raw vs adjusted accuracy

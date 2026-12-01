@@ -19,22 +19,22 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
   - SEC's XBRL `companyfacts` API supplies exact gold values for the EDGAR numeric questions. It isn't yet a tool the pipeline answers with: retrieval already gets all 32 right.
 - **Evaluation**
   - Retrieval scored against gold evidence pages.
-  - Answers scored by an LLM judge, checked by cross-model agreement (κ 0.94). On the EDGAR numeric set, it also agrees with exact XBRL scores on all 96 answers (D-024). No answer there had a wrong number, so this doesn't yet show it catches one.
-  - On the 16 machine-verified narrative, unanswerable and false-premise questions, retrieval answers all 16 and closed-book none of the 11 narrative ones. The oracle scores 15/16 because two unanswerable questions have no evidence page to give it ([`docs/DATA_AND_EVAL.md`](docs/DATA_AND_EVAL.md)).
+  - Answers scored by an LLM judge, checked by cross-model agreement (κ 0.94 on 52 dev answers, labelled by a second Gemini model, so errors the two share would go unseen). On the EDGAR numeric set, it also agrees with exact XBRL scores on all 96 answers (D-024). No answer there had a wrong number, so this doesn't yet show it catches one.
+  - On the 16 machine-verified narrative, unanswerable and false-premise questions, retrieval answers all 16 (one run; a one-sided 95% lower bound of about 0.83) and closed-book none of the 11 narrative ones. The oracle scores 15/16 because two unanswerable questions have no evidence page to give it ([`docs/DATA_AND_EVAL.md`](docs/DATA_AND_EVAL.md)).
   - All 150 FinanceBench gold answers checked by a third model, missed or not, flags only: 34 flagged, mostly completeness and definitions; 3 contradicted by the filing, one of them new (D-029).
-  - Baselines: closed-book, oracle-evidence and long-context.
+  - Baselines: closed-book and oracle-evidence; long context (the whole filing) is queued for dev and test (D-030).
   - Every component is kept only if an ablation shows it helps.
 
 ## Retrieval results
 
-FinanceBench open sample: 150 expert-written questions about 32 companies, searched over all 358 parseable filings from 40 companies, split into 51 dev and 99 test questions. Every choice was made on dev; the **test split was evaluated once**, at the end (D-016).
+FinanceBench open sample: 150 expert-written questions about 32 companies, searched over all 358 parseable filings from 40 companies, split into 51 dev and 99 test questions. Every choice was made on dev; the **test split was evaluated once for retrieval** (D-016), and its answer run happens once, after every dev decision (D-030).
 
 The final setup is dense retrieval with `gemini-embedding-001` over 256-word page-bounded chunks, with questions routed to the filings of the company and fiscal year they name.
 
 | Test split (n=99) | Evidence hit@5 | Evidence MRR@20 | Strict hit@5 |
 |---|---|---|---|
 | Filing known (the analyst picked it) | 0.97 | 0.69 | 0.96 |
-| **All 358 filings, routed by company + year** | **0.92** | **0.63** | **0.88** |
+| **All 358 filings, routed by company + year** | **0.92** [0.86, 0.97] | **0.63** [0.56, 0.70] | **0.88** |
 | All 358 filings, no routing | 0.90 | 0.61 | 0.84 |
 
 *Strict* counts only FinanceBench's gold page. *Evidence* also counts a page in another filing that contains the same evidence: annual reports wrap 10-Ks, and earnings releases repeat financial statements (D-014).
@@ -42,10 +42,23 @@ The final setup is dense retrieval with `gemini-embedding-001` over 256-word pag
 What was tried and why each choice was made, with paired confidence intervals, is in [`docs/DECISIONS.md`](docs/DECISIONS.md):
 - 256-word chunks beat whole pages and 512-word chunks at a fixed context budget (D-011).
 - BM25 and hybrid search lowered ranking quality even with a finance-aware analyzer, so they were rejected (D-012).
-- Routing by company and year gives a small ranking gain that replicated on test (evidence MRR +0.023 dev, +0.025 test; D-013, D-016). A gap to the known-filing ceiling remains.
+- Routing by company and year gives a small ranking gain that replicated on test (evidence MRR +0.023 [+0.005, +0.050] on dev, +0.025 [+0.007, +0.049] on test; D-013, D-016). A gap to the known-filing ceiling remains.
 - Open cross-encoder rerankers (MS MARCO MiniLM and TinyBERT) lowered evidence MRR from 0.70 to 0.33–0.42 by demoting financial-statement tables, so they were rejected (D-015).
 
-Every wrong or declined dev answer is tagged with a cause in [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md). In the main setting, the misses are disputed gold answers, one abbreviation retrieval miss and one fiscal-year naming mismatch, with no arithmetic or reasoning errors. Closed-book is wrong on 27% of the questions it answers, retrieval on 4%. The two causes it found are now candidate arms (abbreviation expansion, a fiscal-year note), each with a keep rule written down before it runs. Their runs are pending the API (D-026).
+Every wrong or declined dev answer in the settings with documents is tagged with a cause in [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md). In the main setting, the misses are disputed gold answers, one abbreviation retrieval miss and one fiscal-year naming mismatch, with no arithmetic or reasoning errors; one answer is unjudged. Closed-book is wrong on 11 of the 41 questions it answers (27%), retrieval on 2 of 48 (4%), both of them disputed gold. The two causes it found are now candidate arms (abbreviation expansion, a fiscal-year note), each with a keep rule written down before it runs. Their runs are pending the API (D-026).
+
+## Answer results so far (dev)
+
+Answers on the 51 dev questions, judged correct / incorrect / declined, with 95% bootstrap intervals. Dev numbers guided decisions, so they are optimistic; the test split's answer run is still to come (D-030).
+
+| Dev split (n=51) | Correct | Declined |
+|---|---|---|
+| Closed-book (no documents) | 0.59 [0.45, 0.73] | 0.20 |
+| Oracle (the gold evidence pages) | 0.94 [0.86, 1.00] | 0.02 |
+| Retrieval, 2,000 words | 0.88 [0.78, 0.96] | 0.06 |
+| **Retrieval, 4,000 words** (50 judged) | **0.92** [0.84, 0.98] | 0.04 |
+
+On the EDGAR numeric set (32 questions on fiscal 2023–26 10-Ks), retrieval gets 32/32 and closed-book 5/32, all of those 5 on the older filings.
 
 What the system searches, which questions it's tested on and how each answer is scored, with every count and result linked to a committed file, is on one page: [`docs/DATA_AND_EVAL.md`](docs/DATA_AND_EVAL.md).
 
