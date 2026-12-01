@@ -105,7 +105,7 @@ Retrieval inserted these at **rank 0 with `rerank_score=1.0`** under the heading
 | Inline-XBRL FactStore | Wrong values ranked as authoritative | Replaced by the SEC companyfacts API |
 | HyDE, multi-query, step-back | Never measured properly (HyDE almost never ran) | Will be re-tested as single ablation arms in v2 |
 | Query decomposition, contextual compression | Never measured | Same: single ablation arms if error analysis points to them |
-| Sessions / multi-tenancy | Unauthenticated, with an IDOR | Real auth, which is out of scope for a portfolio system |
+| Sessions / multi-tenancy | Unauthenticated, with an IDOR | Real auth, which is out of scope for a local demo |
 | Guardrails module, MMD drift detector, online monitor | Not exercised by any measured result | A concrete threat or monitoring need |
 | Prometheus / Grafana / OTel / nginx / prod compose | Infrastructure for traffic that didn't exist | To be covered by reasoning in `docs/SCALING.md` (planned, D-030) |
 | Second UI (2.2k-line HTML) | Duplicated the Streamlit UI | n/a |

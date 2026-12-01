@@ -8,10 +8,10 @@ from typing import Any
 import numpy as np
 import pytest
 
-from finrag.ingest.pdf import Page
-from finrag.llm import LLM
-from finrag.retrieve.index import DocInfo, Index, IndexConfig
-from finrag.retrieve.search import rrf, search
+from filing_analyst.ingest.pdf import Page
+from filing_analyst.llm import LLM
+from filing_analyst.retrieve.index import DocInfo, Index, IndexConfig
+from filing_analyst.retrieve.search import rrf, search
 
 DIM = 32
 
@@ -107,7 +107,7 @@ def test_weighted_rrf_can_let_one_ranking_dominate() -> None:
 
 
 def test_rerank_reorders_only_the_head() -> None:
-    from finrag.retrieve.rerank import rerank
+    from filing_analyst.retrieve.rerank import rerank
 
     class ReverseRanker:
         def order(self, query: str, texts: list[str]) -> list[int]:
@@ -124,8 +124,8 @@ def test_edgar_index_is_rebuilt_when_the_filing_set_changes(
 ) -> None:
     from types import SimpleNamespace
 
-    from finrag.datasets import edgar
-    from finrag.retrieve import store
+    from filing_analyst.datasets import edgar
+    from filing_analyst.retrieve import store
 
     def filings(*names: str) -> list[SimpleNamespace]:
         return [SimpleNamespace(doc_name=n, accession=f"acc-{n}") for n in names]

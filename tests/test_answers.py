@@ -10,11 +10,11 @@ from typing import Any
 
 import pytest
 
-from finrag import pipeline
-from finrag.evals import answers
-from finrag.evals.answers import counts_as_correct, evaluate_safely, output_dir, summarize
-from finrag.ingest.chunk import Chunk
-from finrag.pipeline import within_budget
+from filing_analyst import pipeline
+from filing_analyst.evals import answers
+from filing_analyst.evals.answers import counts_as_correct, evaluate_safely, output_dir, summarize
+from filing_analyst.ingest.chunk import Chunk
+from filing_analyst.pipeline import within_budget
 
 
 def chunk(n_words: int, name: str = "c") -> Chunk:
@@ -155,7 +155,7 @@ def test_failed_questions_are_counted_not_scored() -> None:
 
 
 def test_one_failing_question_does_not_stop_the_run(monkeypatch: pytest.MonkeyPatch) -> None:
-    from finrag.datasets.financebench import Question
+    from filing_analyst.datasets.financebench import Question
 
     def evaluate(q: Question, **kwargs: Any) -> dict[str, Any]:
         if q.id == "bad":
@@ -195,7 +195,7 @@ def test_repeats_write_to_their_own_directory() -> None:
 
 
 def test_oracle_skips_a_gold_page_past_the_end() -> None:
-    from finrag.datasets.financebench import Evidence, Question
+    from filing_analyst.datasets.financebench import Evidence, Question
 
     builder = answers.ContextBuilder.__new__(answers.ContextBuilder)
     builder.companies = {"D": "C"}

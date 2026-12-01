@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from finrag.evals import judge_validation as jv
+from filing_analyst.evals import judge_validation as jv
 
 
 def test_quotas_are_balanced_when_every_verdict_is_plentiful() -> None:

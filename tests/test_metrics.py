@@ -1,5 +1,5 @@
-from finrag.datasets.financebench import Question, split
-from finrag.evals.metrics import (
+from filing_analyst.datasets.financebench import Question, split
+from filing_analyst.evals.metrics import (
     doc_hit_at_k,
     hit_at_k,
     hit_within_words,
@@ -47,7 +47,7 @@ def test_split_is_stratified_and_stable() -> None:
 
 
 def test_porcelain_paths_survive_a_stripped_first_line() -> None:
-    from finrag.evals.retrieval import porcelain_paths
+    from filing_analyst.evals.retrieval import porcelain_paths
 
     status = " M docs/DECISIONS.md\n?? new.txt\nM  src/a.py"
     assert porcelain_paths(status) == ["docs/DECISIONS.md", "new.txt", "src/a.py"]
@@ -57,8 +57,8 @@ def test_porcelain_paths_survive_a_stripped_first_line() -> None:
 def test_evidence_matcher_accepts_duplicate_pages(tmp_path) -> None:  # type: ignore[no-untyped-def]
     import json
 
-    from finrag.datasets.financebench import Evidence
-    from finrag.evals.evidence import EvidenceMatcher
+    from filing_analyst.datasets.financebench import Evidence
+    from filing_analyst.evals.evidence import EvidenceMatcher
 
     parsed = tmp_path / "parsed"
     parsed.mkdir()
@@ -83,7 +83,7 @@ def test_evidence_matcher_accepts_duplicate_pages(tmp_path) -> None:  # type: ig
 
 
 def test_cohen_kappa() -> None:
-    from finrag.evals.judge_validation import cohen_kappa
+    from filing_analyst.evals.judge_validation import cohen_kappa
 
     assert cohen_kappa(["a", "b", "a", "b"], ["a", "b", "a", "b"]) == 1.0
     # Observed agreement 0.5 equals chance agreement 0.5 -> kappa 0.

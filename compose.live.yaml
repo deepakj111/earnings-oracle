@@ -1,11 +1,11 @@
 # Live answers from Vertex AI: use with compose.yaml (see there). Needs
 # `gcloud auth application-default login` and GOOGLE_CLOUD_PROJECT set in the
-# shell or in .env. New answers are cached under FINRAG_API_NAMESPACE.
+# shell or in .env. New answers are cached under FILING_ANALYST_API_NAMESPACE.
 services:
   api:
     environment:
-      FINRAG_API_OFFLINE: "false"
-      FINRAG_API_NAMESPACE: ${FINRAG_API_NAMESPACE:-api}
+      FILING_ANALYST_API_OFFLINE: "false"
+      FILING_ANALYST_API_NAMESPACE: ${FILING_ANALYST_API_NAMESPACE:-api}
       GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:?set GOOGLE_CLOUD_PROJECT}
       GOOGLE_APPLICATION_CREDENTIALS: /run/gcloud/adc.json
     volumes:

@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from finrag.evals.error_analysis import analyse, auto_tag
+from filing_analyst.evals.error_analysis import analyse, auto_tag
 
 
 def row(qid: str, label: str, in_context: float = 1.0, cites: float = 1.0) -> dict[str, Any]:

@@ -9,22 +9,22 @@ from typing import Any
 
 import pytest
 
-from finrag import pipeline
-from finrag.datasets.financebench import Question
-from finrag.evals import answers
-from finrag.evals.answers import arm_applied, retrieval_query
-from finrag.evals.compare import compare_pair, keep
-from finrag.evals.stats import mcnemar_exact
-from finrag.generate.answer import (
+from filing_analyst import pipeline
+from filing_analyst.datasets.financebench import Question
+from filing_analyst.evals import answers
+from filing_analyst.evals.answers import arm_applied, retrieval_query
+from filing_analyst.evals.compare import compare_pair, keep
+from filing_analyst.evals.stats import mcnemar_exact
+from filing_analyst.generate.answer import (
     FISCAL_YEAR_NOTE,
     SYSTEM,
     SYSTEM_CLOSED_BOOK,
     Excerpt,
     answer_question,
 )
-from finrag.ingest.chunk import Chunk
-from finrag.llm import LLM
-from finrag.retrieve.expand import expand
+from filing_analyst.ingest.chunk import Chunk
+from filing_analyst.llm import LLM
+from filing_analyst.retrieve.expand import expand
 
 EXCERPTS = [Excerpt("ULTA_2023_10K", "Ulta Beauty", 40, "Net sales $10,208.6 million")]
 
@@ -204,8 +204,8 @@ def test_routing_ignores_the_rewritten_query(monkeypatch: pytest.MonkeyPatch) ->
 def test_retrieval_eval_searches_the_expanded_text(monkeypatch: pytest.MonkeyPatch) -> None:
     import numpy as np
 
-    from finrag.datasets.financebench import Evidence
-    from finrag.evals import retrieval
+    from filing_analyst.datasets.financebench import Evidence
+    from filing_analyst.evals import retrieval
 
     searched: list[str] = []
 

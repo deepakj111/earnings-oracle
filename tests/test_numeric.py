@@ -2,7 +2,7 @@
 
 import pytest
 
-from finrag.evals.numeric import candidates, score, within
+from filing_analyst.evals.numeric import candidates, score, within
 
 MONEY = {"relative": 0.01}
 PCT = {"absolute": 0.1}

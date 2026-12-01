@@ -14,9 +14,9 @@ from typing import Any
 import pytest
 from google.genai import errors
 
-from finrag.cache import ResponseCache
-from finrag.config import get_settings
-from finrag.llm import LLM, CacheMissError
+from filing_analyst.cache import ResponseCache
+from filing_analyst.config import get_settings
+from filing_analyst.llm import LLM, CacheMissError
 
 
 class FakeModels:
@@ -130,7 +130,7 @@ def test_retries_are_counted_by_status(tmp_path: Path) -> None:
 
 
 def test_offline_serves_cache_and_refuses_misses(tmp_path: Path) -> None:
-    from finrag.llm import CacheMissError
+    from filing_analyst.llm import CacheMissError
 
     llm, models = make_llm(tmp_path)
     llm.generate("q", model="m")
@@ -165,7 +165,7 @@ def test_cached_calls_never_create_a_client(
 def test_embedding_concurrency_defaults_to_the_setting(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import finrag.llm as llm_module
+    import filing_analyst.llm as llm_module
 
     seen: list[int] = []
     real = llm_module.ThreadPoolExecutor
@@ -263,7 +263,7 @@ def test_timeouts_and_dropped_connections_are_retried(tmp_path: Path) -> None:
 
 
 def test_real_client_is_created_with_a_request_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
-    from finrag import llm as llm_module
+    from filing_analyst import llm as llm_module
 
     created: list[dict[str, Any]] = []
     monkeypatch.setattr(llm_module.genai, "Client", lambda **kw: created.append(kw) or object())

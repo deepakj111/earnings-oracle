@@ -1,7 +1,7 @@
 import pytest
 
-from finrag.ingest.chunk import chunk_document, chunk_page
-from finrag.ingest.pdf import Page
+from filing_analyst.ingest.chunk import chunk_document, chunk_page
+from filing_analyst.ingest.pdf import Page
 
 
 def words(n: int, prefix: str = "w") -> str:

@@ -1,5 +1,5 @@
 [project]
-name = "finrag"
+name = "filing-analyst"
 version = "0.2.0"
 description = "Question answering over SEC 10-K/10-Q filings with cited retrieval and reproducible evaluation."
 readme = "README.md"

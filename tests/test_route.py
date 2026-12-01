@@ -1,6 +1,6 @@
 import pytest
 
-from finrag.retrieve.route import Filing, Router, filing_from_name
+from filing_analyst.retrieve.route import Filing, Router, filing_from_name
 
 FILINGS = [
     filing_from_name("JOHNSON_JOHNSON_2022_10K", "Johnson & Johnson", 2022),

@@ -1,6 +1,6 @@
 # Data and evaluation
 
-What the system searches, which questions it is tested on, and how each result is scored. The counts come from `python -m finrag.evals.corpus_stats` ([`evals/results/corpus_stats.json`](../evals/results/corpus_stats.json)). Results link to their committed run files, and the reasoning behind each choice is in [`DECISIONS.md`](DECISIONS.md).
+What the system searches, which questions it is tested on, and how each result is scored. The counts come from `python -m filing_analyst.evals.corpus_stats` ([`evals/results/corpus_stats.json`](../evals/results/corpus_stats.json)). Results link to their committed run files, and the reasoning behind each choice is in [`DECISIONS.md`](DECISIONS.md).
 
 ## Two evaluation sets
 
@@ -54,7 +54,7 @@ The full FinanceBench ([paper](https://arxiv.org/abs/2311.11944)) has 10,231 que
 1. **Cross-model agreement:** κ = 0.94 on 52 dev answers (D-019).
 2. **Exact XBRL scores** on every EDGAR numeric answer (D-022). On an unanswerable question, declining counts as correct.
 
-**Disputed gold.** Three FinanceBench gold answers are disputed (Pfizer 00283: an arithmetic error; PayPal 00080: a non-standard definition; Boeing 00585: both tax-rate signs reversed, found by the gold check below). They are listed with the filing text in [`gold_disputes.csv`](../evals/gold_disputes.csv). The gold is never edited. Raw accuracy and adjusted accuracy, with the disputed answers re-judged against the corrected answer, are reported side by side (`python -m finrag.evals.adjusted`):
+**Disputed gold.** Three FinanceBench gold answers are disputed (Pfizer 00283: an arithmetic error; PayPal 00080: a non-standard definition; Boeing 00585: both tax-rate signs reversed, found by the gold check below). They are listed with the filing text in [`gold_disputes.csv`](../evals/gold_disputes.csv). The gold is never edited. Raw accuracy and adjusted accuracy, with the disputed answers re-judged against the corrected answer, are reported side by side (`python -m filing_analyst.evals.adjusted`):
 - **Dev:**
   - retrieval at 4,000 words goes from 0.92 raw to 0.96 adjusted ([`fb_dev_answers.json`](../evals/results/adjusted/fb_dev_answers.json)), as 00080 and 00283 turn correct;
   - the oracle goes from 0.94 to 0.98;
@@ -62,7 +62,7 @@ The full FinanceBench ([paper](https://arxiv.org/abs/2311.11944)) has 10,231 que
   - closed-book is unchanged.
 - **Test:** unchanged, since none of the three disputes is a test question ([`fb_test_answers.json`](../evals/results/adjusted/fb_test_answers.json)). Two test questions the gold check flags (00790, 02419) are not filed disputes, so their raw scores stand.
 
-**Adjusted accuracy is biased upward.** The first two disputes were found by reviewing our own misses, and a gold error behind an answer we got "right" is never reviewed that way. So adjustment can only raise the score. Raw accuracy is the headline; adjusted is context. To estimate benchmark noise without that bias, a flag-only gold check reviews all 150 gold answers the same way, missed or not (`python -m finrag.evals.gold_check`). It never changes a score or the gold. It flagged 34 of 150 (22.7%), including both known disputes. Most flags are about completeness, definitions or thin evidence; the filing clearly contradicts the gold in 3 (2%), one of them new: Boeing 00585, where the gold reverses the signs of the tax rates the 10-K reports. That one sits behind an answer we got right, so only a symmetric check could find it. Groups and reasons: D-029 and [`gold_check_flags.csv`](../evals/analysis/gold_check_flags.csv).
+**Adjusted accuracy is biased upward.** The first two disputes were found by reviewing our own misses, and a gold error behind an answer we got "right" is never reviewed that way. So adjustment can only raise the score. Raw accuracy is the headline; adjusted is context. To estimate benchmark noise without that bias, a flag-only gold check reviews all 150 gold answers the same way, missed or not (`python -m filing_analyst.evals.gold_check`). It never changes a score or the gold. It flagged 34 of 150 (22.7%), including both known disputes. Most flags are about completeness, definitions or thin evidence; the filing clearly contradicts the gold in 3 (2%), one of them new: Boeing 00585, where the gold reverses the signs of the tax rates the 10-K reports. That one sits behind an answer we got right, so only a symmetric check could find it. Groups and reasons: D-029 and [`gold_check_flags.csv`](../evals/analysis/gold_check_flags.csv).
 
 **Statistics.** Every rate has a 95% bootstrap interval, and comparisons are paired on the same questions (D-010). At 51 or 99 questions, single misses are cases, not rates. At about 90% accuracy, a 99-question interval is roughly ±6 points.
 

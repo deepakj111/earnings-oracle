@@ -3,7 +3,7 @@
 Every wrong or declined answer in the dev runs that have documents (oracle and both retrieval budgets) has a cause, and every number here is reproducible. Closed-book misses are counted but not tagged:
 
 ```bash
-python -m finrag.evals.error_analysis fb_dev_answers
+python -m filing_analyst.evals.error_analysis fb_dev_answers
 ```
 
 - **Cause tags:** [`evals/analysis/fb_dev_answers_causes.csv`](../evals/analysis/fb_dev_answers_causes.csv), one row per miss, written by the author from the question, the answer, the judge's reason and the filing. This is analysis, not a label any score depends on (D-024).
@@ -67,7 +67,7 @@ All three cite real filing pages. So `evidence_in_context` slightly understates 
 
 ## What this changes (D-025)
 
-1. **Re-judge the disputed answers** with corrected gold (`python -m finrag.evals.adjusted`), and report raw and adjusted accuracy side by side (D-019). They account for both "wrong" answers in the main setting. **Done:** both turn correct when judged against the corrected gold, so retrieval at 4,000 words goes from 0.92 raw to 0.96 adjusted (DATA_AND_EVAL).
+1. **Re-judge the disputed answers** with corrected gold (`python -m filing_analyst.evals.adjusted`), and report raw and adjusted accuracy side by side (D-019). They account for both "wrong" answers in the main setting. **Done:** both turn correct when judged against the corrected gold, so retrieval at 4,000 words goes from 0.92 raw to 0.96 adjusted (DATA_AND_EVAL).
 2. **Abbreviation-aware retrieval**, a candidate arm with its keep rule (D-026): expand finance abbreviations (PPNE → PP&E, D&A, COGS, SG&A) in the query before embedding. Tested on dev only, since no EDGAR question contains an abbreviation. **Kept:** it fixed the PPNE miss (00302) and lost none of the 8 questions it touched.
 3. **Fiscal-year naming**, a candidate arm (D-026): tell the generator that a fiscal year may be named by the calendar year it ends in. Ulta-style 52-week years ending in January are common in retail. **Rejected:** Ulta 00606 was still declined, its only win was a question that also flips with no change at all, and its first run had two cut-off replies. Explicit fiscal periods on every figure are part of the next design (PRODUCT.md).
 4. **The 4,000-word budget stands.** Both 2,000-word-only misses come from too little context.
@@ -80,7 +80,7 @@ All three cite real filing pages. So `evidence_in_context` slightly understates 
 The same analysis on the test split, after its one answer run with the setup frozen beforehand (D-030). Every miss in the settings with documents (oracle, retrieval at 2,000 and 4,000 words, long context) has a cause:
 
 ```bash
-python -m finrag.evals.error_analysis fb_test_answers
+python -m filing_analyst.evals.error_analysis fb_test_answers
 ```
 
 - **Cause tags:** [`evals/analysis/fb_test_answers_causes.csv`](../evals/analysis/fb_test_answers_causes.csv). They are written the same way as dev, from the question, the answer, the judge's reason and the gold-check flag (D-029). This is analysis; no score depends on it.

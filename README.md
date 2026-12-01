@@ -102,11 +102,11 @@ The page asks the API, which runs the evaluated pipeline (D-027): routing, retri
 To check that the running stack answers exactly as the evaluation did (51 of 51 dev questions, D-027):
 
 ```bash
-uv run python -m finrag.evals.api_replay fb_dev_answers rag_w4000 --url http://localhost:8000
+uv run python -m filing_analyst.evals.api_replay fb_dev_answers rag_w4000 --url http://localhost:8000
 ```
 
 Both need the FinanceBench files and the shared index under `data/`:
-- `uv run python -m finrag.datasets.financebench download` fetches the files, pinned and hash-checked.
+- `uv run python -m filing_analyst.datasets.financebench download` fetches the files, pinned and hash-checked.
 - The first retrieval eval run builds the index; this embeds the corpus and needs Vertex AI.
 
 ```bash

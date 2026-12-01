@@ -1,4 +1,4 @@
-from finrag.retrieve.analyzer import analyze
+from filing_analyst.retrieve.analyzer import analyze
 
 
 def test_finance_analyzer_splits_years_and_keeps_numbers() -> None:
