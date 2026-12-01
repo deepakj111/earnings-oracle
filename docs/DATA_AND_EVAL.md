@@ -70,13 +70,27 @@ The full FinanceBench ([paper](https://arxiv.org/abs/2311.11944)) has 10,231 que
 | EDGAR numeric (32) | Closed-book | 5/32 correct, 27 declined | [`closed_book`](../evals/results/answers/edgar_numeric_answers/closed_book/summary.json) |
 | | Oracle | 32/32 | [`oracle`](../evals/results/answers/edgar_numeric_answers/oracle/summary.json) |
 | | Retrieval, 4,000 words | **32/32** | [`rag_w4000`](../evals/results/answers/edgar_numeric_answers/rag_w4000/summary.json) |
+| EDGAR narrative (16) | Closed-book | 4/16 correct (0/11 narrative), 12 declined | [`closed_book`](../evals/results/answers/edgar_narrative_answers/closed_book/summary.json) |
+| | Oracle | 15/16 | [`oracle`](../evals/results/answers/edgar_narrative_answers/oracle/summary.json) |
+| | Retrieval, 4,000 words | **16/16** | [`rag_w4000`](../evals/results/answers/edgar_narrative_answers/rag_w4000/summary.json) |
 
 **What EDGAR numeric adds:**
 - **The model doesn't know these filings.** Closed-book gets 5 of the 8 questions on the older filings (FY2024–25 headline revenue and net income) and 0 of the 24 on the newest, while retrieval gets all 32. Retrieval's value here isn't the model remembering the filings (the control planned in D-018).
 - **The judge agrees with the exact XBRL score on all 96 answers.** No run produced a wrong number, though. So this shows agreement on correct answers and declines; it doesn't yet show the judge catches a wrong number.
 
+**What EDGAR narrative adds** (16 machine-verified questions, so single cases, not rates; 16/16 still has a one-sided 95% lower bound of about 0.83):
+- **Retrieval answers all 11 narrative questions; closed-book declines all 11.** This matches the numeric set: the model doesn't know these filings.
+- **Retrieval beat the oracle, and the reason is the oracle, not retrieval.** Two unanswerable questions (014, 016) have no gold evidence page, since the answer is nowhere in the filing. Their oracle context is therefore empty, which makes them closed-book. Without a filing in front of it, the model reasoned from its training cutoff ("2025 hasn't happened yet"). On 014 the judge marked that incorrect; on 016 it counted as a decline, which scores as correct on an unanswerable question. With retrieved pages, the model said the filing doesn't report the figure, which is the gold. So on questions about absence, the oracle is not a ceiling.
+- **Closed-book's 4 correct answers are not filing knowledge.** They are the 3 unanswerable questions and the Brazil false premise:
+  - 015 (NVIDIA fiscal 2027 revenue): "the year hasn't ended" is also the gold's reason.
+  - 014 (Netflix memberships): the model knew Netflix stopped reporting memberships in 2025, alongside the wrong claim that 2025 hasn't happened.
+  - 016 (UnitedHealth guidance): declined because "the 10-K hasn't been filed", which is the wrong reason. A decline scores as correct on an unanswerable question.
+  - 017 (Walmart Brazil sales): answered from general knowledge that Walmart sold its Brazil business.
+- **The judge is inconsistent on a wrong-reason decline.** Three near-identical "that period hasn't happened yet" answers got three labels: correct (closed-book 014), incorrect (oracle 014) and declined (016, both settings). This affects only answers with no filing in context, never retrieval, but it shows the judge's decline label is not stable when the reasoning is wrong and the conclusion is right.
+- **Retrieval put the evidence page in context for all 13 answerable and false-premise questions.** The 3 misses on that metric are the unanswerable questions, where there is no page to find.
+
 **Pending** (they need the API; order in D-028):
-- the EDGAR narrative runs
+- the gold check over all 150 FinanceBench questions (running)
 - the two candidate arms (D-026)
 - the one FinanceBench test-split answer run
 - long context and thinking budget

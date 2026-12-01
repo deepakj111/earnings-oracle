@@ -510,7 +510,7 @@ This supersedes the "a person checks it" part of D-006 for narrative items, and 
 - For unanswerable questions, the `absent` pattern matches nowhere in the filing.
 - All 18 candidates pass.
 
-**Model review** (`python -m finrag.evals.review_candidates`) → `narrative_review.json`. **Pending:** it needs the API and hasn't run yet, so no candidate is in the eval today.
+**Model review** (`python -m finrag.evals.review_candidates`) → [`narrative_review.json`](../evals/results/edgar/narrative_review.json). *Ran 2026-12-01: 16 of 18 pass (003 and 006 fail; see DATA_AND_EVAL.md).*
 - **Reviewer:** `review_model`, deliberately neither the generator nor the judge. It was `gemini-4-neon`, but on 2026-12-01 that model returned 403, "Access requires an eligible paid billing account", on this credits account, as did `gemini-4-carbon`. One-word probe calls found `gemini-4-hydrogen`, `gemini-3.1-pro-preview` and `gemini-2.5-pro` accessible. The reviewer is now `gemini-4-hydrogen`, the newest family that is still neither generator nor judge. No candidate had been reviewed before the switch.
 - **Input:** only the filing text and the candidate.
 - **Output:** strict yes/no fields. Is every fact supported? Is the answer complete? Is the question unambiguous? Does the text answer it?
@@ -519,10 +519,14 @@ This supersedes the "a person checks it" part of D-006 for narrative items, and 
 
 **Judge validation without hand labels.**
 1. **Cross-model agreement:** κ = 0.94 on 52 dev answers (D-019).
-2. **Exact numeric agreement (pending the EDGAR runs):** every EDGAR numeric answer will be scored against its XBRL value, and each run's summary will report how often the judge agrees on correct vs not correct (D-022). Across three settings that will be about 96 answers, with no labelling. The scorer and the summary field are built and tested. The runs need the API.
+2. **Exact numeric agreement:** every EDGAR numeric answer is scored against its XBRL value, and each run's summary reports how often the judge agrees on correct vs not correct (D-022). *Ran 2026-12-01: 96 of 96 agree, though no answer had a wrong number to catch.*
 
 **Limits, stated rather than hidden.**
 - The numeric check covers numeric questions only, so judge errors peculiar to narrative answers go unmeasured.
+
+**Narrative results (2026-12-01).** Closed-book 4/16, oracle 15/16, retrieval 16/16 ([`edgar_narrative_answers`](../evals/results/answers/edgar_narrative_answers/)). Two limits showed up, both in answers with no filing in context:
+- **The oracle is empty for 014 and 016.** An unanswerable question has no gold page, so its oracle run is closed-book. The oracle is a ceiling only for questions whose answer is on a page.
+- **The judge labels a wrong-reason decline inconsistently.** Three near-identical "that period hasn't happened yet" answers were labelled correct, incorrect and declined. Retrieval answers never took that form, so the retrieval result stands, but it is a judge error peculiar to narrative answers, the kind the numeric check can't see.
 - The reviewer, judge and generator are all Gemini models and may share blind spots.
 - Narrative results are reported as machine-verified, alongside FinanceBench's expert-written gold rather than in place of it.
 
