@@ -1,0 +1,80 @@
+{
+  "financebench": {
+    "questions": 150,
+    "questions_by_type": {
+      "metrics-generated": 50,
+      "domain-relevant": 50,
+      "novel-generated": 50
+    },
+    "split": {
+      "dev": 51,
+      "test": 99
+    },
+    "split_by_type": {
+      "dev": {
+        "metrics-generated": 17,
+        "novel-generated": 17,
+        "domain-relevant": 17
+      },
+      "test": {
+        "metrics-generated": 33,
+        "domain-relevant": 33,
+        "novel-generated": 33
+      }
+    },
+    "question_filings": 84,
+    "question_companies": 32,
+    "listed_rows": 361,
+    "listed_filings": 360,
+    "listed_companies": 40,
+    "listed_by_doc_type": {
+      "10k": 269,
+      "8k": 30,
+      "Earnings": 29,
+      "10q": 27,
+      "10k_annualreport": 6
+    },
+    "indexed_filings": 358,
+    "listed_but_not_indexed": [
+      "INTEL_2023_8K_dated-2023-02-10",
+      "INTEL_2023_8K_dated-2023-08-16"
+    ],
+    "indexed_chunks": 135542
+  },
+  "edgar": {
+    "filings": 12,
+    "companies": [
+      "NVIDIA",
+      "Netflix",
+      "UnitedHealth Group",
+      "Walmart"
+    ],
+    "pages": 989,
+    "indexed_chunks": 3157,
+    "numeric_questions": 32,
+    "numeric_by_metric": {
+      "revenue": 8,
+      "net_income": 8,
+      "eps_diluted": 4,
+      "operating_cash_flow": 4,
+      "revenue_growth": 4,
+      "operating_margin": 4
+    },
+    "narrative_candidates": 18,
+    "candidates_by_kind": {
+      "narrative": 13,
+      "unanswerable": 3,
+      "false_premise": 2
+    },
+    "verified": 16,
+    "verified_by_kind": {
+      "narrative": 11,
+      "unanswerable": 3,
+      "false_premise": 2
+    },
+    "dropped": [
+      "edgar_nar_003",
+      "edgar_nar_006"
+    ]
+  }
+}
