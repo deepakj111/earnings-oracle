@@ -1,0 +1,90 @@
+{
+  "config": {
+    "split": "dev",
+    "run": {
+      "name": "rag_w4000_abbrev_think0",
+      "context": "retrieval",
+      "word_budget": 4000,
+      "expand_abbreviations": true,
+      "thinking_budget": 0
+    }
+  },
+  "models": {
+    "generator": "gemini-3.8-flash",
+    "judge": "gemini-4-argon"
+  },
+  "versions": {
+    "prompt": "answer-v1",
+    "judge": "judge-v2"
+  },
+  "questions": 51,
+  "results": {
+    "n": 51,
+    "unjudged": 0,
+    "correct": {
+      "mean": 0.9216,
+      "ci95": [
+        0.8431,
+        0.9804
+      ]
+    },
+    "declined": {
+      "mean": 0.0196,
+      "ci95": [
+        0.0,
+        0.0588
+      ]
+    },
+    "evidence_in_context": {
+      "mean": 0.9412,
+      "ci95": [
+        0.8627,
+        1.0
+      ]
+    },
+    "cites_evidence": {
+      "mean": 0.902,
+      "ci95": [
+        0.8039,
+        0.9804
+      ]
+    },
+    "incorrect": 0.0588,
+    "correct_by_type": {
+      "domain-relevant": 0.8824,
+      "metrics-generated": 1.0,
+      "novel-generated": 0.8824
+    },
+    "tokens": {
+      "gen_in": 454978,
+      "gen_out": 10919,
+      "judge_in": 43676,
+      "judge_out": 3381
+    },
+    "estimated_cost_usd": {
+      "generation": 0.781,
+      "judge": 0.121,
+      "note": "high estimates from list prices; includes cached calls; check GCP billing"
+    },
+    "mean_context_words": 3879.6,
+    "no_context": 0,
+    "parse_failures": 0,
+    "generation_latency_s": {
+      "n": 51,
+      "p50": 3.24,
+      "p95": 6.2
+    }
+  },
+  "git": {
+    "commit": "80e3c5c3fc3a2881967ffb1ea7dc8d6c782ae7bf",
+    "uncommitted": [
+      "evals/configs/fb_dev_thinking.toml"
+    ]
+  },
+  "seconds": 447.4,
+  "api_retries": {
+    "generation": {},
+    "judge": {}
+  },
+  "offline": false
+}

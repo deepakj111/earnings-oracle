@@ -68,7 +68,7 @@ All three cite real filing pages. So `evidence_in_context` slightly understates 
 ## What this changes (D-025)
 
 1. **Re-judge the disputed answers** with corrected gold (`python -m finrag.evals.adjusted`; the run is queued in D-030), and report raw and adjusted accuracy side by side (D-019). They account for both "wrong" answers in the main setting.
-2. **Abbreviation-aware retrieval**, as a candidate arm (built, with its keep rule; D-026): expand finance abbreviations (PPNE → PP&E, D&A, COGS, SG&A) in the query before embedding. It's tested on dev only, since no EDGAR question contains an abbreviation, and never tuned on test.
-3. **Fiscal-year naming**, as a candidate arm (built; D-026): tell the generator that a fiscal year may be named by the calendar year it ends in. It's tested the same way. Ulta-style 52-week years ending in January are common in retail.
+2. **Abbreviation-aware retrieval**, a candidate arm with its keep rule (D-026): expand finance abbreviations (PPNE → PP&E, D&A, COGS, SG&A) in the query before embedding. Tested on dev only, since no EDGAR question contains an abbreviation. **Kept:** it fixed the PPNE miss (00302) and lost none of the 8 questions it touched.
+3. **Fiscal-year naming**, a candidate arm (D-026): tell the generator that a fiscal year may be named by the calendar year it ends in. Ulta-style 52-week years ending in January are common in retail. **Rejected:** Ulta 00606 was still declined, its only win was a question that also flips with no change at all, and its first run had two cut-off replies. Explicit fiscal periods on every figure are part of the next design (PRODUCT.md).
 4. **The 4,000-word budget stands.** Both 2,000-word-only misses come from too little context.
 5. **No generation fix is warranted yet.** With no arithmetic or reasoning errors among 51 questions, the test-split analysis has to show one first.

@@ -585,18 +585,35 @@ An arm that passes joins the final configuration, and the test split then confir
 - One 32-question EDGAR numeric run and one 16-question narrative run.
 - 51 query embeddings for the retrieval check.
 
-**Status.** Built and unit-tested. Running it needs the API, in this order:
+**Result (2026-12-01).** Both arms ran against `fb_dev_answers/rag_w4000` ([`abbrev.json`](../evals/results/compare/abbrev.json), [`fy_note.json`](../evals/results/compare/fy_note.json)).
+
+| Arm | Dev correct (paired) | Touched: wins / losses | Untouched flips | EDGAR | Rule | Decision |
+|---|---|---|---|---|---|---|
+| Abbreviation expansion | 0.92 → 0.94, diff +0.02 [−0.04, +0.08] | 8 touched: 1 / 0 (00302, the PPNE miss, declined → correct) | 42 untouched: 00080 won, 00585 lost | not touched | pass | **kept** |
+| Fiscal-year note | 0.92 → 0.94, diff +0.02 [0.00, +0.06] | 50 touched: 1 / 0 (00080) | none (touches every prompt) | numeric 32/32, narrative 16/16, no losses | pass | **rejected** (override) |
+
+- **Abbreviation expansion** fixed the question it was built for, and lost nothing it touched. Retrieval on dev moved the same way: hit@5 0.82 → 0.84, evidence hit@5 0.88 → 0.90, evidence hit@2000w 0.88 → 0.90 ([`fb_dev_abbrev_retrieval`](../evals/results/retrieval/fb_dev_abbrev_retrieval/)). It joins the frozen test configuration.
+- **The untouched flips are the noise measure** (D-003). Two of 42 questions this arm never changed flipped, one each way, at temperature 0 with thinking on.
+- **The fiscal-year note passed the rule and was rejected anyway.** The override is recorded here because it goes against a rule written in advance:
+  - **Its one win is noise.** 00080 is the same question that flipped in the abbreviation run, where nothing touched it.
+  - **It didn't fix its target.** Ulta 00606, the miss it was built for, was still declined.
+  - **It caused cut-off replies.** Its first run had 2 of 51 answers stop at the output-token limit (00606, 01079). That run is kept as [`answers_run1_truncated.jsonl`](../evals/results/answers/fb_dev_arms/rag_w4000_fy_note/answers_run1_truncated.jsonl). The committed run is a clean re-run, since cut-off replies are never cached (D-030).
+  - **What this shows about the rule.** An arm that changes every prompt "touches" every question. With one or two noise flips per run, it can pass on a single lucky flip. For an arm like that, the rule should require more wins than the untouched-flip rate predicts. That change applies from D-031 on, not retroactively.
+
+How the runs were made:
 
 ```bash
 python -m finrag.evals.retrieval evals/configs/fb_dev_abbrev_retrieval.toml
 python -m finrag.evals.answers evals/configs/fb_dev_arms.toml
-python -m finrag.evals.answers evals/configs/edgar_numeric_arms.toml      # after edgar_numeric_answers
-python -m finrag.evals.answers evals/configs/edgar_narrative_arms.toml    # after edgar_narrative_answers
+python -m finrag.evals.answers evals/configs/edgar_numeric_arms.toml
+python -m finrag.evals.answers evals/configs/edgar_narrative_arms.toml
 python -m finrag.evals.compare abbrev fb_dev_answers/rag_w4000:fb_dev_arms/rag_w4000_abbrev
 python -m finrag.evals.compare fy_note fb_dev_answers/rag_w4000:fb_dev_arms/rag_w4000_fy_note \
     edgar_numeric_answers/rag_w4000:edgar_numeric_arms/rag_w4000_fy_note \
     edgar_narrative_answers/rag_w4000:edgar_narrative_arms/rag_w4000_fy_note
 ```
+
+The EDGAR numeric arm run first lost 6 questions to a dropped network connection. They were written as `error` rows (D-030), and a re-run filled them from the cache and the API: 32/32.
 
 ---
 
@@ -745,3 +762,22 @@ Every committed summary was rebuilt offline from the cache: every rate and inter
 - The router reads any 19xx/20xx number as a year and the latest wins ("notes due 2030"), and its year window only looks forward. Both are pinned by tests in `tests/test_route.py`.
 - An index directory is written in place, not atomically, and its key has no parser or chunker version. A crash mid-build, or a parser change without a new config, would reuse a stale index.
 - The API is a local demo. It now caps live model calls at `max_concurrency`, flags unparsed replies and maps timeouts to 504. Several instances sharing one SQLite cache file are not supported.
+
+**Dev results (2026-12-01).** All on the final dev setup: retrieval at 4,000 words with abbreviation expansion, 51 questions, every answer finished normally (no cut-off replies, no failures).
+
+| Dev (n=51) | Correct | Generation cost | Latency p50 / p95 | Paired vs default |
+|---|---|---|---|---|
+| **Default thinking budget** | **0.94** [0.86, 1.00] | $1.10 | 5.8 s / 17.8 s | — |
+| No thinking (`think0`) | 0.92 [0.84, 0.98] | $0.78 | 3.2 s / 6.2 s | −0.02 [−0.10, +0.04]; 1 win, 2 losses |
+| 8,192-token thinking (`think8k`) | 0.96 [0.90, 1.00] | $1.09 | 7.0 s / 19.0 s | +0.02 [0.00, +0.06]; 1 win, 0 losses |
+| Long context (whole filing, about 80k words) | 0.96 [0.90, 1.00] | $10.67 | 10.5 s / 23.1 s | 1 win, 0 losses (by hand) |
+
+- **Thinking budget: the default stays.**
+  - `think0` loses more questions than it wins (00080 and 01009 lost, 00585 won), so it fails the rule above. It is still about 30% cheaper and three times faster at p95: a real option where latency matters more than one question in fifty.
+  - `think8k`'s interval doesn't exclude zero (McNemar p = 1.0).
+  - The `keep: true` in [`think8k.json`](../evals/results/compare/think8k.json) is `compare.py`'s general arm rule. For thinking budgets, the rule above decides.
+- **Long context: no gain, at about 10x the cost.**
+  - It answers every question the same way as retrieval except 00585, the question that flips between identical runs.
+  - Both settings miss 00283 (disputed gold) and 00606 (Ulta's fiscal-year naming).
+  - `compare.py` compares only arm runs, so this pairing was done by hand from the two answer files.
+  - The test split repeats this comparison on 99 questions.

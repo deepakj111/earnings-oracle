@@ -48,7 +48,7 @@ The full FinanceBench ([paper](https://arxiv.org/abs/2311.11944)) has 10,231 que
 - **closed-book:** no documents, to measure what the model already knows;
 - **oracle:** the gold evidence pages, as a ceiling for generation;
 - **retrieval:** the full pipeline, at a 2,000- or 4,000-word context budget;
-- **long context:** the whole gold filing in the prompt (pending; dev and test).
+- **long context:** the whole gold filing in the prompt. On dev it scored 0.96 against 0.94 for the final retrieval setup, with the same answers except one noisy question, at about 10x the generation cost (D-030).
 
 **The judge** (`gemini-4-argon`, `judge-v2`) labels each answer *correct*, *incorrect* or *declined*. It is checked two ways:
 1. **Cross-model agreement:** κ = 0.94 on 52 dev answers (D-019).
@@ -91,8 +91,6 @@ The full FinanceBench ([paper](https://arxiv.org/abs/2311.11944)) has 10,231 que
 - **The judge is inconsistent on a wrong-reason decline.** Three near-identical "that period hasn't happened yet" answers got three labels: correct (closed-book 014), incorrect (oracle 014) and declined (016, both settings). This affects only answers with no filing in context, never retrieval, but it shows the judge's decline label is not stable when the reasoning is wrong and the conclusion is right.
 - **Retrieval put the evidence page in context for all 13 answerable and false-premise questions.** The 3 misses on that metric are the unanswerable questions. Two (014, 016) have no gold page to find. 015 has one (page 5 of NVIDIA's 10-K, a forward-looking line about fiscal 2027), and retrieval missed it. The answer was still right: fiscal 2027 hadn't ended when the 10-K was filed.
 
-**Pending** (they need the API; order in D-030, which puts every dev run before the one test run):
-- the two candidate arms (D-026)
-- thinking budget and long context on dev
-- the one FinanceBench test-split answer run, now with a long-context setting too
-- raw vs adjusted accuracy
+**Done on dev (2026-12-01):** the two candidate arms (abbreviation expansion kept, the fiscal-year note rejected; D-026), the thinking budget (default kept) and long context (D-030).
+
+**Pending:** the one FinanceBench test-split answer run, with abbreviation expansion on the retrieval settings and a long-context setting, then raw vs adjusted accuracy.

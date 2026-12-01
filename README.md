@@ -22,7 +22,7 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
   - Answers scored by an LLM judge, checked by cross-model agreement (κ 0.94 on 52 dev answers, labelled by a second Gemini model, so errors the two share would go unseen). On the EDGAR numeric set, it also agrees with exact XBRL scores on all 96 answers (D-024). No answer there had a wrong number, so this doesn't yet show it catches one.
   - On the 16 machine-verified narrative, unanswerable and false-premise questions, retrieval answers all 16 (one run; a one-sided 95% lower bound of about 0.83) and closed-book none of the 11 narrative ones. The oracle scores 15/16 because two unanswerable questions have no evidence page to give it ([`docs/DATA_AND_EVAL.md`](docs/DATA_AND_EVAL.md)).
   - All 150 FinanceBench gold answers checked by a third model, missed or not, flags only: 34 flagged, mostly completeness and definitions; 3 contradicted by the filing, one of them new (D-029).
-  - Baselines: closed-book and oracle-evidence; long context (the whole filing) is queued for dev and test (D-030).
+  - Baselines: closed-book, oracle evidence, and long context (the whole filing). On dev, long context matched retrieval at about 10x the generation cost; the test split repeats it (D-030).
   - Every component is kept only if an ablation shows it helps.
 
 ## Retrieval results
@@ -45,7 +45,7 @@ What was tried and why each choice was made, with paired confidence intervals, i
 - Routing by company and year gives a small ranking gain that replicated on test (evidence MRR +0.023 [+0.005, +0.050] on dev, +0.025 [+0.007, +0.049] on test; D-013, D-016). A gap to the known-filing ceiling remains.
 - Open cross-encoder rerankers (MS MARCO MiniLM and TinyBERT) lowered evidence MRR from 0.70 to 0.33–0.42 by demoting financial-statement tables, so they were rejected (D-015).
 
-Every wrong or declined dev answer in the settings with documents is tagged with a cause in [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md). In the main setting, the misses are disputed gold answers, one abbreviation retrieval miss and one fiscal-year naming mismatch, with no arithmetic or reasoning errors; one answer is unjudged. Closed-book is wrong on 11 of the 41 questions it answers (27%), retrieval on 2 of 48 (4%), both of them disputed gold. The two causes it found are now candidate arms (abbreviation expansion, a fiscal-year note), each with a keep rule written down before it runs. Their runs are pending the API (D-026).
+Every wrong or declined dev answer in the settings with documents is tagged with a cause in [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md). In the main setting, the misses are disputed gold answers, one abbreviation retrieval miss and one fiscal-year naming mismatch, with no arithmetic or reasoning errors; one answer is unjudged. Closed-book is wrong on 11 of the 41 questions it answers (27%), retrieval on 2 of 48 (4%), both of them disputed gold. The two causes it found became candidate arms, each with a keep rule written down before it ran. Abbreviation expansion fixed the PPNE miss and lost nothing, so it was kept. The fiscal-year note passed the rule on a single noise flip, didn't fix its Ulta target, and was rejected (D-026).
 
 ## Answer results so far (dev)
 
@@ -56,7 +56,11 @@ Answers on the 51 dev questions, judged correct / incorrect / declined, with 95%
 | Closed-book (no documents) | 0.59 [0.45, 0.73] | 0.20 |
 | Oracle (the gold evidence pages) | 0.94 [0.86, 1.00] | 0.02 |
 | Retrieval, 2,000 words | 0.88 [0.78, 0.96] | 0.06 |
-| **Retrieval, 4,000 words** (50 judged) | **0.92** [0.84, 0.98] | 0.04 |
+| Retrieval, 4,000 words (50 judged) | 0.92 [0.84, 0.98] | 0.04 |
+| **Retrieval, 4,000 words + abbreviation expansion** (final) | **0.94** [0.86, 1.00] | 0.02 |
+| Long context (the whole filing, about 80k words) | 0.96 [0.90, 1.00] | 0.02 |
+
+The final setup and long context give the same answers on every dev question except one that flips between identical runs. Long context costs about 10x more to generate ($10.67 vs $1.10 for 51 questions), with a median latency of 10.5 s vs 5.8 s. Turning thinking off or raising its budget didn't pass its rule (D-030).
 
 On the EDGAR numeric set (32 questions on fiscal 2023–26 10-Ks), retrieval gets 32/32 and closed-book 5/32, all of those 5 on the older filings.
 
