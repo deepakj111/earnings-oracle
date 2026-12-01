@@ -658,7 +658,7 @@ Live latency is dominated by generation and is not measured yet: it needs the AP
 | 4 | Arms (D-026): abbreviation retrieval check, `fb_dev_arms`, the EDGAR arm runs, then `compare` | about 300 | about $4 |
 | 5 | `fb_test_answers`: the test split's one run (99 questions × 4 settings, D-016) | about 800 | about $6 |
 | 6 | `fb_dev_long_context` (1 run) and `fb_dev_thinking` (2 runs), 51 questions each | about 300 with judging | about $10 |
-| 7 | Re-judge the unjudged dev answer, and the two disputed gold answers with corrected gold (a small script, still to write) | 3 | < $0.1 |
+| 7 | Re-judge the unjudged dev answer, and the disputed gold answers with corrected gold (a small script, still to write) | 3 | < $0.1 |
 
 The total is about $24 at these estimates, out of roughly $210 in credits that expire 2026-12-23.
 
@@ -689,7 +689,7 @@ Both fixes have tests. Answers cached before each failure were reused on restart
 
 | Group | Flags | What it means |
 |---|---|---|
-| Filing contradicts the gold | 3 | 00283 and 00080 (known), and **00585, new**: Boeing's 10-K reports an effective tax rate of (0.6)% for 2022 and 14.7% for 2021 (Note 4, page 76); the gold has both signs reversed |
+| Filing contradicts the gold | 3 | 00283 and 00080 (known), and **00585, new**: Boeing's 10-K reports an effective tax rate of (0.6)% for 2022 and 14.7% for 2021 (Note 4, PDF page 77); the gold has both signs reversed |
 | Precision | 2 | $0.40 for $389M, and $4.60 for $4,625M, in USD billions |
 | Definition choice | 7 | The gold is one reasonable reading (ending vs average inventory, parent vs consolidated net income, Ulta's fiscal-year naming) |
 | Incomplete or overstated | 11 | The gold's core is right, but it skips part of the question or claims something the evidence doesn't show |
@@ -699,6 +699,7 @@ Both fixes have tests. Answers cached before each failure were reused on restart
 - **"Flagged" is not "wrong".** The reviewer is strict, and most flags are about completeness, definitions or the evidence given. Clear errors that the filing contradicts are 3 of 150 (2%), and 5 (3%) with the precision cases.
 - **The symmetric check found what the miss-only review couldn't.** 9 dev questions are flagged where our answer was judged correct. One of them, 00585, is a real gold error: our answer used the filing's signs, and the judge accepted the sign difference.
 - **It independently flags the cause of a known miss.** All four Ulta "FY2023" questions are flagged, including dev 00606, the fiscal-year naming miss in ERROR_ANALYSIS.
-- **Raw accuracy stays the headline.** A flag never changes a score. Adding 00585 to `gold_disputes.csv` wouldn't change its result either, since our answer is already judged correct.
+- **Raw accuracy stays the headline.** A flag never changes a score.
+- **00585 is now the third dispute** in `gold_disputes.csv`, with the filing quote. It won't move dev accuracy, since our answer is already judged correct; it records a gold error the miss-only review could not find. A test checks that every dispute's quote is on its listed page.
 
 **Run notes.** One reply came back empty and stopped the first pass after 98 verdicts. Empty replies are never cached, so no bad verdict was stored. A later pass hit HTTP 429 on the review model at 2 concurrent requests and finished at 1. All 150 verdicts are cached, and `--offline` rebuilds the report for free.

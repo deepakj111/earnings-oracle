@@ -1,7 +1,7 @@
 id,split,verdict,group,note
 financebench_id_00283,dev,wrong,filing_contradicts_gold,Known dispute. 10% of $700M remains ($70M); gold computed 700/9
 financebench_id_00080,dev,wrong,filing_contradicts_gold,Known dispute. Working capital is $12.4B; gold excludes cash and investments without saying so
-financebench_id_00585,dev,wrong,filing_contradicts_gold,"New. Note 4 (page 76) reports (0.6)% for 2022 and 14.7% for 2021; gold has both signs reversed. Our answer matched the filing and was judged correct"
+financebench_id_00585,dev,wrong,filing_contradicts_gold,"New. Note 4 (PDF page 77) reports (0.6)% for 2022 and 14.7% for 2021; gold has both signs reversed. Our answer matched the filing and was judged correct. Now in gold_disputes.csv"
 financebench_id_05718,test,wrong,precision,Dividends paid $389M is $0.39B; gold $0.40
 financebench_id_04980,test,wrong,precision,Capital spending $4,625M is $4.63B; gold $4.60
 financebench_id_10420,dev,wrong,definition_choice,ROA from net income attributable to AES (gold) vs consolidated net income

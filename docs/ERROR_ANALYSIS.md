@@ -37,7 +37,7 @@ There are 5 non-correct answers out of 51:
 | Fiscal-year naming | 1 | Ulta "FY2023" in the gold is the year Ulta itself calls fiscal 2022; the model declined, saying FY2023 isn't in the filing |
 | Unjudged | 1 | Foot Locker CEO: no cached verdict after the offline rebuild (D-018) |
 
-**Cross-check with the gold check (D-029).** The independent review of all 150 gold answers flags all three dev questions behind these causes: 00283 and 00080 as wrong, and the Ulta question (00606) as unverifiable, since the evidence never maps FY2023 to Ulta's fiscal 2022. It also flags one gold error behind an answer judged correct: Boeing 00585, where the gold reverses the signs of the tax rates the filing reports.
+**Cross-check with the gold check (D-029).** The independent review of all 150 gold answers flags all three dev questions behind these causes: 00283 and 00080 as wrong, and the Ulta question (00606) as unverifiable, since the evidence never maps FY2023 to Ulta's fiscal 2022. It also flags one gold error behind an answer judged correct: Boeing 00585, where the gold reverses the signs of the tax rates the filing reports. It is now the third entry in `gold_disputes.csv`; our answer there was already judged correct, so it changes no number on this page.
 
 **No arithmetic, reasoning or invented-number errors** appear in this setting on dev. At 2,000 words, two more misses come from the smaller context:
 - **Context budget:** PepsiCo's income-statement page didn't fit.
@@ -67,7 +67,7 @@ All three cite real filing pages. So `evidence_in_context` slightly understates 
 
 ## What this changes (D-025)
 
-1. **Re-judge the two disputed answers** with corrected gold once API access returns, and report raw and adjusted accuracy side by side (D-019). They account for both "wrong" answers in the main setting.
+1. **Re-judge the disputed answers** with corrected gold once API access returns, and report raw and adjusted accuracy side by side (D-019). They account for both "wrong" answers in the main setting.
 2. **Abbreviation-aware retrieval**, as a candidate arm (built, with its keep rule; D-026): expand finance abbreviations (PPNE → PP&E, D&A, COGS, SG&A) in the query before embedding. It's tested on dev only, since no EDGAR question contains an abbreviation, and never tuned on test.
 3. **Fiscal-year naming**, as a candidate arm (built; D-026): tell the generator that a fiscal year may be named by the calendar year it ends in. It's tested the same way. Ulta-style 52-week years ending in January are common in retail.
 4. **The 4,000-word budget stands.** Both 2,000-word-only misses come from too little context.
