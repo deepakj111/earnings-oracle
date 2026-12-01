@@ -37,6 +37,8 @@ There are 5 non-correct answers out of 51:
 | Fiscal-year naming | 1 | Ulta "FY2023" in the gold is the year Ulta itself calls fiscal 2022; the model declined, saying FY2023 isn't in the filing |
 | Unjudged | 1 | Foot Locker CEO: no cached verdict after the offline rebuild (D-018) |
 
+**Cross-check with the gold check (D-029).** The independent review of all 150 gold answers flags all three dev questions behind these causes: 00283 and 00080 as wrong, and the Ulta question (00606) as unverifiable, since the evidence never maps FY2023 to Ulta's fiscal 2022. It also flags one gold error behind an answer judged correct: Boeing 00585, where the gold reverses the signs of the tax rates the filing reports.
+
 **No arithmetic, reasoning or invented-number errors** appear in this setting on dev. At 2,000 words, two more misses come from the smaller context:
 - **Context budget:** PepsiCo's income-statement page didn't fit.
 - **Ambiguous question:** "Best Buy stores" was read as branded stores rather than all domestic stores.

@@ -21,6 +21,7 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
   - Retrieval scored against gold evidence pages.
   - Answers scored by an LLM judge, checked by cross-model agreement (κ 0.94). On the EDGAR numeric set, it also agrees with exact XBRL scores on all 96 answers (D-024). No answer there had a wrong number, so this doesn't yet show it catches one.
   - On the 16 machine-verified narrative, unanswerable and false-premise questions, retrieval answers all 16 and closed-book none of the 11 narrative ones. The oracle scores 15/16 because two unanswerable questions have no evidence page to give it ([`docs/DATA_AND_EVAL.md`](docs/DATA_AND_EVAL.md)).
+  - All 150 FinanceBench gold answers checked by a third model, missed or not, flags only: 34 flagged, mostly completeness and definitions; 3 contradicted by the filing, one of them new (D-029).
   - Baselines: closed-book, oracle-evidence and long-context.
   - Every component is kept only if an ablation shows it helps.
 

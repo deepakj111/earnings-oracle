@@ -671,3 +671,34 @@ The total is about $24 at these estimates, out of roughly $210 in credits that e
 - **Cache readers never block the run.** A progress query on the 1 GB response cache made the rerun's commit fail with `database is locked`: under SQLite's rollback journal, a reader blocks the writer, and Python waits only 5 s. The cache now uses WAL mode with a 30 s busy timeout. A test holds a read transaction open during a write.
 
 Both fixes have tests. Answers cached before each failure were reused on restart, so none was paid for twice.
+
+---
+
+## D-029 Every FinanceBench gold answer is checked the same way, and the check only flags
+
+**Context.** Both disputed gold answers (D-019) were found by reviewing our own misses. A gold error behind an answer the judge accepted is never looked at that way, so adjusted accuracy could only rise. Published audits of FinanceBench report rates of wrong or ambiguous gold, but with different definitions, and we have not reproduced them.
+
+**Decision.** A third model checks all 150 gold answers in one pass, whether we missed them or not (`python -m finrag.evals.gold_check` → [`gold_check.json`](../evals/results/financebench/gold_check.json)).
+- **Reviewer:** `review_model` (`gemini-4-hydrogen`), neither generator nor judge. It never sees a system answer.
+- **Input:** the question, the gold answer and justification, the benchmark's evidence excerpts and the full text of each evidence page. It works out its own answer first.
+- **Verdicts:** supported, wrong, ambiguous or unverifiable.
+- **Flags only.** No score changes and the gold is never edited. A dispute still needs a filing quote in `gold_disputes.csv`.
+- **Validity check set in advance:** it must flag the two known disputes, 00283 and 00080.
+
+**Result (2026-12-01).** 34 of 150 flagged (22.7%): 19 wrong, 13 unverifiable, 2 ambiguous. Both known disputes are flagged. The rate is 6% on `metrics-generated` questions and about 30% on the two open-ended types. Each flag is grouped by the reviewer's stated reason in [`gold_check_flags.csv`](../evals/analysis/gold_check_flags.csv). The grouping is the author's reading of the reviewer's reasons, checked against filing text only for the first group:
+
+| Group | Flags | What it means |
+|---|---|---|
+| Filing contradicts the gold | 3 | 00283 and 00080 (known), and **00585, new**: Boeing's 10-K reports an effective tax rate of (0.6)% for 2022 and 14.7% for 2021 (Note 4, page 76); the gold has both signs reversed |
+| Precision | 2 | $0.40 for $389M, and $4.60 for $4,625M, in USD billions |
+| Definition choice | 7 | The gold is one reasonable reading (ending vs average inventory, parent vs consolidated net income, Ulta's fiscal-year naming) |
+| Incomplete or overstated | 11 | The gold's core is right, but it skips part of the question or claims something the evidence doesn't show |
+| Evidence insufficient | 11 | The benchmark's evidence pages alone don't support the gold (truncated pages, outside knowledge) |
+
+**What it means.**
+- **"Flagged" is not "wrong".** The reviewer is strict, and most flags are about completeness, definitions or the evidence given. Clear errors that the filing contradicts are 3 of 150 (2%), and 5 (3%) with the precision cases.
+- **The symmetric check found what the miss-only review couldn't.** 9 dev questions are flagged where our answer was judged correct. One of them, 00585, is a real gold error: our answer used the filing's signs, and the judge accepted the sign difference.
+- **It independently flags the cause of a known miss.** All four Ulta "FY2023" questions are flagged, including dev 00606, the fiscal-year naming miss in ERROR_ANALYSIS.
+- **Raw accuracy stays the headline.** A flag never changes a score. Adding 00585 to `gold_disputes.csv` wouldn't change its result either, since our answer is already judged correct.
+
+**Run notes.** One reply came back empty and stopped the first pass after 98 verdicts. Empty replies are never cached, so no bad verdict was stored. A later pass hit HTTP 429 on the review model at 2 concurrent requests and finished at 1. All 150 verdicts are cached, and `--offline` rebuilds the report for free.

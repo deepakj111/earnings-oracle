@@ -1,0 +1,35 @@
+id,split,verdict,group,note
+financebench_id_00283,dev,wrong,filing_contradicts_gold,Known dispute. 10% of $700M remains ($70M); gold computed 700/9
+financebench_id_00080,dev,wrong,filing_contradicts_gold,Known dispute. Working capital is $12.4B; gold excludes cash and investments without saying so
+financebench_id_00585,dev,wrong,filing_contradicts_gold,"New. Note 4 (page 76) reports (0.6)% for 2022 and 14.7% for 2021; gold has both signs reversed. Our answer matched the filing and was judged correct"
+financebench_id_05718,test,wrong,precision,Dividends paid $389M is $0.39B; gold $0.40
+financebench_id_04980,test,wrong,precision,Capital spending $4,625M is $4.63B; gold $4.60
+financebench_id_10420,dev,wrong,definition_choice,ROA from net income attributable to AES (gold) vs consolidated net income
+financebench_id_00540,test,wrong,definition_choice,Inventory turnover on ending (gold) vs average inventory
+financebench_id_01911,test,wrong,definition_choice,Negative coverage ratio floored at zero (gold) vs reported as -3.25
+financebench_id_00460,dev,wrong,definition_choice,Domestic segment stores (gold) vs Best Buy banner stores
+financebench_id_01865,test,ambiguous,definition_choice,Excluding M&A only vs organic growth (gold)
+financebench_id_00605,test,ambiguous,definition_choice,FY2023 read as the year Ulta calls fiscal 2022 (gold states the assumption)
+financebench_id_00651,test,unverifiable,definition_choice,Compares 2022 adjusted EPS growth with 2023 adjusted operational EPS growth
+financebench_id_01226,test,wrong,incomplete_or_overstated,Omits the divestiture gain that offset most of the margin drag
+financebench_id_01936,test,wrong,incomplete_or_overstated,87% employee costs is right; other components and purpose omitted
+financebench_id_00917,test,wrong,incomplete_or_overstated,Explains operating income rather than operating margin
+financebench_id_00723,dev,wrong,incomplete_or_overstated,Doesn't explain why operating margin isn't useful; justification cites a metric not in the evidence
+financebench_id_00720,test,unverifiable,incomplete_or_overstated,Same as 00723 for gross margin
+financebench_id_01351,dev,wrong,incomplete_or_overstated,Gives both rates but not the change the question asks for
+financebench_id_01346,dev,wrong,incomplete_or_overstated,Gives both rates but not the change the question asks for
+financebench_id_00603,test,wrong,incomplete_or_overstated,Names one of three stated inventory drivers
+financebench_id_00494,test,wrong,incomplete_or_overstated,Evidence gives no 2023 timeline for the 737 rate increase
+financebench_id_01077,dev,wrong,incomplete_or_overstated,Claims both companies were already partly owned; the evidence doesn't say so
+financebench_id_00790,test,wrong,incomplete_or_overstated,"Concludes capital-intensive from a low ROA, while PP&E is 5.6% of assets"
+financebench_id_00499,test,unverifiable,evidence_insufficient,Ratios match; whether that is capital-intensive needs a benchmark the evidence lacks
+financebench_id_01079,dev,unverifiable,evidence_insufficient,Evidence page ends before FY2022 and FY2021 are covered
+financebench_id_01902,test,unverifiable,evidence_insufficient,Page starts mid-section; the period of the 9% isn't shown
+financebench_id_01091,dev,unverifiable,evidence_insufficient,Materiality statement truncated at the page break
+financebench_id_00839,dev,unverifiable,evidence_insufficient,Similarity of Ulta Beauty to Foot Locker needs outside knowledge
+financebench_id_02119,test,unverifiable,evidence_insufficient,Treats tangible book value per share as liquidation proceeds
+financebench_id_00735,test,unverifiable,evidence_insufficient,Only FY2022 legal proceedings in evidence; question also asks about FY2021
+financebench_id_01328,test,unverifiable,evidence_insufficient,Asks for the income statement; evidence is the restructuring note
+financebench_id_02419,test,unverifiable,evidence_insufficient,Evidence shows separation costs only; nothing on segment size or a spin-off
+financebench_id_00601,test,unverifiable,evidence_insufficient,Ulta FY2023 vs fiscal 2022 mapping isn't in the evidence
+financebench_id_00606,dev,unverifiable,evidence_insufficient,Ulta FY2023 mapping isn't in the evidence (our dev decline; ERROR_ANALYSIS)
