@@ -1,0 +1,453 @@
+{
+  "arm": "agent_tools",
+  "pairs": {
+    "analyst_dev_baseline/rag_w4000:analyst_dev_agent/all": {
+      "paired": 100,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.94,
+        "arm": 0.99,
+        "diff": 0.05,
+        "diff_ci95": [
+          0.01,
+          0.1
+        ],
+        "wins": 5,
+        "losses": 0,
+        "mcnemar_p": 0.0625,
+        "win_ids": [
+          "analyst_peer_006",
+          "analyst_peer_017",
+          "analyst_screen_001",
+          "analyst_screen_002",
+          "analyst_screen_007"
+        ],
+        "loss_ids": []
+      },
+      "numeric_correct": {
+        "baseline": 0.8889,
+        "arm": 0.9583,
+        "diff": 0.0694,
+        "diff_ci95": [
+          -0.0139,
+          0.1528
+        ],
+        "wins": 7,
+        "losses": 2,
+        "mcnemar_p": 0.1797,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 72,
+          "wins": 7,
+          "losses": 2,
+          "win_ids": [
+            "analyst_false_premise_001",
+            "analyst_false_premise_003",
+            "analyst_false_premise_005",
+            "analyst_false_premise_016",
+            "analyst_ratio_042",
+            "analyst_single_065",
+            "analyst_trend_026"
+          ],
+          "loss_ids": [
+            "analyst_false_premise_011",
+            "analyst_single_029"
+          ]
+        },
+        "missing": 28
+      }
+    },
+    "analyst_dev_agent/all:analyst_dev_agent/no_sections": {
+      "paired": 100,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.99,
+        "arm": 0.99,
+        "diff": 0.0,
+        "diff_ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "mcnemar_p": 1.0,
+        "win_ids": [],
+        "loss_ids": []
+      },
+      "numeric_correct": {
+        "baseline": 0.9583,
+        "arm": 0.9444,
+        "diff": -0.0139,
+        "diff_ci95": [
+          -0.0694,
+          0.0278
+        ],
+        "wins": 1,
+        "losses": 2,
+        "mcnemar_p": 1.0,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 72,
+          "wins": 1,
+          "losses": 2,
+          "win_ids": [
+            "analyst_false_premise_011"
+          ],
+          "loss_ids": [
+            "analyst_false_premise_016",
+            "analyst_ratio_064"
+          ]
+        },
+        "missing": 28
+      }
+    },
+    "analyst_dev_agent/all:analyst_dev_agent/no_search": {
+      "paired": 100,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.99,
+        "arm": 0.98,
+        "diff": -0.01,
+        "diff_ci95": [
+          -0.03,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 1,
+        "mcnemar_p": 1.0,
+        "win_ids": [],
+        "loss_ids": [
+          "analyst_ratio_047"
+        ]
+      },
+      "numeric_correct": {
+        "baseline": 0.9583,
+        "arm": 0.75,
+        "diff": -0.2083,
+        "diff_ci95": [
+          -0.3056,
+          -0.1111
+        ],
+        "wins": 1,
+        "losses": 16,
+        "mcnemar_p": 0.0003,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 72,
+          "wins": 1,
+          "losses": 16,
+          "win_ids": [
+            "analyst_false_premise_011"
+          ],
+          "loss_ids": [
+            "analyst_false_premise_004",
+            "analyst_ratio_042",
+            "analyst_ratio_047",
+            "analyst_ratio_061",
+            "analyst_ratio_064",
+            "analyst_release_007",
+            "analyst_release_016",
+            "analyst_release_022",
+            "analyst_release_024",
+            "analyst_single_007",
+            "analyst_single_017",
+            "analyst_single_061",
+            "analyst_single_062",
+            "analyst_single_065",
+            "analyst_single_066",
+            "analyst_trend_026"
+          ]
+        },
+        "missing": 28
+      }
+    },
+    "analyst_dev_agent/all:analyst_dev_agent/search_only": {
+      "paired": 100,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.99,
+        "arm": 0.98,
+        "diff": -0.01,
+        "diff_ci95": [
+          -0.03,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 1,
+        "mcnemar_p": 1.0,
+        "win_ids": [],
+        "loss_ids": [
+          "analyst_release_006"
+        ]
+      },
+      "numeric_correct": {
+        "baseline": 0.9583,
+        "arm": 0.9167,
+        "diff": -0.0417,
+        "diff_ci95": [
+          -0.1111,
+          0.0139
+        ],
+        "wins": 1,
+        "losses": 4,
+        "mcnemar_p": 0.375,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 72,
+          "wins": 1,
+          "losses": 4,
+          "win_ids": [
+            "analyst_single_029"
+          ],
+          "loss_ids": [
+            "analyst_false_premise_016",
+            "analyst_release_006",
+            "analyst_single_065",
+            "analyst_trend_026"
+          ]
+        },
+        "missing": 28
+      }
+    },
+    "analyst_dev_agent/all:analyst_dev_agent/xbrl_only": {
+      "paired": 100,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.99,
+        "arm": 0.91,
+        "diff": -0.08,
+        "diff_ci95": [
+          -0.14,
+          -0.03
+        ],
+        "wins": 0,
+        "losses": 8,
+        "mcnemar_p": 0.0078,
+        "win_ids": [],
+        "loss_ids": [
+          "analyst_narrative_002",
+          "analyst_narrative_008",
+          "analyst_narrative_011",
+          "analyst_narrative_013",
+          "analyst_narrative_017",
+          "analyst_narrative_019",
+          "analyst_narrative_023",
+          "analyst_narrative_025"
+        ]
+      },
+      "numeric_correct": {
+        "baseline": 0.9583,
+        "arm": 0.6667,
+        "diff": -0.2917,
+        "diff_ci95": [
+          -0.4028,
+          -0.1806
+        ],
+        "wins": 1,
+        "losses": 22,
+        "mcnemar_p": 0.0,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 72,
+          "wins": 1,
+          "losses": 22,
+          "win_ids": [
+            "analyst_false_premise_011"
+          ],
+          "loss_ids": [
+            "analyst_false_premise_005",
+            "analyst_ratio_032",
+            "analyst_ratio_039",
+            "analyst_ratio_061",
+            "analyst_ratio_064",
+            "analyst_release_001",
+            "analyst_release_007",
+            "analyst_release_016",
+            "analyst_release_022",
+            "analyst_release_024",
+            "analyst_single_007",
+            "analyst_single_012",
+            "analyst_single_013",
+            "analyst_single_031",
+            "analyst_single_034",
+            "analyst_single_035",
+            "analyst_single_036",
+            "analyst_single_061",
+            "analyst_single_062",
+            "analyst_single_065",
+            "analyst_single_066",
+            "analyst_trend_012"
+          ]
+        },
+        "missing": 28
+      }
+    },
+    "analyst_dev_agent/xbrl_only:analyst_dev_agent/no_search": {
+      "paired": 100,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.91,
+        "arm": 0.98,
+        "diff": 0.07,
+        "diff_ci95": [
+          0.02,
+          0.13
+        ],
+        "wins": 8,
+        "losses": 1,
+        "mcnemar_p": 0.0391,
+        "win_ids": [
+          "analyst_narrative_002",
+          "analyst_narrative_008",
+          "analyst_narrative_011",
+          "analyst_narrative_013",
+          "analyst_narrative_017",
+          "analyst_narrative_019",
+          "analyst_narrative_023",
+          "analyst_narrative_025"
+        ],
+        "loss_ids": [
+          "analyst_ratio_047"
+        ]
+      },
+      "numeric_correct": {
+        "baseline": 0.6667,
+        "arm": 0.75,
+        "diff": 0.0833,
+        "diff_ci95": [
+          -0.0139,
+          0.1806
+        ],
+        "wins": 11,
+        "losses": 5,
+        "mcnemar_p": 0.2101,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 72,
+          "wins": 11,
+          "losses": 5,
+          "win_ids": [
+            "analyst_false_premise_005",
+            "analyst_ratio_032",
+            "analyst_ratio_039",
+            "analyst_release_001",
+            "analyst_single_012",
+            "analyst_single_013",
+            "analyst_single_031",
+            "analyst_single_034",
+            "analyst_single_035",
+            "analyst_single_036",
+            "analyst_trend_012"
+          ],
+          "loss_ids": [
+            "analyst_false_premise_004",
+            "analyst_ratio_042",
+            "analyst_ratio_047",
+            "analyst_single_017",
+            "analyst_trend_026"
+          ]
+        },
+        "missing": 28
+      }
+    },
+    "analyst_dev_agent/no_sections:analyst_dev_agent/search_only": {
+      "paired": 100,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.99,
+        "arm": 0.98,
+        "diff": -0.01,
+        "diff_ci95": [
+          -0.03,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 1,
+        "mcnemar_p": 1.0,
+        "win_ids": [],
+        "loss_ids": [
+          "analyst_release_006"
+        ]
+      },
+      "numeric_correct": {
+        "baseline": 0.9444,
+        "arm": 0.9167,
+        "diff": -0.0278,
+        "diff_ci95": [
+          -0.0972,
+          0.0417
+        ],
+        "wins": 2,
+        "losses": 4,
+        "mcnemar_p": 0.6875,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 72,
+          "wins": 2,
+          "losses": 4,
+          "win_ids": [
+            "analyst_ratio_064",
+            "analyst_single_029"
+          ],
+          "loss_ids": [
+            "analyst_false_premise_011",
+            "analyst_release_006",
+            "analyst_single_065",
+            "analyst_trend_026"
+          ]
+        },
+        "missing": 28
+      }
+    }
+  },
+  "decision": null
+}
