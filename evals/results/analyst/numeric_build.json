@@ -1,0 +1,15 @@
+{
+  "questions": 203,
+  "by_type": {
+    "single": 66,
+    "trend": 33,
+    "ratio": 65,
+    "peer": 29,
+    "screen": 10
+  },
+  "dropped": [
+    "TGT_FY2023_10K:buybacks:FY2023: not printed",
+    "screen:gross_margin:FY2023-2024: 7 usable companies",
+    "screen:gross_margin:FY2024-2025: 7 usable companies"
+  ]
+}

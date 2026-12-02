@@ -52,6 +52,8 @@ class Fact:
     form: str
     filed: date
     accession: str
+    fy: int | None = None  # fiscal year focus of the filing that reported it, as SEC lists it
+    fp: str = ""  # its fiscal period focus: FY, Q1, Q2, Q3
 
 
 def facts_dir() -> Path:
@@ -74,7 +76,10 @@ def sec_get(url: str) -> bytes:
 
 
 def fetch(ticker: str) -> Path:
-    _, cik = COMPANIES[ticker]
+    return fetch_cik(COMPANIES[ticker][1])
+
+
+def fetch_cik(cik: str) -> Path:
     data = sec_get(URL.format(cik=cik))
     json.loads(data)  # fail before writing if the response isn't JSON
     path = facts_dir() / f"CIK{cik}.json"
@@ -84,7 +89,10 @@ def fetch(ticker: str) -> Path:
 
 
 def load(ticker: str) -> dict[str, Any]:
-    _, cik = COMPANIES[ticker]
+    return load_cik(COMPANIES[ticker][1])
+
+
+def load_cik(cik: str) -> dict[str, Any]:
     loaded: dict[str, Any] = json.loads((facts_dir() / f"CIK{cik}.json").read_text())
     return loaded
 
@@ -103,6 +111,8 @@ def _facts(data: dict[str, Any], concept: str, unit: str) -> list[Fact]:
                 form=e.get("form", ""),
                 filed=date.fromisoformat(e["filed"]),
                 accession=e.get("accn", ""),
+                fy=e.get("fy"),
+                fp=e.get("fp", ""),
             )
         )
     return out

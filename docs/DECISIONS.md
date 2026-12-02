@@ -848,3 +848,52 @@ Every committed summary was rebuilt offline from the cache: every rate and inter
 **What would change it.** If the tool ablation shows text search adds nothing on the analyst set, `search_filing` is dropped from the agent and kept only as the v2 result. If the single agent matches the parallel workers on comparisons, the workers are removed.
 
 **v2 carries on unchanged:** the FinanceBench test answer run happens once, with the setup frozen by D-030 (ROADMAP step 1).
+
+---
+
+## D-032 The analyst set: design fixed before any question is generated
+
+**Context.** D-031 needs a harder evaluation than FinanceBench: questions across companies and years, ratios, screens, narrative and earnings releases, with gold that doesn't depend on hand labelling (D-024). This entry fixes the set's design before it is built, and it is committed before any agent code runs on the set (ROADMAP step 2).
+
+**Companies.** 33 companies in 11 peer groups of three ([`analyst_companies.csv`](../evals/datasets/analyst_companies.csv)): retail, software, semiconductors, hardware, internet, pharma, staples, industrials, energy, consumer discretionary and banks.
+- **Fiscal years.** 14 of the 33 don't end their fiscal year in December, chosen on purpose: Walmart, Target, Costco, Microsoft, Oracle, Salesforce, NVIDIA, Apple, Cisco, Dell, Procter & Gamble, Deere, Nike and Starbucks.
+- **XBRL concepts.** They use different concepts for the same line, for example `Revenues` against `RevenueFromContractWithCustomerExcludingAssessedTax`.
+- **Banks.** Their statements have no gross profit, operating income or capex lines, so most ratio questions don't apply to them.
+- **ExxonMobil is left out.** Its ticker now points to a new holding company's CIK, and its filing history sits under the old one.
+
+**Filings.** Each company's 10-Ks for fiscal 2023–2026, found through companyfacts and downloaded from EDGAR ([`analyst_filings.py`](../src/filing_analyst/datasets/analyst_filings.py)). That is 111 filings, because December-year companies haven't filed fiscal 2026 yet.
+
+**Fiscal-year labels are the company's own.** That is how analysts ask. The label is the year of the period end moved back a week, so a 52/53-week year ending January 1 belongs with the December before it. Then each company's usual offset is added. The check found two traps:
+- **Target names a year by the calendar year it starts in.** Its fiscal 2024 ended February 1, 2025.
+- **SEC's `fy` field is wrong for Salesforce's latest 10-K.** It says 2025 for the year ended January 31, 2026, which the company calls fiscal 2026.
+
+Every disagreement with SEC's label is listed in `evals/results/analyst/filings_check.json`.
+
+**Question types and where their gold comes from:**
+
+| Type | Gold | Built by |
+|---|---|---|
+| single, trend, ratio, peer, screen | XBRL values as reported in a named 10-K, matched by accession; kept only if every input is printed in that 10-K's text | `analyst_questions.py`, no model |
+| narrative | Quotes from MD&A, checked mechanically and reviewed by a third model, as in D-024 | later in this step |
+| earnings release | A figure from an 8-K Exhibit 99.1, matched to the same quarter's XBRL in the later 10-Q; dropped if they differ | later in this step |
+| change detection | The difference between two years' Item 1A risk-factor headings, computed mechanically | later in this step |
+| unanswerable, false premise | Mechanical absence checks: for example a line the company doesn't report, such as Pfizer's operating income | later in this step |
+
+**Numeric gold rules.**
+- A single figure or ratio comes from that year's own 10-K.
+- A trend or screen takes both years from the later 10-K, as the company itself compares them.
+- Peer and screen questions leave out comparisons too close to call: a gap under 0.5 points between the top two peers, or a change under 0.3 points in a screen.
+- Questions are drawn with a fixed seed per type, so the selection never changes.
+- Tolerances follow judge-v2: money within 1%, percentages within 0.1 points (0.2 for a percentage change), per-share amounts within one cent.
+
+**Split.** After all types are built, the set is split about one third dev and two thirds test, stratified by type, with a fixed hash the way FinanceBench is split (D-009). The split is committed before any agent code runs. Every agent decision uses dev only, and test runs once (ROADMAP step 6).
+
+**Numeric part built (2026-12-02).** [`analyst_numeric.jsonl`](../evals/datasets/analyst_numeric.jsonl) has 203 candidates: 66 single, 33 trend, 65 ratio, 29 peer and 10 screen. Only 3 were dropped (Target FY2023 buybacks not printed; two gross-margin screens with fewer than 8 usable companies), and every drop is listed in [`numeric_build.json`](../evals/results/analyst/numeric_build.json). Two filings needed handling before that:
+- **Wells Fargo's statements aren't in its 10-K's main document.** The 10-K incorporates the annual report by reference. The statements are in a second inline-XBRL document named after the filing's schema, and the two documents swap roles between FY2024 and FY2025. `analyst_filings exhibits` saves that document and appends its pages. Without it, 47 Wells Fargo candidates failed the printed check.
+- **Starbucks prints millions with one decimal** ($31,339.3). The printed check accepts that form too. Without it, 46 Starbucks candidates failed.
+
+A spot check of the gold against the printed lines covered Target's start-year labels, Salesforce FY2026, Caterpillar, EOG's oil-and-gas capex, Starbucks, JPMorgan and the Wells Fargo statements. Every input matched its filing's line.
+
+**Known limits.**
+- The questions are generated from templates, so their wording is more regular than an analyst's. Narrative and earnings-release questions add free text, and the Finance Agent Benchmark (D-031) is the outside reference for natural phrasing.
+- The set uses each company's 10-K as reported. A figure later restated is scored against the original, and the question says which fiscal year it means.
