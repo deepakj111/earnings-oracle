@@ -117,13 +117,36 @@ def fiscal_labels(rows: list[dict[str, Any]]) -> list[tuple[date, int]]:
     return sorted({(end, nominal_year(end) + offset) for end in ends.values()})
 
 
+def shift_years(d: date, years: int) -> date:
+    try:
+        return d.replace(year=d.year + years)
+    except ValueError:  # February 29
+        return d.replace(year=d.year + years, day=28)
+
+
 def label_for(end: date, years: list[tuple[date, int]]) -> int | None:
-    """The fiscal year a period ending on `end` belongs to: the first fiscal year ending on
-    or after it (within a week), or the one after the last year reported."""
-    for year_end, label in years:
-        if end <= year_end + timedelta(days=7):
-            return label
-    return years[-1][1] + 1 if years else None
+    """The fiscal year a period ending on `end` belongs to, by the company's own labels.
+
+    It is anchored on the nearest fiscal year end a 10-K reported, on or after `end`
+    (within a week), and counted back a whole year at a time from there: so a first
+    10-K's comparative years, and years between 10-Ks, get their own labels. A period
+    after the last reported year counts forward from that year.
+    """
+    if not years:
+        return None
+    week = timedelta(days=7)
+    later = [(year_end, label) for year_end, label in years if end <= year_end + week]
+    if later:
+        anchor_end, label = later[0]
+        back = 0
+        while end <= shift_years(anchor_end, -(back + 1)) + week:
+            back += 1
+        return label - back
+    last_end, label = years[-1]
+    ahead = 1
+    while end > shift_years(last_end, ahead) + week:
+        ahead += 1
+    return label + ahead
 
 
 def rows_for(

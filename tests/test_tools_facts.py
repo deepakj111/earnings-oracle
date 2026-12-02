@@ -13,10 +13,18 @@ from filing_analyst.tools import edgar, facts
 def companyfacts(
     entries: list[tuple[str, str | None, str, float, str, int | None]],
 ) -> dict[str, Any]:
-    """(concept, start, end, value, form, sec_fy) per reported value, accession by end date."""
+    """(concept, start, end, value, form, sec_fy) per reported value."""
     out: dict[str, Any] = {"facts": {"us-gaap": {}}}
     for concept, start, end, value, form, fy in entries:
-        e = {"end": end, "val": value, "form": form, "filed": end, "accn": f"acc-{end}", "fy": fy}
+        # One filing per fiscal year: a 10-K's comparative years share its accession.
+        e = {
+            "end": end,
+            "val": value,
+            "form": form,
+            "filed": end,
+            "accn": f"{form}-fy{fy}",
+            "fy": fy,
+        }
         if start:
             e["start"] = start
         units = out["facts"]["us-gaap"].setdefault(concept, {"units": {"USD": []}})["units"]
@@ -78,7 +86,7 @@ def test_queries_return_rows_with_dates_and_citations(store: Path) -> None:
         "AND concept = 'Revenues' ORDER BY fiscal_year", store,
     )  # fmt: skip
     assert out["columns"] == ["fiscal_year", "value", "accession"]
-    assert out["rows"][1] == [2024, 106.6e9, "acc-2025-02-01"] and not out["truncated"]
+    assert out["rows"][1] == [2024, 106.6e9, "10-K-fy2024"] and not out["truncated"]
     concepts = facts.sql(
         "SELECT concept FROM metrics WHERE metric = 'revenue' ORDER BY priority", store
     )
@@ -117,3 +125,20 @@ def test_the_engine_refuses_file_reads_the_regex_lets_through(
     control.close()
     with pytest.raises(ValueError, match="file system operations are disabled"):
         facts.sql(query, store)
+
+
+def test_a_first_10ks_comparative_years_get_their_own_labels() -> None:
+    first = companyfacts([
+        ("Revenues", "2022-01-01", "2022-12-31", 3.0e9, "10-K", 2023),  # comparatives in the
+        ("Revenues", "2021-01-01", "2021-12-31", 2.0e9, "10-K", 2023),  # first 10-K, FY2023
+        ("Revenues", "2023-01-01", "2023-12-31", 4.0e9, "10-K", 2023),
+        ("Assets", None, "2022-12-31", 9.0e9, "10-K", 2023),
+        ("Revenues", "2025-01-01", "2025-12-31", 6.0e9, "10-K", 2025),  # no FY2024 10-K
+        ("Revenues", "2024-01-01", "2024-12-31", 5.0e9, "10-K", 2025),
+        ("Revenues", "2027-01-01", "2027-12-31", 8.0e9, "10-Q", 2027),  # two years after
+    ])  # fmt: skip
+    rows = facts.rows_for("NEW", "New Co", "0000000001", first)
+    by_end = {(r["concept"], str(r["period_end"])): r["fiscal_year"] for r in rows}
+    assert [by_end[("Revenues", f"{y}-12-31")] for y in (2021, 2022, 2023, 2024, 2025, 2027)] == [
+        2021, 2022, 2023, 2024, 2025, 2027]  # fmt: skip
+    assert by_end[("Assets", "2022-12-31")] == 2022
