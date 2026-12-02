@@ -1,0 +1,299 @@
+{
+  "WMT": {
+    "ticker": "WMT",
+    "quarter_end": "2026-10-31",
+    "tenq_accession": "0000104169-26-000174",
+    "tenq_filed": "2026-11-30",
+    "release_accession": "0000104169-26-000168",
+    "release_filed": "2026-11-19",
+    "document": "earningsreleasefy27q3.htm"
+  },
+  "TGT": {
+    "ticker": "TGT",
+    "quarter_end": "2026-10-31",
+    "tenq_accession": "0000027419-26-000053",
+    "tenq_filed": "2026-11-25",
+    "release_accession": "0000027419-26-000051",
+    "release_filed": "2026-11-18",
+    "document": "a2026q3ex-99.htm"
+  },
+  "COST": {
+    "ticker": "COST",
+    "quarter_end": "2026-05-10",
+    "tenq_accession": "0000909832-26-000051",
+    "tenq_filed": "2026-06-03",
+    "release_accession": "0000909832-26-000046",
+    "release_filed": "2026-05-28",
+    "document": "costex9918-k52826.htm"
+  },
+  "MSFT": {
+    "ticker": "MSFT",
+    "quarter_end": "2026-09-30",
+    "tenq_accession": "0001193125-26-436133",
+    "tenq_filed": "2026-10-28",
+    "release_accession": "0001193125-26-436122",
+    "release_filed": "2026-10-28",
+    "document": "msft-ex99_1.htm"
+  },
+  "ORCL": {
+    "ticker": "ORCL",
+    "quarter_end": "2026-08-31",
+    "tenq_accession": "0001193125-26-389274",
+    "tenq_filed": "2026-09-11",
+    "release_accession": "0001193125-26-387905",
+    "release_filed": "2026-09-10",
+    "document": "orcl-ex99_1.htm"
+  },
+  "CRM": {
+    "ticker": "CRM",
+    "quarter_end": "2026-07-31",
+    "tenq_accession": "0001108524-26-000190",
+    "tenq_filed": "2026-08-27",
+    "release_accession": "0001108524-26-000187",
+    "release_filed": "2026-08-26",
+    "document": "crm-q2fy27xexhibit991.htm"
+  },
+  "NVDA": {
+    "ticker": "NVDA",
+    "quarter_end": "2026-07-26",
+    "tenq_accession": "0001045810-26-000075",
+    "tenq_filed": "2026-08-26",
+    "release_accession": "0001045810-26-000073",
+    "release_filed": "2026-08-26",
+    "document": "q2fy27pr.htm"
+  },
+  "AMD": {
+    "ticker": "AMD",
+    "quarter_end": "2026-09-26",
+    "tenq_accession": "0000002488-26-000191",
+    "tenq_filed": "2026-11-04",
+    "release_accession": "0000002488-26-000188",
+    "release_filed": "2026-11-03",
+    "document": "q32026991.htm"
+  },
+  "INTC": {
+    "ticker": "INTC",
+    "quarter_end": "2026-09-26",
+    "tenq_accession": "0000050863-26-000191",
+    "tenq_filed": "2026-10-30",
+    "release_accession": "0000050863-26-000188",
+    "release_filed": "2026-10-29",
+    "document": "q326earningsrelease.htm"
+  },
+  "AAPL": {
+    "ticker": "AAPL",
+    "quarter_end": "2026-06-27",
+    "tenq_accession": "0000320193-26-000020",
+    "tenq_filed": "2026-07-31",
+    "release_accession": "0000320193-26-000018",
+    "release_filed": "2026-07-30",
+    "document": "a8-kex991q3202606272026.htm"
+  },
+  "CSCO": {
+    "ticker": "CSCO",
+    "quarter_end": "2026-10-24",
+    "tenq_accession": "0000858877-26-000185",
+    "tenq_filed": "2026-11-17",
+    "release_accession": "0000858877-26-000170",
+    "release_filed": "2026-11-12",
+    "document": "exhibit991pressrelease-q1f.htm"
+  },
+  "DELL": {
+    "ticker": "DELL",
+    "quarter_end": "2026-07-31",
+    "tenq_accession": "0001571996-26-000046",
+    "tenq_filed": "2026-09-08",
+    "release_accession": "0001571996-26-000039",
+    "release_filed": "2026-09-01",
+    "document": "exhibit991earnings8kq2fy27.htm"
+  },
+  "GOOGL": {
+    "ticker": "GOOGL",
+    "quarter_end": "2026-09-30",
+    "tenq_accession": "0001652044-26-000084",
+    "tenq_filed": "2026-10-29",
+    "release_accession": "0001652044-26-000080",
+    "release_filed": "2026-10-28",
+    "document": "googexhibit991q32026.htm"
+  },
+  "META": {
+    "ticker": "META",
+    "quarter_end": "2026-09-30",
+    "tenq_accession": "0001628280-26-066773",
+    "tenq_filed": "2026-10-22",
+    "release_accession": "0001628280-26-066700",
+    "release_filed": "2026-10-21",
+    "document": "meta-09302026xexhibit991.htm"
+  },
+  "NFLX": {
+    "ticker": "NFLX",
+    "quarter_end": "2026-09-30",
+    "tenq_accession": "0001065280-26-000291",
+    "tenq_filed": "2026-10-21",
+    "release_accession": "0001065280-26-000290",
+    "release_filed": "2026-10-20",
+    "document": "ex991_q326.htm"
+  },
+  "PFE": {
+    "ticker": "PFE",
+    "quarter_end": "2026-09-27",
+    "tenq_accession": "0000078003-26-000127",
+    "tenq_filed": "2026-11-03",
+    "release_accession": "0000078003-26-000125",
+    "release_filed": "2026-11-03",
+    "document": "pfe-9272026xex99.htm"
+  },
+  "JNJ": {
+    "ticker": "JNJ",
+    "quarter_end": "2026-09-27",
+    "tenq_accession": "0000200406-26-000197",
+    "tenq_filed": "2026-10-21",
+    "release_accession": "0000200406-26-000189",
+    "release_filed": "2026-10-13",
+    "document": "a2026q3exhibit991.htm"
+  },
+  "MRK": {
+    "ticker": "MRK",
+    "quarter_end": "2026-09-30",
+    "tenq_accession": "0000310158-26-000248",
+    "tenq_filed": "2026-11-04",
+    "release_accession": "0001104659-26-119825",
+    "release_filed": "2026-10-29",
+    "document": "tm2628203d1_ex99-1.htm"
+  },
+  "PG": {
+    "ticker": "PG",
+    "quarter_end": "2026-09-30",
+    "tenq_accession": "0000080424-26-000256",
+    "tenq_filed": "2026-10-22",
+    "release_accession": "0000080424-26-000250",
+    "release_filed": "2026-10-22",
+    "document": "fy2627q1jas8-kexhibit991.htm"
+  },
+  "KO": {
+    "ticker": "KO",
+    "quarter_end": "2026-10-02",
+    "tenq_accession": "0001628280-26-067844",
+    "tenq_filed": "2026-10-28",
+    "release_accession": "0001628280-26-067403",
+    "release_filed": "2026-10-27",
+    "document": "a2026q3earningsreleaseex-9.htm"
+  },
+  "PEP": {
+    "ticker": "PEP",
+    "quarter_end": "2026-09-05",
+    "tenq_accession": "0000077476-26-000048",
+    "tenq_filed": "2026-10-08",
+    "release_accession": "0000077476-26-000050",
+    "release_filed": "2026-10-08",
+    "document": "q320268-kxexhibit991.htm"
+  },
+  "BA": {
+    "ticker": "BA",
+    "quarter_end": "2026-09-30",
+    "tenq_accession": "0001628280-26-067508",
+    "tenq_filed": "2026-10-27",
+    "release_accession": "0001628280-26-067411",
+    "release_filed": "2026-10-27",
+    "document": "a202609sep308kprex991.htm"
+  },
+  "CAT": {
+    "ticker": "CAT",
+    "quarter_end": "2026-09-30",
+    "tenq_accession": "0000018230-26-000057",
+    "tenq_filed": "2026-11-04",
+    "release_accession": "0000018230-26-000052",
+    "release_filed": "2026-10-29",
+    "document": "ex991toformcat3q2026earnin.htm"
+  },
+  "DE": {
+    "ticker": "DE",
+    "quarter_end": "2026-08-02",
+    "tenq_accession": "0001104659-26-102213",
+    "tenq_filed": "2026-08-27",
+    "release_accession": "0001104659-26-098904",
+    "release_filed": "2026-08-20",
+    "document": "de-20260820xex99d1.htm"
+  },
+  "CVX": {
+    "ticker": "CVX",
+    "quarter_end": "2026-09-30",
+    "tenq_accession": "0000093410-26-000200",
+    "tenq_filed": "2026-11-05",
+    "release_accession": "0000093410-26-000196",
+    "release_filed": "2026-10-30",
+    "document": "a09302026ex9918-k.htm"
+  },
+  "COP": {
+    "ticker": "COP",
+    "quarter_end": "2026-09-30",
+    "tenq_accession": "0001163165-26-000045",
+    "tenq_filed": "2026-11-05",
+    "release_accession": "0001163165-26-000043",
+    "release_filed": "2026-11-05",
+    "document": "cop-20261105x8kexx991.htm"
+  },
+  "EOG": {
+    "ticker": "EOG",
+    "quarter_end": "2026-09-30",
+    "tenq_accession": "0000821189-26-000227",
+    "tenq_filed": "2026-11-05",
+    "release_accession": "0000821189-26-000226",
+    "release_filed": "2026-11-05",
+    "document": "exh99-1110526.htm"
+  },
+  "NKE": {
+    "ticker": "NKE",
+    "quarter_end": "2026-08-31",
+    "tenq_accession": "0000320187-26-000193",
+    "tenq_filed": "2026-10-02",
+    "release_accession": "0000320187-26-000184",
+    "release_filed": "2026-10-01",
+    "document": "q1fy27exhibit991er.htm"
+  },
+  "SBUX": {
+    "ticker": "SBUX",
+    "quarter_end": "2026-06-28",
+    "tenq_accession": "0000829224-26-000130",
+    "tenq_filed": "2026-07-29",
+    "release_accession": "0000829224-26-000129",
+    "release_filed": "2026-07-29",
+    "document": "sbux-06282026xearningsrele.htm"
+  },
+  "MCD": {
+    "ticker": "MCD",
+    "quarter_end": "2026-09-30",
+    "tenq_accession": "0000063908-26-000083",
+    "tenq_filed": "2026-11-06",
+    "release_accession": "0000063908-26-000080",
+    "release_filed": "2026-11-04",
+    "document": "exhibit991-9302026.htm"
+  },
+  "JPM": {
+    "ticker": "JPM",
+    "quarter_end": "2026-09-30",
+    "tenq_accession": "0001628280-26-069523",
+    "tenq_filed": "2026-11-03",
+    "release_accession": "0001628280-26-065582",
+    "release_filed": "2026-10-13",
+    "document": "a3q26erfexhibit991narrative.htm"
+  },
+  "BAC": {
+    "ticker": "BAC",
+    "quarter_end": "2026-09-30",
+    "tenq_accession": "0000070858-26-000548",
+    "tenq_filed": "2026-10-30",
+    "release_accession": "0000070858-26-000481",
+    "release_filed": "2026-10-14",
+    "document": "bac09302026ex991.htm"
+  },
+  "WFC": {
+    "ticker": "WFC",
+    "quarter_end": "2026-09-30",
+    "tenq_accession": "0000072971-26-000327",
+    "tenq_filed": "2026-10-28",
+    "release_accession": "0000072971-26-000318",
+    "release_filed": "2026-10-13",
+    "document": "wfc3qer10-13x26ex991xrelea.htm"
+  }
+}

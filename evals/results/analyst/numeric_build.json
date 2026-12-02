@@ -1,11 +1,13 @@
 {
-  "questions": 203,
+  "questions": 234,
   "by_type": {
     "single": 66,
     "trend": 33,
     "ratio": 65,
     "peer": 29,
-    "screen": 10
+    "screen": 10,
+    "unanswerable": 14,
+    "false_premise": 17
   },
   "dropped": [
     "TGT_FY2023_10K:buybacks:FY2023: not printed",

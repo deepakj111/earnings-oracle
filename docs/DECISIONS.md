@@ -894,6 +894,21 @@ Every disagreement with SEC's label is listed in `evals/results/analyst/filings_
 
 A spot check of the gold against the printed lines covered Target's start-year labels, Salesforce FY2026, Caterpillar, EOG's oil-and-gas capex, Starbucks, JPMorgan and the Wells Fargo statements. Every input matched its filing's line.
 
+**Unanswerable, false premise and earnings releases built (2026-12-02), all without a model:**
+- **14 unanswerable** ([`analyst_numeric.jsonl`](../evals/datasets/analyst_numeric.jsonl)). Each asks for a line the company doesn't report and that can't be computed from what it does:
+  - gross margin for Oracle, EOG, McDonald's and the three banks;
+  - operating income for Pfizer, Johnson & Johnson, Chevron, Nike, JPMorgan and Wells Fargo;
+  - inventory turnover for Salesforce and Netflix.
+
+  Both checks must hold: none of the line's XBRL concepts is reported, and the 10-K's text never names it. That is why Alphabet's gross margin isn't asked: it prints no "gross profit" line, but revenue minus cost of revenues gives it.
+- **17 false premise.** Each asks why a figure moved one way when, by the later 10-K, it moved the other way by 5% or more. The gold states the actual change.
+- **32 earnings releases** ([`analyst_releases.jsonl`](../evals/datasets/analyst_releases.jsonl), [`analyst_releases.py`](../src/filing_analyst/datasets/analyst_releases.py)). For each company's latest 10-Q, the release is the last 8-K with Item 2.02 filed between the quarter's end and the 10-Q.
+  - The gold is the 10-Q's XBRL value for the three-month quarter, kept only if the release prints it. Metrics rotate across revenue, net income and diluted EPS.
+  - The exhibit is found by its type on the filing's index page (`EX-99.1`, or `EX-99` and `EX-99.01` for some filers), because file names vary: Walmart's release is `earningsreleasefy27q3.htm`.
+  - Quarters are named by the company's fiscal year, so Microsoft's quarter ended September 30, 2026 is "the first quarter of fiscal 2027".
+  - Walmart is dropped: its release prints no figure that matches the 10-Q exactly.
+  - Which 8-K and 10-Q each question uses is recorded in [`releases_found.json`](../evals/results/analyst/releases_found.json).
+
 **Known limits.**
 - The questions are generated from templates, so their wording is more regular than an analyst's. Narrative and earnings-release questions add free text, and the Finance Agent Benchmark (D-031) is the outside reference for natural phrasing.
 - The set uses each company's 10-K as reported. A figure later restated is scored against the original, and the question says which fiscal year it means.

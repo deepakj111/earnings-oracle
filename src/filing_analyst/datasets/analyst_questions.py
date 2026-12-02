@@ -4,12 +4,16 @@
 
 Writes evals/datasets/analyst_numeric.jsonl.
 
-No model writes or answers anything here. Five question types:
+No model writes or answers anything here. Seven question types:
 - single: one reported figure for one company and fiscal year;
 - trend: the percentage change in a figure between two fiscal years;
 - ratio: a ratio of two figures, such as operating margin or capex to operating cash flow;
 - peer: which of three peers had the highest or lowest value of a ratio;
-- screen: which of a list of companies had a ratio fall from one year to the next.
+- screen: which of a list of companies had a ratio fall from one year to the next;
+- unanswerable: a line the company doesn't report and that can't be computed from what
+  it does (a bank's gross margin, Netflix's inventory turnover). The XBRL concepts must
+  be absent and the filing's text must never name the line;
+- false_premise: asks why a figure moved one way when it moved the other by 5% or more.
 
 Gold rules:
 - Every value is the one reported in a specific 10-K, matched by accession number:
@@ -40,6 +44,7 @@ from typing import Any
 
 from filing_analyst.datasets.analyst_filings import (
     AnnualReport,
+    Company,
     companies,
     facts,
     pages,
@@ -330,6 +335,77 @@ def screen(b: Build, tickers: list[str], ratio: str, y0: int, y1: int) -> Analys
                            {}, kept, [y0, y1], inputs, "; ".join(lines))  # fmt: skip
 
 
+@dataclass(frozen=True)
+class Missing:
+    question: str  # with {owner} and {year}
+    line: str  # what the filing doesn't report
+    concepts: tuple[str, ...]  # none may be reported for the year
+    absent: tuple[str, ...]  # regexes that must match nowhere in the 10-K's text
+
+
+MISSING = {
+    "gross_margin": Missing(
+        "What was {owner} gross margin for fiscal {year}?",
+        "gross profit or cost of revenue, so gross margin can't be computed",
+        ("GrossProfit", "CostOfRevenue", "CostOfGoodsAndServicesSold"),
+        (r"gross (profit|margin)", r"cost of (goods|sales|revenue)"),
+    ),
+    "operating_income": Missing(
+        "What was {owner} operating income for fiscal {year}?",
+        "an operating income line",
+        ("OperatingIncomeLoss",),
+        (r"operating income|income from operations|operating profit",),
+    ),
+    "inventory_turnover": Missing(
+        "What was {owner} inventory turnover for fiscal {year}?",
+        "inventory, so inventory turnover doesn't apply",
+        ("InventoryNet",),
+        (r"\binventor(y|ies)\b",),
+    ),
+}
+
+
+def unanswerable(b: Build, ticker: str, kind: str) -> AnalystQuestion | None:
+    """On the company's latest 10-K in the set."""
+    company = b.by_ticker[ticker]
+    reports = [r for r in annual_reports_in_set(company)]
+    if not reports:
+        return None
+    report = reports[-1]
+    m = MISSING[kind]
+    data = facts(company.cik)
+    for concept in m.concepts:
+        if any(f.accession == report.accession for f in annual_values(data, concept)):
+            return None
+    text = "\n".join(p.text for p in b.doc(report))
+    if not text or any(re.search(pattern, text, re.IGNORECASE) for pattern in m.absent):
+        return None
+    q = m.question.format(owner=owner(b, ticker), year=report.label)
+    answer = f"Not reported: {owner(b, ticker)} fiscal {report.label} 10-K reports no {m.line}."
+    detail = (f"No {'/'.join(m.concepts)} in XBRL for {report.doc_name}; "
+              f"no match for {' or '.join(m.absent)} in its text")  # fmt: skip
+    return AnalystQuestion("", "unanswerable", q, answer, None, "none", {}, [ticker],
+                           [report.label], [], detail)  # fmt: skip
+
+
+def false_premise(b: Build, ticker: str, metric: str, y0: int, y1: int) -> AnalystQuestion | None:
+    t = trend(b, ticker, metric, y0, y1)
+    if t is None or abs(t.value) < 5:
+        return None
+    a, c = t.inputs
+    said, did = ("decline", "rose") if t.value > 0 else ("increase", "fell")
+    q = (f"Why did {owner(b, ticker)} {METRICS[metric].label} {said} from fiscal {y0} to "
+         f"fiscal {y1}?")  # fmt: skip
+    answer = (f"False premise: it {did}, from {money(a.value)} to {money(c.value)} "
+              f"({t.value:+.1f}%).")  # fmt: skip
+    return AnalystQuestion("", "false_premise", q, answer, t.value, "percent", {"absolute": 0.2},
+                           [ticker], [y0, y1], [a, c], t.detail)  # fmt: skip
+
+
+def annual_reports_in_set(company: Company) -> list[AnnualReport]:
+    return [r for r in (report_for(company, y) for y in (2023, 2024, 2025, 2026)) if r]
+
+
 def generate() -> tuple[list[AnalystQuestion], list[str]]:
     b = Build()
     cos = companies()
@@ -402,6 +478,21 @@ def generate() -> tuple[list[AnalystQuestion], list[str]]:
             r.shuffle(pool)
             if (q := screen(b, pool[:14], k, y0, y1)) is not None:
                 out.append(q)
+
+    for t in tickers:
+        for kind in MISSING:
+            if (q := unanswerable(b, t, kind)) is not None:
+                out.append(q)
+
+    r = rng("false_premise")
+    for t in tickers[::2]:  # every other company: one each
+        spans = [(m, y1 - 1, y1) for m in ("revenue", "net_income", "operating_cash_flow")
+                 for y1 in (2024, 2025, 2026)]  # fmt: skip
+        r.shuffle(spans)
+        for m, y0, y1 in spans:
+            if (q := false_premise(b, t, m, y0, y1)) is not None:
+                out.append(q)
+                break
 
     counts: dict[str, int] = {}
     for q in out:
