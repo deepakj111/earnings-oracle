@@ -1062,3 +1062,27 @@ A spot check of the gold against the printed lines covered Target's start-year l
 4. **The step limit** is then tried at 6, 12 and 20 on the winning tool set. The smallest limit within 1 net question of 20 is kept.
 5. **Regression on FinanceBench dev:** the final agent must not score below the pipeline's 0.94 by more than 2 net questions of 51. This runs once, on the final configuration.
 6. **Nothing here touches the test split.** It runs once, in step 6, with the configuration these rules choose.
+
+## D-036 More agent techniques are tried, each against a rule written first
+
+**Context.** The all-tools agent scores 0.99 on analyst dev (D-035), up from the pipeline's 0.94, with the five misses of the pipeline fixed. PRODUCT.md rules out extra agent roles unless they win, and the plan is to try the common production patterns anyway and keep only those that do. **This section was written before any of them was built or run.**
+
+**The measurement problem.** Dev has one real miss left, and the gold-error questions. A technique can't show an accuracy gain there. Two changes:
+1. **A harder dev set ("stress"),** from the same automatic builders as the analyst set (D-032): peer and screen questions over 5 to 8 companies, multi-year trends for several companies, and ratios needing two or more inputs per company. Gold comes from XBRL as before, with the same checks, and no model writes or answers anything. It is frozen, with fingerprints, before any technique runs, and gets its own result files. It is dev-side: the test split stays untouched until step 6.
+2. **Faithfulness as a metric.** The share of figures in an answer that appear in the fact or page the answer cites, checked by a program (the value, allowing rounding and unit scale), with no model. It can move when accuracy can't.
+
+**Candidates**
+| # | Technique | What is built |
+|---|---|---|
+| 1 | Verifier | Extract each figure and its citation from the answer. Check it against the tool results the agent saw, by program. A failed figure goes back to the agent once to correct or drop. |
+| 2 | Orchestrator with parallel workers | For a question naming several companies, one worker per company runs the single agent's loop on its part. The orchestrator combines the results and does the cross-company arithmetic. |
+| 3 | Plan-then-execute | One call writes a plan (companies, years, tools, the calculation). The agent runs it and may deviate, saying why. |
+| 4 | Critic | One call reads the question, the trace and the answer, and returns "ok" or a revision. |
+| 5 | Self-consistency | Three samples at temperature above zero, and the majority answer. Tried only if 1 to 4 leave failures it could fix. |
+
+**Keep rules.** "Net questions" are paired by id, with gold-error questions left out. Each candidate is compared with the single agent at its chosen tool set, on analyst dev and on stress, and must also not lose on FinanceBench dev (more than 1 net question of 51).
+- **Accuracy path:** at least 2 net questions on stress and no net loss on analyst dev.
+- **Faithfulness path** (verifier and critic): at least 5 points more figures confirmed on stress, with no more than 1 net question lost anywhere.
+- **Efficiency path** (orchestrator, plan): within 1 net question on both sets and at least 25% lower median latency or cost per question.
+- A candidate is judged on its own against the single agent. A kept candidate becomes part of the baseline for the next, in the order above.
+- A candidate that meets no path is removed, and the write-up reports what it cost and what it did.
