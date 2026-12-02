@@ -13,10 +13,7 @@
     "hit@2000w": 0.9216
   },
   "git": {
-    "commit": "8f6d610d2d55ed2775029b1f6c79a1143514dc1d",
-    "uncommitted": [
-      "src/filing_analyst/tools/search.py",
-      "tests/test_tools_search.py"
-    ]
+    "commit": "542ff534ac83defa79950d6a82542d85effb5c89",
+    "uncommitted": []
   }
 }
