@@ -1,0 +1,44 @@
+{
+  "closed_book": {
+    "raw": {
+      "n": 100,
+      "correct": 0.29
+    },
+    "without_gold_errors": {
+      "n": 98,
+      "correct": 0.2959,
+      "excluded": [
+        "analyst_ratio_034",
+        "analyst_screen_007"
+      ]
+    }
+  },
+  "oracle": {
+    "raw": {
+      "n": 100,
+      "correct": 0.98
+    },
+    "without_gold_errors": {
+      "n": 98,
+      "correct": 1.0,
+      "excluded": [
+        "analyst_ratio_034",
+        "analyst_screen_007"
+      ]
+    }
+  },
+  "rag_w4000": {
+    "raw": {
+      "n": 100,
+      "correct": 0.94
+    },
+    "without_gold_errors": {
+      "n": 98,
+      "correct": 0.9592,
+      "excluded": [
+        "analyst_ratio_034",
+        "analyst_screen_007"
+      ]
+    }
+  }
+}

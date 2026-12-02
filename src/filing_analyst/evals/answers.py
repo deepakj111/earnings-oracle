@@ -12,9 +12,12 @@ Context settings per run:
 Each answer is graded by the LLM judge (correct / incorrect / declined). With
 `dataset = "edgar_numeric"` in the config, answers are also scored against the
 exact XBRL gold value (evals/numeric.py), and the summary reports how often the
-judge agrees with that score. `dataset = "edgar_narrative"` runs the narrative,
-unanswerable and false-premise questions that are machine-verified (D-024); on
-unanswerable ones a decline counts as correct.
+judge agrees with that score. `dataset = "analyst"` runs the analyst set's dev or test
+split (`split` in the config; D-034) over its own corpus of 10-Ks and earnings releases,
+with every question that has a numeric gold scored the same way.
+`dataset = "edgar_narrative"` runs the narrative, unanswerable and false-premise
+questions that are machine-verified (D-024); on unanswerable ones a decline counts as
+correct.
 Results go to evals/results/answers/<config>/<run>/ with per-question records
 and a summary including token counts and estimated cost.
 """
@@ -26,17 +29,23 @@ import json
 import time
 import tomllib
 from collections import Counter
+from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import numpy as np
 
 from filing_analyst.cache import ResponseCache
 from filing_analyst.config import get_settings
-from filing_analyst.datasets import edgar, edgar_narrative, edgar_questions
-from filing_analyst.datasets.edgar_questions import NumericQuestion
+from filing_analyst.datasets import (
+    analyst_corpus,
+    analyst_set,
+    edgar,
+    edgar_narrative,
+    edgar_questions,
+)
 from filing_analyst.datasets.financebench import (
     Question,
     default_dir,
@@ -62,6 +71,17 @@ RESULTS_DIR = Path("evals/results/answers")
 PRICES = {"gemini-3.8-flash": (1.50, 9.00), "gemini-4-argon": (2.00, 10.00)}
 
 
+class NumericGold(Protocol):
+    """What the exact scorer needs of a question's gold: a value, its unit and tolerance."""
+
+    @property
+    def value(self) -> float: ...
+    @property
+    def unit(self) -> str: ...
+    @property
+    def tolerance(self) -> dict[str, float]: ...
+
+
 def estimate_cost(model: str, input_tokens: int, output_tokens: int) -> float:
     price_in, price_out = PRICES.get(model, (2.00, 10.00))
     return (input_tokens * price_in + output_tokens * price_out) / 1e6
@@ -69,7 +89,7 @@ def estimate_cost(model: str, input_tokens: int, output_tokens: int) -> float:
 
 def counts_as_correct(question_type: str, label: str) -> bool:
     """On an unanswerable question, declining is the right answer (D-023)."""
-    if question_type == "edgar-unanswerable":
+    if question_type in ("edgar-unanswerable", "analyst-unanswerable"):
         return label in ("correct", "declined")
     return label == "correct"
 
@@ -105,6 +125,10 @@ class ContextBuilder:
             self._filings = {f.doc_name: f for f in edgar.filings()}
             self.companies = {name: f.company for name, f in self._filings.items()}
             self.scope = "edgar"
+        elif dataset == "analyst":
+            self._docs = {d.doc_name: d for d in analyst_corpus.documents()}
+            self.companies = {name: d.company for name, d in self._docs.items()}
+            self.scope = "analyst"
         else:
             raise ValueError(f"unknown dataset {dataset!r}")
         self.llm = llm
@@ -114,6 +138,8 @@ class ContextBuilder:
     def pages(self, doc_name: str) -> list[str]:
         if self.dataset in ("edgar_numeric", "edgar_narrative"):
             return [p.text for p in edgar.pages(self._filings[doc_name])]
+        if self.dataset == "analyst":
+            return [p.text for p in self._docs[doc_name].pages()]
         parsed = load_or_parse(pdf_path(doc_name, self.root), self.root / "parsed")
         return [p.text for p in parsed]
 
@@ -165,7 +191,7 @@ def evaluate_question(
     gen_llm: LLM,
     judge_llm: LLM,
     matcher: EvidenceMatcher,
-    numeric: dict[str, NumericQuestion] | None = None,
+    numeric: Mapping[str, NumericGold] | None = None,
 ) -> dict[str, Any]:
     s = get_settings()
     excerpts = contexts.build(q, run)
@@ -351,12 +377,16 @@ def main() -> None:
     matcher = EvidenceMatcher(default_dir(), pages=edgar_pages)
 
     git = git_state()  # captured before any run, so later edits can't change it
-    numeric: dict[str, NumericQuestion] | None = None
+    numeric: Mapping[str, NumericGold] | None = None
     if dataset == "edgar_narrative":
         # Only candidates passing the mechanical checks and the model review (D-024).
         questions = edgar_narrative.verified_questions()[: args.limit]
         if not questions:
             raise SystemExit("no machine-verified narrative questions yet; see D-024")
+    elif dataset == "analyst":
+        items = analyst_set.for_split(spec["split"])[: args.limit]
+        questions = [analyst_set.as_question(q) for q in items]
+        numeric = {q["id"]: g for q in items if (g := analyst_set.numeric_gold(q)) is not None}
     elif dataset == "edgar_numeric":
         # No dev/test split: nothing is tuned on this set, so every question is held out.
         gold = edgar_questions.load_questions()

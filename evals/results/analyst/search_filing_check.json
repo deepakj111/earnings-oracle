@@ -1,0 +1,19 @@
+{
+  "v2_summary": "evals/results/retrieval/fb_dev_chunking/w256/summary.json",
+  "questions": 51,
+  "filings": 41,
+  "identical_to_v2": true,
+  "differences": [],
+  "tool_returns_top_of_ranking": true,
+  "headline": {
+    "hit@1": 0.5686,
+    "hit@5": 0.9216,
+    "hit@10": 0.9412,
+    "mrr@20": 0.7267,
+    "hit@2000w": 0.9216
+  },
+  "git": {
+    "commit": "542ff534ac83defa79950d6a82542d85effb5c89",
+    "uncommitted": []
+  }
+}

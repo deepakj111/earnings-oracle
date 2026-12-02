@@ -55,7 +55,7 @@ This set is built and split before any agent code runs on it, so no choice can b
 - The split is committed with a fixed seed.
 
 ## Step 3: data layer and tools
-**Part one done (2026-12-02):** the EDGAR client, `xbrl_facts`, the filing resolver, `read_section` and `calculator` (D-033). Part two: `search_filing`, its regression check and the v2 baseline.
+**Done (2026-12-02):** the EDGAR client, `xbrl_facts`, the filing resolver, `read_section` and `calculator` (D-033), then `search_filing`, its regression check (identical to v2 on all 51 dev questions) and the v2 baseline on analyst dev: 0.94 raw, 0.96 without two gold errors, oracle 0.98 (D-034). The baseline leaves room only on questions that span filings (5 of the 6 misses); step 4's keep rules report that subset separately.
 Tools are plain functions with typed inputs and outputs, tested without a model.
 
 **What gets built:**

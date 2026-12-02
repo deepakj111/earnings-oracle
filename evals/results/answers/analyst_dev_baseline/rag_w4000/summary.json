@@ -1,0 +1,123 @@
+{
+  "config": {
+    "dataset": "analyst",
+    "split": "dev",
+    "run": {
+      "name": "rag_w4000",
+      "context": "retrieval",
+      "word_budget": 4000,
+      "expand_abbreviations": true
+    }
+  },
+  "models": {
+    "generator": "gemini-3.8-flash",
+    "judge": "gemini-4-argon"
+  },
+  "versions": {
+    "prompt": "answer-v1",
+    "judge": "judge-v2"
+  },
+  "questions": 100,
+  "results": {
+    "n": 100,
+    "unjudged": 0,
+    "correct": {
+      "mean": 0.94,
+      "ci95": [
+        0.89,
+        0.98
+      ]
+    },
+    "declined": {
+      "mean": 0.05,
+      "ci95": [
+        0.01,
+        0.1
+      ]
+    },
+    "evidence_in_context": {
+      "mean": 0.95,
+      "ci95": [
+        0.9,
+        0.99
+      ]
+    },
+    "cites_evidence": {
+      "mean": 0.92,
+      "ci95": [
+        0.86,
+        0.97
+      ]
+    },
+    "incorrect": 0.01,
+    "correct_by_type": {
+      "analyst-false_premise": 1.0,
+      "analyst-narrative": 1.0,
+      "analyst-peer": 0.8,
+      "analyst-ratio": 0.9545,
+      "analyst-release": 1.0,
+      "analyst-screen": 0.0,
+      "analyst-single": 1.0,
+      "analyst-trend": 1.0,
+      "analyst-unanswerable": 1.0
+    },
+    "tokens": {
+      "gen_in": 861537,
+      "gen_out": 71244,
+      "judge_in": 79337,
+      "judge_out": 5930
+    },
+    "estimated_cost_usd": {
+      "generation": 1.934,
+      "judge": 0.218,
+      "note": "high estimates from list prices; includes cached calls; check GCP billing"
+    },
+    "numeric_correct": {
+      "mean": 0.8889,
+      "ci95": [
+        0.8194,
+        0.9583
+      ]
+    },
+    "numeric_labels": {
+      "correct": 64,
+      "incorrect": 6,
+      "unparsed": 2
+    },
+    "judge_agrees_with_numeric": 0.9286,
+    "mean_context_words": 3879.0,
+    "no_context": 0,
+    "parse_failures": 0,
+    "generation_latency_s": {
+      "n": 100,
+      "p50": 6.05,
+      "p95": 12.57
+    }
+  },
+  "git": {
+    "commit": "a74ef07e58a12371c840c4ec34d371cf37f3929f",
+    "uncommitted": [
+      "evals/configs/analyst_dev_baseline.toml",
+      "src/filing_analyst/datasets/analyst_corpus.py",
+      "src/filing_analyst/datasets/analyst_set.py",
+      "src/filing_analyst/evals/answers.py",
+      "src/filing_analyst/evals/search_filing_check.py",
+      "src/filing_analyst/ingest/chunk.py",
+      "src/filing_analyst/ingest/html.py",
+      "src/filing_analyst/ingest/pdf.py",
+      "src/filing_analyst/retrieve/store.py",
+      "src/filing_analyst/tools/search.py",
+      "tests/test_analyst_set.py",
+      "tests/test_answers.py",
+      "tests/test_tools_search.py"
+    ]
+  },
+  "seconds": 1342.5,
+  "api_retries": {
+    "generation": {},
+    "judge": {
+      "504": 2
+    }
+  },
+  "offline": false
+}

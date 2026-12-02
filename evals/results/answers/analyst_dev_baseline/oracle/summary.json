@@ -1,0 +1,125 @@
+{
+  "config": {
+    "dataset": "analyst",
+    "split": "dev",
+    "run": {
+      "name": "oracle",
+      "context": "oracle"
+    }
+  },
+  "models": {
+    "generator": "gemini-3.8-flash",
+    "judge": "gemini-4-argon"
+  },
+  "versions": {
+    "prompt": "answer-v1",
+    "judge": "judge-v2"
+  },
+  "questions": 100,
+  "results": {
+    "n": 100,
+    "unjudged": 0,
+    "correct": {
+      "mean": 0.98,
+      "ci95": [
+        0.95,
+        1.0
+      ]
+    },
+    "declined": {
+      "mean": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "evidence_in_context": {
+      "mean": 0.95,
+      "ci95": [
+        0.9,
+        0.99
+      ]
+    },
+    "cites_evidence": {
+      "mean": 0.93,
+      "ci95": [
+        0.88,
+        0.97
+      ]
+    },
+    "incorrect": 0.02,
+    "correct_by_type": {
+      "analyst-false_premise": 1.0,
+      "analyst-narrative": 1.0,
+      "analyst-peer": 1.0,
+      "analyst-ratio": 0.9545,
+      "analyst-release": 1.0,
+      "analyst-screen": 0.6667,
+      "analyst-single": 1.0,
+      "analyst-trend": 1.0,
+      "analyst-unanswerable": 1.0
+    },
+    "tokens": {
+      "gen_in": 690571,
+      "gen_out": 63922,
+      "judge_in": 80150,
+      "judge_out": 5937
+    },
+    "estimated_cost_usd": {
+      "generation": 1.611,
+      "judge": 0.22,
+      "note": "high estimates from list prices; includes cached calls; check GCP billing"
+    },
+    "numeric_correct": {
+      "mean": 0.8611,
+      "ci95": [
+        0.7778,
+        0.9306
+      ]
+    },
+    "numeric_labels": {
+      "correct": 62,
+      "incorrect": 8,
+      "unparsed": 2
+    },
+    "judge_agrees_with_numeric": 0.9,
+    "mean_context_words": 3219.8,
+    "no_context": 5,
+    "parse_failures": 2,
+    "cut_off": {
+      "n": 2,
+      "judged_correct": 1
+    },
+    "generation_latency_s": {
+      "n": 100,
+      "p50": 4.88,
+      "p95": 15.54
+    }
+  },
+  "git": {
+    "commit": "a74ef07e58a12371c840c4ec34d371cf37f3929f",
+    "uncommitted": [
+      "evals/configs/analyst_dev_baseline.toml",
+      "src/filing_analyst/datasets/analyst_corpus.py",
+      "src/filing_analyst/datasets/analyst_set.py",
+      "src/filing_analyst/evals/answers.py",
+      "src/filing_analyst/evals/search_filing_check.py",
+      "src/filing_analyst/ingest/chunk.py",
+      "src/filing_analyst/ingest/html.py",
+      "src/filing_analyst/ingest/pdf.py",
+      "src/filing_analyst/retrieve/store.py",
+      "src/filing_analyst/tools/search.py",
+      "tests/test_analyst_set.py",
+      "tests/test_answers.py",
+      "tests/test_tools_search.py"
+    ]
+  },
+  "seconds": 3784.5,
+  "api_retries": {
+    "generation": {},
+    "judge": {
+      "504": 8
+    }
+  },
+  "offline": false
+}

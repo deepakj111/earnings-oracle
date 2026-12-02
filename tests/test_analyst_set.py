@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from filing_analyst.datasets import analyst_filings
+from filing_analyst.datasets import analyst_filings, analyst_set
 from filing_analyst.datasets.analyst_filings import Company, annual_reports, nominal_year
 from filing_analyst.datasets.analyst_questions import pages_with
 from filing_analyst.facts.companyfacts import Fact
@@ -196,3 +196,22 @@ def test_a_sentences_own_opening_stays_in_the_quote() -> None:
     d = driver("In 2025, consolidated selling, general and administrative expense increased 6% "
                "primarily due to higher technology and incentive costs.", 2025)  # fmt: skip
     assert d is not None and d["sentence"].startswith("In 2025, consolidated")
+
+
+def test_the_runner_reads_each_question_in_its_own_form() -> None:
+    dev = analyst_set.for_split("dev")
+    assert len(dev) == 100
+    assert len(analyst_set.for_split("test")) == 196
+    by_type = {q["type"]: q for q in dev}
+    single = analyst_set.as_question(by_type["single"])
+    assert single.question_type == "analyst-single" and single.evidence
+    assert all(e.text == "" for e in single.evidence)  # strict page evidence
+    assert analyst_set.numeric_gold(by_type["single"]) is not None
+    # Companies and lists of companies are judged, not scored as numbers.
+    assert analyst_set.numeric_gold(by_type["peer"]) is None
+    assert analyst_set.numeric_gold(by_type["screen"]) is None
+    assert analyst_set.numeric_gold(by_type["unanswerable"]) is None
+    unanswerable = analyst_set.as_question(by_type["unanswerable"])
+    assert unanswerable.evidence == () and unanswerable.doc_name == ""
+    peer = analyst_set.as_question(by_type["peer"])
+    assert len({e.doc_name for e in peer.evidence}) == 3
