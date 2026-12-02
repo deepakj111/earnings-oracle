@@ -130,10 +130,19 @@ def test_the_forced_turn_gets_the_note_and_ordinary_turns_do_not() -> None:
     assert "out of steps" not in seen[0] and "out of steps" in seen[1]
 
 
+def test_an_empty_turn_is_asked_for_a_final_answer_not_scored_as_silence() -> None:
+    llm = Script(step(), step(final("The filings do not report this line item at all.")))
+    r = run_agent(llm, "q", [], model="m")  # type: ignore[arg-type]
+    assert r.answer.text.startswith("The filings do not") and r.stopped == "empty_turn"
+    assert [s["only_tool"] for s in llm.seen] == [None, FINAL]
+    assert any(t.get("empty_turn") for t in r.trace)
+
+
 def test_a_plain_text_reply_is_the_answer() -> None:
     r = run_agent(Script(step(text="Revenue was 5.")), "q", [], model="m")  # type: ignore[arg-type]
     assert r.answer.text == "Revenue was 5." and r.answer.answerable and r.stopped == "answered"
-    r = run_agent(Script(step()), "q", [], model="m")  # type: ignore[arg-type]
+    # Nothing at all, even after the forced answer and its retry: recorded as no answer.
+    r = run_agent(Script(step(), step(), step()), "q", [], model="m")  # type: ignore[arg-type]
     assert r.stopped == "no_answer"
 
 

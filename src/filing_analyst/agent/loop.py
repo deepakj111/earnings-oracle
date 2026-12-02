@@ -130,6 +130,20 @@ def run_agent(
             messages, model=model, system=system, tools=declared,
             only_tool=FINAL if reason else None, thinking_budget=thinking_budget,
         )  # fmt: skip
+        if not reason and not turn.calls and not turn.text:
+            # A turn that returned nothing (the model used its whole output budget thinking):
+            # ask for the final answer now instead of scoring silence as a decline.
+            in_tokens += turn.input_tokens
+            out_tokens += turn.output_tokens
+            model_time += turn.latency_s or 0.0
+            trace.append({"step": step, "calls": [], "empty_turn": True})
+            stopped = "empty_turn"
+            system = SYSTEM + FORCED_NOTE
+            turn = llm.chat(
+                messages, model=model, system=system, tools=declared,
+                only_tool=FINAL, thinking_budget=thinking_budget,
+            )  # fmt: skip
+            reason = reason or "empty_turn"
         if reason and not _real_answer(turn):  # one retry with the reason spelled out
             in_tokens += turn.input_tokens
             out_tokens += turn.output_tokens
