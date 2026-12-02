@@ -66,3 +66,22 @@ def test_millions_printed_with_one_decimal_count_as_printed() -> None:
     doc = [Page(0, "Total net revenues $ 36,176.2 $ 35,975.6")]
     assert pages_with(fact(36_176.2e6), doc) == [0]
     assert pages_with(fact(36_176.3e6), doc) == []
+
+
+def test_split_is_stratified_and_depends_only_on_question_text() -> None:
+    from filing_analyst.datasets.analyst_set import assign
+
+    items = [{"id": f"a{i}", "type": "single", "question": f"q{i}"} for i in range(9)]
+    items += [{"id": f"b{i}", "type": "peer", "question": f"p{i}"} for i in range(3)]
+    first = assign(items)
+    assert sum(v == "dev" for k, v in first.items() if k.startswith("a")) == 3
+    assert sum(v == "dev" for k, v in first.items() if k.startswith("b")) == 1
+    renumbered = [{**q, "id": q["id"] + "x"} for q in reversed(items)]
+    again = assign(renumbered)
+    assert all(again[q["id"] + "x"] == first[q["id"]] for q in items)
+
+
+def test_the_committed_set_matches_its_frozen_split() -> None:
+    from filing_analyst.datasets.analyst_set import check
+
+    assert check() == []

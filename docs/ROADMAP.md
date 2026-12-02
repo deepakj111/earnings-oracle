@@ -20,6 +20,8 @@ The steps that take the system from v2 (cited answers over one filing) to the pr
 - Tag `v2.0`. This is the frozen `search_filing` result that later steps must not lose.
 
 ## Step 2: the analyst set
+**Done (2026-12-02):** 296 questions, 100 dev and 196 test, frozen in `analyst_split.json`. Change detection was cut, with the reasons in D-032. The plan as first written follows.
+
 This set is built and split before any agent code runs on it, so no choice can be tuned to its answers.
 
 **Companies.**

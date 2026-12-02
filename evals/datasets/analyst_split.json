@@ -1,0 +1,1227 @@
+{
+  "questions": 296,
+  "by_type_and_split": {
+    "false_premise": {
+      "dev": 6,
+      "test": 11
+    },
+    "narrative": {
+      "test": 20,
+      "dev": 10
+    },
+    "peer": {
+      "dev": 10,
+      "test": 19
+    },
+    "ratio": {
+      "test": 43,
+      "dev": 22
+    },
+    "release": {
+      "dev": 11,
+      "test": 21
+    },
+    "screen": {
+      "dev": 3,
+      "test": 7
+    },
+    "single": {
+      "test": 44,
+      "dev": 22
+    },
+    "trend": {
+      "test": 22,
+      "dev": 11
+    },
+    "unanswerable": {
+      "test": 9,
+      "dev": 5
+    }
+  },
+  "split": {
+    "analyst_single_001": {
+      "split": "test",
+      "fingerprint": "d864dded7add8c28"
+    },
+    "analyst_single_002": {
+      "split": "test",
+      "fingerprint": "53ae2bbb951678bc"
+    },
+    "analyst_single_003": {
+      "split": "test",
+      "fingerprint": "92fbcbec35a4b925"
+    },
+    "analyst_single_004": {
+      "split": "test",
+      "fingerprint": "e8bce3c34ad8b9c4"
+    },
+    "analyst_single_005": {
+      "split": "test",
+      "fingerprint": "282d797ef03a1929"
+    },
+    "analyst_single_006": {
+      "split": "test",
+      "fingerprint": "eb9937726d35951a"
+    },
+    "analyst_single_007": {
+      "split": "dev",
+      "fingerprint": "04e8699d5bfc9564"
+    },
+    "analyst_single_008": {
+      "split": "test",
+      "fingerprint": "55b69b779a230227"
+    },
+    "analyst_single_009": {
+      "split": "test",
+      "fingerprint": "d24d870725d068aa"
+    },
+    "analyst_single_010": {
+      "split": "test",
+      "fingerprint": "8b96cfa8f02a5885"
+    },
+    "analyst_single_011": {
+      "split": "test",
+      "fingerprint": "74cf48e8a50893ec"
+    },
+    "analyst_single_012": {
+      "split": "dev",
+      "fingerprint": "80abe2a9b8857eab"
+    },
+    "analyst_single_013": {
+      "split": "dev",
+      "fingerprint": "79b76583534b480a"
+    },
+    "analyst_single_014": {
+      "split": "test",
+      "fingerprint": "a796debcb91f5bc3"
+    },
+    "analyst_single_015": {
+      "split": "test",
+      "fingerprint": "e5a0afdc36ae5c77"
+    },
+    "analyst_single_016": {
+      "split": "test",
+      "fingerprint": "347e8b287cb2a592"
+    },
+    "analyst_single_017": {
+      "split": "dev",
+      "fingerprint": "96078b835e0aa08c"
+    },
+    "analyst_single_018": {
+      "split": "test",
+      "fingerprint": "f500b0f5383e6294"
+    },
+    "analyst_single_019": {
+      "split": "test",
+      "fingerprint": "59887e435552d289"
+    },
+    "analyst_single_020": {
+      "split": "test",
+      "fingerprint": "67cc5bf4995862d2"
+    },
+    "analyst_single_021": {
+      "split": "test",
+      "fingerprint": "76ce003f1b59c5b7"
+    },
+    "analyst_single_022": {
+      "split": "dev",
+      "fingerprint": "1d77eaf38db1980e"
+    },
+    "analyst_single_023": {
+      "split": "dev",
+      "fingerprint": "d127b07c3ad7ca82"
+    },
+    "analyst_single_024": {
+      "split": "test",
+      "fingerprint": "3d6af40b6248fb46"
+    },
+    "analyst_single_025": {
+      "split": "test",
+      "fingerprint": "0254651d48d92fab"
+    },
+    "analyst_single_026": {
+      "split": "test",
+      "fingerprint": "fa7545bb11830abf"
+    },
+    "analyst_single_027": {
+      "split": "test",
+      "fingerprint": "18b9ebd1550edfdd"
+    },
+    "analyst_single_028": {
+      "split": "test",
+      "fingerprint": "bf84060a16090152"
+    },
+    "analyst_single_029": {
+      "split": "dev",
+      "fingerprint": "831aa53fc17c2de7"
+    },
+    "analyst_single_030": {
+      "split": "test",
+      "fingerprint": "0295ac1a96ae008f"
+    },
+    "analyst_single_031": {
+      "split": "dev",
+      "fingerprint": "dd7bfa89da6a8843"
+    },
+    "analyst_single_032": {
+      "split": "dev",
+      "fingerprint": "4763654af61c90cd"
+    },
+    "analyst_single_033": {
+      "split": "test",
+      "fingerprint": "93afe4fd6a6e3baf"
+    },
+    "analyst_single_034": {
+      "split": "dev",
+      "fingerprint": "4d7e7599a3726b7a"
+    },
+    "analyst_single_035": {
+      "split": "dev",
+      "fingerprint": "26aa2538d72c40fd"
+    },
+    "analyst_single_036": {
+      "split": "dev",
+      "fingerprint": "74bb0c03c7504219"
+    },
+    "analyst_single_037": {
+      "split": "dev",
+      "fingerprint": "719905673c9562bf"
+    },
+    "analyst_single_038": {
+      "split": "test",
+      "fingerprint": "5fac6fa218d4cefd"
+    },
+    "analyst_single_039": {
+      "split": "test",
+      "fingerprint": "0bbea14b08070817"
+    },
+    "analyst_single_040": {
+      "split": "test",
+      "fingerprint": "8c2d811b5ca6059e"
+    },
+    "analyst_single_041": {
+      "split": "dev",
+      "fingerprint": "5d9e6af2d35bf758"
+    },
+    "analyst_single_042": {
+      "split": "dev",
+      "fingerprint": "e6b811fed294169e"
+    },
+    "analyst_single_043": {
+      "split": "test",
+      "fingerprint": "0548dbf9452f38bc"
+    },
+    "analyst_single_044": {
+      "split": "test",
+      "fingerprint": "08c50b6bf02c7f48"
+    },
+    "analyst_single_045": {
+      "split": "test",
+      "fingerprint": "35011c015137c22b"
+    },
+    "analyst_single_046": {
+      "split": "test",
+      "fingerprint": "ce6fe94af130c526"
+    },
+    "analyst_single_047": {
+      "split": "test",
+      "fingerprint": "22ebceefa1c15da9"
+    },
+    "analyst_single_048": {
+      "split": "dev",
+      "fingerprint": "971efde19e7465a2"
+    },
+    "analyst_single_049": {
+      "split": "test",
+      "fingerprint": "72896543638a242c"
+    },
+    "analyst_single_050": {
+      "split": "test",
+      "fingerprint": "aa6fbc1e6df3bccd"
+    },
+    "analyst_single_051": {
+      "split": "test",
+      "fingerprint": "6f0b40ed1f6bac9f"
+    },
+    "analyst_single_052": {
+      "split": "dev",
+      "fingerprint": "3e91ccb27d0449f4"
+    },
+    "analyst_single_053": {
+      "split": "test",
+      "fingerprint": "5cf190593d1508dd"
+    },
+    "analyst_single_054": {
+      "split": "dev",
+      "fingerprint": "61d71e397f6bff5e"
+    },
+    "analyst_single_055": {
+      "split": "test",
+      "fingerprint": "7181e982dc7782c7"
+    },
+    "analyst_single_056": {
+      "split": "test",
+      "fingerprint": "4fc87a5e30beb6f7"
+    },
+    "analyst_single_057": {
+      "split": "test",
+      "fingerprint": "aae5e6764bc388ea"
+    },
+    "analyst_single_058": {
+      "split": "test",
+      "fingerprint": "b39b8a66344082d8"
+    },
+    "analyst_single_059": {
+      "split": "test",
+      "fingerprint": "e3a896e26133835a"
+    },
+    "analyst_single_060": {
+      "split": "test",
+      "fingerprint": "a0af820236f90b65"
+    },
+    "analyst_single_061": {
+      "split": "dev",
+      "fingerprint": "8230e1ca04fc31b3"
+    },
+    "analyst_single_062": {
+      "split": "dev",
+      "fingerprint": "7718805aa35d7fec"
+    },
+    "analyst_single_063": {
+      "split": "test",
+      "fingerprint": "48c4127af488a575"
+    },
+    "analyst_single_064": {
+      "split": "test",
+      "fingerprint": "d0d69e76459aaa62"
+    },
+    "analyst_single_065": {
+      "split": "dev",
+      "fingerprint": "eb936b5e2ac3a4f4"
+    },
+    "analyst_single_066": {
+      "split": "dev",
+      "fingerprint": "7080b95125edadf9"
+    },
+    "analyst_trend_001": {
+      "split": "test",
+      "fingerprint": "55da127d433a819d"
+    },
+    "analyst_trend_002": {
+      "split": "dev",
+      "fingerprint": "26c77e5474b1f539"
+    },
+    "analyst_trend_003": {
+      "split": "test",
+      "fingerprint": "fc854ce62bc255c4"
+    },
+    "analyst_trend_004": {
+      "split": "test",
+      "fingerprint": "5c60473e0d74fd23"
+    },
+    "analyst_trend_005": {
+      "split": "dev",
+      "fingerprint": "4d36c86f8720eb5b"
+    },
+    "analyst_trend_006": {
+      "split": "test",
+      "fingerprint": "741e6049281c6f86"
+    },
+    "analyst_trend_007": {
+      "split": "dev",
+      "fingerprint": "505f864a602227ff"
+    },
+    "analyst_trend_008": {
+      "split": "dev",
+      "fingerprint": "5a8ae1f91d6f65cc"
+    },
+    "analyst_trend_009": {
+      "split": "test",
+      "fingerprint": "eb3f153e210bbe23"
+    },
+    "analyst_trend_010": {
+      "split": "test",
+      "fingerprint": "33918997a34e4c13"
+    },
+    "analyst_trend_011": {
+      "split": "dev",
+      "fingerprint": "c1d04acf5b93bbdd"
+    },
+    "analyst_trend_012": {
+      "split": "dev",
+      "fingerprint": "95cf1b971bad8aac"
+    },
+    "analyst_trend_013": {
+      "split": "dev",
+      "fingerprint": "62d8b40c5f64d99f"
+    },
+    "analyst_trend_014": {
+      "split": "test",
+      "fingerprint": "34b4b7278aba4aae"
+    },
+    "analyst_trend_015": {
+      "split": "dev",
+      "fingerprint": "ce2db158da693a7d"
+    },
+    "analyst_trend_016": {
+      "split": "test",
+      "fingerprint": "d934aa2415ed2dde"
+    },
+    "analyst_trend_017": {
+      "split": "test",
+      "fingerprint": "3776e708579ee9c9"
+    },
+    "analyst_trend_018": {
+      "split": "test",
+      "fingerprint": "3bf24bf348f568ac"
+    },
+    "analyst_trend_019": {
+      "split": "test",
+      "fingerprint": "e6a528989673049c"
+    },
+    "analyst_trend_020": {
+      "split": "test",
+      "fingerprint": "31107a4145da5828"
+    },
+    "analyst_trend_021": {
+      "split": "test",
+      "fingerprint": "3d8a46d1bf2bc397"
+    },
+    "analyst_trend_022": {
+      "split": "test",
+      "fingerprint": "b4eaf414f6a84d14"
+    },
+    "analyst_trend_023": {
+      "split": "test",
+      "fingerprint": "690da17f0d46879e"
+    },
+    "analyst_trend_024": {
+      "split": "test",
+      "fingerprint": "9a3ce5544b85bcf2"
+    },
+    "analyst_trend_025": {
+      "split": "test",
+      "fingerprint": "cbabd1e0c28568c9"
+    },
+    "analyst_trend_026": {
+      "split": "dev",
+      "fingerprint": "19a423bcb6461d05"
+    },
+    "analyst_trend_027": {
+      "split": "test",
+      "fingerprint": "6d4588f226875dcc"
+    },
+    "analyst_trend_028": {
+      "split": "test",
+      "fingerprint": "45a8bbe3cbcc6636"
+    },
+    "analyst_trend_029": {
+      "split": "test",
+      "fingerprint": "0fb5bd0e88a6cefa"
+    },
+    "analyst_trend_030": {
+      "split": "test",
+      "fingerprint": "ebc1c53e39e62f20"
+    },
+    "analyst_trend_031": {
+      "split": "dev",
+      "fingerprint": "804ace48ac75b775"
+    },
+    "analyst_trend_032": {
+      "split": "dev",
+      "fingerprint": "146c1a8977afed8e"
+    },
+    "analyst_trend_033": {
+      "split": "test",
+      "fingerprint": "5519a605c867be2b"
+    },
+    "analyst_ratio_001": {
+      "split": "test",
+      "fingerprint": "5e8c2785c3a2416a"
+    },
+    "analyst_ratio_002": {
+      "split": "dev",
+      "fingerprint": "5e4ba311959c8a65"
+    },
+    "analyst_ratio_003": {
+      "split": "test",
+      "fingerprint": "5109b03fd1edcacb"
+    },
+    "analyst_ratio_004": {
+      "split": "test",
+      "fingerprint": "39735ef0ffa2a7f3"
+    },
+    "analyst_ratio_005": {
+      "split": "dev",
+      "fingerprint": "109692be59e0d3cb"
+    },
+    "analyst_ratio_006": {
+      "split": "test",
+      "fingerprint": "483947379a15414c"
+    },
+    "analyst_ratio_007": {
+      "split": "test",
+      "fingerprint": "9333ac551a837283"
+    },
+    "analyst_ratio_008": {
+      "split": "test",
+      "fingerprint": "d1e5d7d77383a05f"
+    },
+    "analyst_ratio_009": {
+      "split": "dev",
+      "fingerprint": "37790802953a683a"
+    },
+    "analyst_ratio_010": {
+      "split": "test",
+      "fingerprint": "3cd2d1aa0b35df33"
+    },
+    "analyst_ratio_011": {
+      "split": "test",
+      "fingerprint": "cc26a30a82e9dc29"
+    },
+    "analyst_ratio_012": {
+      "split": "test",
+      "fingerprint": "5b0b98f22432c446"
+    },
+    "analyst_ratio_013": {
+      "split": "test",
+      "fingerprint": "147779479d148962"
+    },
+    "analyst_ratio_014": {
+      "split": "test",
+      "fingerprint": "5d09f3fad3720a50"
+    },
+    "analyst_ratio_015": {
+      "split": "test",
+      "fingerprint": "5291d170f23f7d7e"
+    },
+    "analyst_ratio_016": {
+      "split": "test",
+      "fingerprint": "b6d586220e1d01f6"
+    },
+    "analyst_ratio_017": {
+      "split": "dev",
+      "fingerprint": "8e2bf80b1bb7dc2a"
+    },
+    "analyst_ratio_018": {
+      "split": "test",
+      "fingerprint": "a6ecbfe28abaaa0b"
+    },
+    "analyst_ratio_019": {
+      "split": "test",
+      "fingerprint": "a79846f9c552a3fb"
+    },
+    "analyst_ratio_020": {
+      "split": "test",
+      "fingerprint": "8a7b72f6c8ef5723"
+    },
+    "analyst_ratio_021": {
+      "split": "test",
+      "fingerprint": "77f50167bff9a8a6"
+    },
+    "analyst_ratio_022": {
+      "split": "test",
+      "fingerprint": "185f848b8cb37595"
+    },
+    "analyst_ratio_023": {
+      "split": "test",
+      "fingerprint": "f75cc619d347ece7"
+    },
+    "analyst_ratio_024": {
+      "split": "dev",
+      "fingerprint": "f5630684db7035a4"
+    },
+    "analyst_ratio_025": {
+      "split": "test",
+      "fingerprint": "d5eb2b7d8327e1b6"
+    },
+    "analyst_ratio_026": {
+      "split": "test",
+      "fingerprint": "c80d3c23009b4d8d"
+    },
+    "analyst_ratio_027": {
+      "split": "test",
+      "fingerprint": "c70dc16a001bdf16"
+    },
+    "analyst_ratio_028": {
+      "split": "dev",
+      "fingerprint": "747e6b3b37629e24"
+    },
+    "analyst_ratio_029": {
+      "split": "test",
+      "fingerprint": "b79f1a18014ce1a3"
+    },
+    "analyst_ratio_030": {
+      "split": "dev",
+      "fingerprint": "b1f4049233ebe8ce"
+    },
+    "analyst_ratio_031": {
+      "split": "dev",
+      "fingerprint": "2b32f0af35c47c49"
+    },
+    "analyst_ratio_032": {
+      "split": "dev",
+      "fingerprint": "7e196b23227a7eb5"
+    },
+    "analyst_ratio_033": {
+      "split": "test",
+      "fingerprint": "301a8623779261fb"
+    },
+    "analyst_ratio_034": {
+      "split": "dev",
+      "fingerprint": "204ca14d1d47c6a2"
+    },
+    "analyst_ratio_035": {
+      "split": "test",
+      "fingerprint": "5440533ad124591f"
+    },
+    "analyst_ratio_036": {
+      "split": "dev",
+      "fingerprint": "1838eba1a06bb0a9"
+    },
+    "analyst_ratio_037": {
+      "split": "test",
+      "fingerprint": "e448f124c0325603"
+    },
+    "analyst_ratio_038": {
+      "split": "test",
+      "fingerprint": "d99d7049cbb1575a"
+    },
+    "analyst_ratio_039": {
+      "split": "dev",
+      "fingerprint": "1f457fac325d0de3"
+    },
+    "analyst_ratio_040": {
+      "split": "test",
+      "fingerprint": "cba82a10ad597b7d"
+    },
+    "analyst_ratio_041": {
+      "split": "test",
+      "fingerprint": "820e930d9d9394a3"
+    },
+    "analyst_ratio_042": {
+      "split": "dev",
+      "fingerprint": "5fbf11618b373331"
+    },
+    "analyst_ratio_043": {
+      "split": "test",
+      "fingerprint": "3a5f8457b56791e6"
+    },
+    "analyst_ratio_044": {
+      "split": "dev",
+      "fingerprint": "c8370618a45bc7a7"
+    },
+    "analyst_ratio_045": {
+      "split": "test",
+      "fingerprint": "a0313ac3c2b00423"
+    },
+    "analyst_ratio_046": {
+      "split": "test",
+      "fingerprint": "c74f6e8b50eda8f8"
+    },
+    "analyst_ratio_047": {
+      "split": "dev",
+      "fingerprint": "3d7a9c7539aa55c1"
+    },
+    "analyst_ratio_048": {
+      "split": "test",
+      "fingerprint": "3251eeb90bb0601a"
+    },
+    "analyst_ratio_049": {
+      "split": "dev",
+      "fingerprint": "244eb5d3ce590968"
+    },
+    "analyst_ratio_050": {
+      "split": "test",
+      "fingerprint": "3427c24915b94e52"
+    },
+    "analyst_ratio_051": {
+      "split": "dev",
+      "fingerprint": "607a0232ffcee0c0"
+    },
+    "analyst_ratio_052": {
+      "split": "dev",
+      "fingerprint": "056dd59afe1a9fbf"
+    },
+    "analyst_ratio_053": {
+      "split": "test",
+      "fingerprint": "3808136753e92b6a"
+    },
+    "analyst_ratio_054": {
+      "split": "dev",
+      "fingerprint": "d497d5189123fa9e"
+    },
+    "analyst_ratio_055": {
+      "split": "test",
+      "fingerprint": "afa0eb1b2ad104d8"
+    },
+    "analyst_ratio_056": {
+      "split": "test",
+      "fingerprint": "3129f14674d6e721"
+    },
+    "analyst_ratio_057": {
+      "split": "test",
+      "fingerprint": "630f7ffc775706e0"
+    },
+    "analyst_ratio_058": {
+      "split": "test",
+      "fingerprint": "72fd9f693229fd2b"
+    },
+    "analyst_ratio_059": {
+      "split": "dev",
+      "fingerprint": "9c2c3de30eec7e29"
+    },
+    "analyst_ratio_060": {
+      "split": "test",
+      "fingerprint": "1fa40e816d3c0ba5"
+    },
+    "analyst_ratio_061": {
+      "split": "dev",
+      "fingerprint": "fb61eae37f2a6b50"
+    },
+    "analyst_ratio_062": {
+      "split": "test",
+      "fingerprint": "11ee1ce9c5d56d85"
+    },
+    "analyst_ratio_063": {
+      "split": "test",
+      "fingerprint": "d0bfd5430bcbb7be"
+    },
+    "analyst_ratio_064": {
+      "split": "dev",
+      "fingerprint": "57db074c3a4a3a1e"
+    },
+    "analyst_ratio_065": {
+      "split": "test",
+      "fingerprint": "3e76a353a456e2ed"
+    },
+    "analyst_peer_001": {
+      "split": "dev",
+      "fingerprint": "f0c482cb2a51772e"
+    },
+    "analyst_peer_002": {
+      "split": "dev",
+      "fingerprint": "4cc25d46136f1225"
+    },
+    "analyst_peer_003": {
+      "split": "dev",
+      "fingerprint": "1debae8111a47b9c"
+    },
+    "analyst_peer_004": {
+      "split": "test",
+      "fingerprint": "e7c8596f7165ada9"
+    },
+    "analyst_peer_005": {
+      "split": "dev",
+      "fingerprint": "2a93867ccf5635b6"
+    },
+    "analyst_peer_006": {
+      "split": "dev",
+      "fingerprint": "2e263ca726274837"
+    },
+    "analyst_peer_007": {
+      "split": "test",
+      "fingerprint": "bf7ae275042d53a4"
+    },
+    "analyst_peer_008": {
+      "split": "test",
+      "fingerprint": "dff13eea633a479e"
+    },
+    "analyst_peer_009": {
+      "split": "test",
+      "fingerprint": "966a6d8f2a095191"
+    },
+    "analyst_peer_010": {
+      "split": "test",
+      "fingerprint": "581db29db2f128e6"
+    },
+    "analyst_peer_011": {
+      "split": "test",
+      "fingerprint": "4ed1a992f08540a9"
+    },
+    "analyst_peer_012": {
+      "split": "dev",
+      "fingerprint": "3e215da87d67ad09"
+    },
+    "analyst_peer_013": {
+      "split": "test",
+      "fingerprint": "ecfb868808fcde53"
+    },
+    "analyst_peer_014": {
+      "split": "test",
+      "fingerprint": "a8edbfdfccba9c83"
+    },
+    "analyst_peer_015": {
+      "split": "test",
+      "fingerprint": "3c0453b110786e9e"
+    },
+    "analyst_peer_016": {
+      "split": "dev",
+      "fingerprint": "de57112fedfaaa44"
+    },
+    "analyst_peer_017": {
+      "split": "dev",
+      "fingerprint": "0c0c41062ad3e75a"
+    },
+    "analyst_peer_018": {
+      "split": "test",
+      "fingerprint": "2f15fd8b1e3bee33"
+    },
+    "analyst_peer_019": {
+      "split": "test",
+      "fingerprint": "d8f0856e80f8338f"
+    },
+    "analyst_peer_020": {
+      "split": "test",
+      "fingerprint": "25db63fbcb6c3a3b"
+    },
+    "analyst_peer_021": {
+      "split": "test",
+      "fingerprint": "d15927a5bec3cda7"
+    },
+    "analyst_peer_022": {
+      "split": "test",
+      "fingerprint": "c7b64fbbfb31c363"
+    },
+    "analyst_peer_023": {
+      "split": "test",
+      "fingerprint": "724098bb5cff63ff"
+    },
+    "analyst_peer_024": {
+      "split": "test",
+      "fingerprint": "cdd28d4b32502ed1"
+    },
+    "analyst_peer_025": {
+      "split": "test",
+      "fingerprint": "d6ab55ecf641bcc9"
+    },
+    "analyst_peer_026": {
+      "split": "test",
+      "fingerprint": "b421347b217a51db"
+    },
+    "analyst_peer_027": {
+      "split": "test",
+      "fingerprint": "157e5a772ec3e0e2"
+    },
+    "analyst_peer_028": {
+      "split": "dev",
+      "fingerprint": "b2109f84ab637c58"
+    },
+    "analyst_peer_029": {
+      "split": "dev",
+      "fingerprint": "bbd7ff12f88073f1"
+    },
+    "analyst_screen_001": {
+      "split": "dev",
+      "fingerprint": "63f3ebd759f2a20d"
+    },
+    "analyst_screen_002": {
+      "split": "dev",
+      "fingerprint": "5f930278ba8a4447"
+    },
+    "analyst_screen_003": {
+      "split": "test",
+      "fingerprint": "a72ea2277d3e84ee"
+    },
+    "analyst_screen_004": {
+      "split": "test",
+      "fingerprint": "0370edefa2c7659a"
+    },
+    "analyst_screen_005": {
+      "split": "test",
+      "fingerprint": "6921114bade65869"
+    },
+    "analyst_screen_006": {
+      "split": "test",
+      "fingerprint": "dd5289afec030f37"
+    },
+    "analyst_screen_007": {
+      "split": "dev",
+      "fingerprint": "b9c4f50f830e4958"
+    },
+    "analyst_screen_008": {
+      "split": "test",
+      "fingerprint": "3948c8e0e359db27"
+    },
+    "analyst_screen_009": {
+      "split": "test",
+      "fingerprint": "36be1615c012e1aa"
+    },
+    "analyst_screen_010": {
+      "split": "test",
+      "fingerprint": "56b26c499370c93a"
+    },
+    "analyst_unanswerable_001": {
+      "split": "test",
+      "fingerprint": "571065393f3a1a56"
+    },
+    "analyst_unanswerable_002": {
+      "split": "dev",
+      "fingerprint": "443316c8cf9558d0"
+    },
+    "analyst_unanswerable_003": {
+      "split": "test",
+      "fingerprint": "35bd516d721abfa4"
+    },
+    "analyst_unanswerable_004": {
+      "split": "test",
+      "fingerprint": "5c56549ca1a7d855"
+    },
+    "analyst_unanswerable_005": {
+      "split": "test",
+      "fingerprint": "bc9bd6416bae5e96"
+    },
+    "analyst_unanswerable_006": {
+      "split": "test",
+      "fingerprint": "ed36454ea6021320"
+    },
+    "analyst_unanswerable_007": {
+      "split": "dev",
+      "fingerprint": "e8f1c327d5f70f47"
+    },
+    "analyst_unanswerable_008": {
+      "split": "test",
+      "fingerprint": "90926ad77a16b84d"
+    },
+    "analyst_unanswerable_009": {
+      "split": "test",
+      "fingerprint": "1fe41ef772515f7f"
+    },
+    "analyst_unanswerable_010": {
+      "split": "dev",
+      "fingerprint": "13d860b993174629"
+    },
+    "analyst_unanswerable_011": {
+      "split": "test",
+      "fingerprint": "2d2c881525437146"
+    },
+    "analyst_unanswerable_012": {
+      "split": "dev",
+      "fingerprint": "b4f75a700ebac736"
+    },
+    "analyst_unanswerable_013": {
+      "split": "dev",
+      "fingerprint": "802cfb0b43cb68db"
+    },
+    "analyst_unanswerable_014": {
+      "split": "test",
+      "fingerprint": "e8c29a600a693a12"
+    },
+    "analyst_false_premise_001": {
+      "split": "dev",
+      "fingerprint": "c2c223691c2e4ef5"
+    },
+    "analyst_false_premise_002": {
+      "split": "test",
+      "fingerprint": "4c561341a2a64534"
+    },
+    "analyst_false_premise_003": {
+      "split": "dev",
+      "fingerprint": "fc3bf9460ada1aaa"
+    },
+    "analyst_false_premise_004": {
+      "split": "dev",
+      "fingerprint": "70dbdd744d790bd2"
+    },
+    "analyst_false_premise_005": {
+      "split": "dev",
+      "fingerprint": "b7aa2282b6c2c858"
+    },
+    "analyst_false_premise_006": {
+      "split": "test",
+      "fingerprint": "56faca3ee4b3f902"
+    },
+    "analyst_false_premise_007": {
+      "split": "test",
+      "fingerprint": "b0d4a211950e1362"
+    },
+    "analyst_false_premise_008": {
+      "split": "test",
+      "fingerprint": "30f47f3260e5c4b1"
+    },
+    "analyst_false_premise_009": {
+      "split": "test",
+      "fingerprint": "356906fbafdf3d5c"
+    },
+    "analyst_false_premise_010": {
+      "split": "test",
+      "fingerprint": "8ae9ee41fdb502b9"
+    },
+    "analyst_false_premise_011": {
+      "split": "dev",
+      "fingerprint": "8cb7fd3a56ea400d"
+    },
+    "analyst_false_premise_012": {
+      "split": "test",
+      "fingerprint": "347c12e49a6a5b25"
+    },
+    "analyst_false_premise_013": {
+      "split": "test",
+      "fingerprint": "e93948a261f59491"
+    },
+    "analyst_false_premise_014": {
+      "split": "test",
+      "fingerprint": "d84873a9469e90a4"
+    },
+    "analyst_false_premise_015": {
+      "split": "test",
+      "fingerprint": "3c8d23c6c55f2aaf"
+    },
+    "analyst_false_premise_016": {
+      "split": "dev",
+      "fingerprint": "928160722312424f"
+    },
+    "analyst_false_premise_017": {
+      "split": "test",
+      "fingerprint": "e31b03000c77e4d6"
+    },
+    "analyst_release_001": {
+      "split": "dev",
+      "fingerprint": "146e62151a346837"
+    },
+    "analyst_release_002": {
+      "split": "test",
+      "fingerprint": "f069172d351deaf2"
+    },
+    "analyst_release_003": {
+      "split": "test",
+      "fingerprint": "624675fbd2f1c81f"
+    },
+    "analyst_release_004": {
+      "split": "test",
+      "fingerprint": "eeffc1d877f2532a"
+    },
+    "analyst_release_005": {
+      "split": "dev",
+      "fingerprint": "c274cda1b7ec1672"
+    },
+    "analyst_release_006": {
+      "split": "dev",
+      "fingerprint": "741a34adb3324a28"
+    },
+    "analyst_release_007": {
+      "split": "dev",
+      "fingerprint": "f4ad4810018ddf81"
+    },
+    "analyst_release_008": {
+      "split": "test",
+      "fingerprint": "1ca9dad706c27202"
+    },
+    "analyst_release_009": {
+      "split": "test",
+      "fingerprint": "2f9492dc88cdceda"
+    },
+    "analyst_release_010": {
+      "split": "test",
+      "fingerprint": "352a8aeddb4b2da6"
+    },
+    "analyst_release_011": {
+      "split": "dev",
+      "fingerprint": "d7e9223cf95873bd"
+    },
+    "analyst_release_012": {
+      "split": "test",
+      "fingerprint": "ead5dcbae427d370"
+    },
+    "analyst_release_013": {
+      "split": "test",
+      "fingerprint": "1465c7a643582b8c"
+    },
+    "analyst_release_014": {
+      "split": "dev",
+      "fingerprint": "2f3bd1fc99f1157d"
+    },
+    "analyst_release_015": {
+      "split": "test",
+      "fingerprint": "78dfb4e0cf9df3c6"
+    },
+    "analyst_release_016": {
+      "split": "dev",
+      "fingerprint": "08ae3a6c6531678e"
+    },
+    "analyst_release_017": {
+      "split": "test",
+      "fingerprint": "ecd18923ee76344e"
+    },
+    "analyst_release_018": {
+      "split": "test",
+      "fingerprint": "eb135d15fc50b1cf"
+    },
+    "analyst_release_019": {
+      "split": "test",
+      "fingerprint": "fa5460533e284b2e"
+    },
+    "analyst_release_020": {
+      "split": "test",
+      "fingerprint": "bf47596fd258cd68"
+    },
+    "analyst_release_021": {
+      "split": "test",
+      "fingerprint": "5899a845d0172799"
+    },
+    "analyst_release_022": {
+      "split": "dev",
+      "fingerprint": "5703175c1c939b2a"
+    },
+    "analyst_release_023": {
+      "split": "test",
+      "fingerprint": "10db54099f149b97"
+    },
+    "analyst_release_024": {
+      "split": "dev",
+      "fingerprint": "c22670faab98eede"
+    },
+    "analyst_release_025": {
+      "split": "test",
+      "fingerprint": "216dbbf938813e14"
+    },
+    "analyst_release_026": {
+      "split": "dev",
+      "fingerprint": "5ff128f9f569e0c0"
+    },
+    "analyst_release_027": {
+      "split": "test",
+      "fingerprint": "99de1cbfb1a62a8a"
+    },
+    "analyst_release_028": {
+      "split": "test",
+      "fingerprint": "f7933acb33fb47e0"
+    },
+    "analyst_release_029": {
+      "split": "test",
+      "fingerprint": "ec3143c2f426507d"
+    },
+    "analyst_release_030": {
+      "split": "test",
+      "fingerprint": "2a358d45efd6a2b1"
+    },
+    "analyst_release_031": {
+      "split": "test",
+      "fingerprint": "b74399e35470b894"
+    },
+    "analyst_release_032": {
+      "split": "dev",
+      "fingerprint": "08df811cbb409d53"
+    },
+    "analyst_narrative_001": {
+      "split": "test",
+      "fingerprint": "f7da42e9069b55b3"
+    },
+    "analyst_narrative_002": {
+      "split": "dev",
+      "fingerprint": "8dce2c7af363c540"
+    },
+    "analyst_narrative_003": {
+      "split": "test",
+      "fingerprint": "9305a063dc4ef572"
+    },
+    "analyst_narrative_004": {
+      "split": "test",
+      "fingerprint": "fa02b823f4dafbf0"
+    },
+    "analyst_narrative_005": {
+      "split": "test",
+      "fingerprint": "2984b7efdf1ae9f8"
+    },
+    "analyst_narrative_006": {
+      "split": "test",
+      "fingerprint": "455ea3016a10cb1b"
+    },
+    "analyst_narrative_007": {
+      "split": "test",
+      "fingerprint": "dfda2b22dcbce8d8"
+    },
+    "analyst_narrative_008": {
+      "split": "dev",
+      "fingerprint": "d39890b75b8ada72"
+    },
+    "analyst_narrative_009": {
+      "split": "test",
+      "fingerprint": "a619366d3d3150d3"
+    },
+    "analyst_narrative_010": {
+      "split": "test",
+      "fingerprint": "dd44cb3d492477cc"
+    },
+    "analyst_narrative_011": {
+      "split": "dev",
+      "fingerprint": "d6df8ee901363794"
+    },
+    "analyst_narrative_012": {
+      "split": "test",
+      "fingerprint": "4642f1fb1e4ffde1"
+    },
+    "analyst_narrative_013": {
+      "split": "dev",
+      "fingerprint": "7d02dfaceac812b1"
+    },
+    "analyst_narrative_014": {
+      "split": "test",
+      "fingerprint": "e9fbe0c9a5f172f8"
+    },
+    "analyst_narrative_015": {
+      "split": "test",
+      "fingerprint": "d9b5e96b54a64de9"
+    },
+    "analyst_narrative_016": {
+      "split": "test",
+      "fingerprint": "a8bcab5bfb59dd8d"
+    },
+    "analyst_narrative_017": {
+      "split": "dev",
+      "fingerprint": "7064522bed8b2002"
+    },
+    "analyst_narrative_018": {
+      "split": "test",
+      "fingerprint": "4f41463b57619c6c"
+    },
+    "analyst_narrative_019": {
+      "split": "dev",
+      "fingerprint": "2942468c2e71d0c5"
+    },
+    "analyst_narrative_020": {
+      "split": "test",
+      "fingerprint": "603a80693aa4abe8"
+    },
+    "analyst_narrative_021": {
+      "split": "test",
+      "fingerprint": "fe046e5b7235aa63"
+    },
+    "analyst_narrative_022": {
+      "split": "test",
+      "fingerprint": "f367f51b46325052"
+    },
+    "analyst_narrative_023": {
+      "split": "dev",
+      "fingerprint": "31a3c2e784aeffa6"
+    },
+    "analyst_narrative_024": {
+      "split": "test",
+      "fingerprint": "1b865e45bbe71a87"
+    },
+    "analyst_narrative_025": {
+      "split": "dev",
+      "fingerprint": "f5eae570dd1c19b2"
+    },
+    "analyst_narrative_026": {
+      "split": "test",
+      "fingerprint": "89eff9de4536cd96"
+    },
+    "analyst_narrative_027": {
+      "split": "dev",
+      "fingerprint": "7c91dcc712be8a4f"
+    },
+    "analyst_narrative_028": {
+      "split": "test",
+      "fingerprint": "5b49bbc7b1ebe79e"
+    },
+    "analyst_narrative_029": {
+      "split": "dev",
+      "fingerprint": "176daa7e7bc84dc9"
+    },
+    "analyst_narrative_030": {
+      "split": "test",
+      "fingerprint": "62d1514aa9de3a6b"
+    }
+  }
+}

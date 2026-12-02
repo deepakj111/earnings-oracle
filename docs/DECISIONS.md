@@ -909,6 +909,35 @@ A spot check of the gold against the printed lines covered Target's start-year l
   - Walmart is dropped: its release prints no figure that matches the 10-Q exactly.
   - Which 8-K and 10-Q each question uses is recorded in [`releases_found.json`](../evals/results/analyst/releases_found.json).
 
+**Narrative built (2026-12-02).** No model writes these questions ([`analyst_narrative.py`](../src/filing_analyst/datasets/analyst_narrative.py)).
+- **Where they come from.** MD&A explains each change in a fixed form ("Europe net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone, Services and Mac"). A candidate is such a sentence, and its gold is the sentence itself.
+- **Mechanical filters:**
+  - one sentence with one direction verb;
+  - no year other than the filing's fiscal year and the one before;
+  - only amounts and period words between the line and its verb, so the line's name isn't cut short;
+  - a heading glued onto the sentence is removed;
+  - the line is explained in only one such sentence in the filing.
+- **The uniqueness rule changed once.** It first allowed a line explained once in each direction. The reviewer then failed one of two Cisco "total gross margin" questions and passed the other. Since a line explained twice is ambiguous either way, the rule now drops it.
+- **Review.** The review model (`gemini-4-hydrogen`) checked 33 candidates with the D-024 rules, and 30 passed ([`narrative_review.json`](../evals/results/analyst/narrative_review.json)). The 3 failures were a fragment of a note reference, a comparison year the question didn't name, and the ambiguous Cisco case. At most two are kept per company. They come from 18 companies, because the others' MD&A doesn't use the fixed form.
+
+**Change detection is cut** (ROADMAP priority 2). Extracting risk-factor headings from the 10-K HTML worked for four of five companies tried, and found no section for Microsoft. The gold is the problem. Companies reword headings between years: Apple shortened "…depend significantly on global and regional economic conditions and adverse economic conditions can materially adversely affect…" to end at "conditions". A mechanical difference calls the shortened heading new, and deciding when two headings are the same risk is a judgment the gold rules avoid (D-024). The type can return with the `read_section` tool (ROADMAP step 3), scored by a rubric instead of exact gold.
+
+**The split is frozen** ([`analyst_split.json`](../evals/datasets/analyst_split.json), [`analyst_set.py`](../src/filing_analyst/datasets/analyst_set.py)). 296 questions: **100 dev and 196 test**.
+- It is stratified by type and hashed on question text, so renumbering a type can't move a question.
+- Each question's fingerprint is recorded. `python -m filing_analyst.datasets.analyst_set check` fails if any question is added, removed or changed.
+
+| Type | Dev | Test |
+|---|---|---|
+| single | 22 | 44 |
+| trend | 11 | 22 |
+| ratio | 22 | 43 |
+| peer | 10 | 19 |
+| screen | 3 | 7 |
+| release | 11 | 21 |
+| narrative | 10 | 20 |
+| unanswerable | 5 | 9 |
+| false premise | 6 | 11 |
+
 **Known limits.**
 - The questions are generated from templates, so their wording is more regular than an analyst's. Narrative and earnings-release questions add free text, and the Finance Agent Benchmark (D-031) is the outside reference for natural phrasing.
 - The set uses each company's 10-K as reported. A figure later restated is scored against the original, and the question says which fiscal year it means.
