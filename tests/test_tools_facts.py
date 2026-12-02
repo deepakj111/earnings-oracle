@@ -1,0 +1,96 @@
+"""xbrl_facts: fiscal labels, the read-only guard and the row limit (D-033). No network."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from filing_analyst.tools import edgar, facts
+
+
+def companyfacts(
+    entries: list[tuple[str, str | None, str, float, str, int | None]],
+) -> dict[str, Any]:
+    """(concept, start, end, value, form, sec_fy) per reported value, accession by end date."""
+    out: dict[str, Any] = {"facts": {"us-gaap": {}}}
+    for concept, start, end, value, form, fy in entries:
+        e = {"end": end, "val": value, "form": form, "filed": end, "accn": f"acc-{end}", "fy": fy}
+        if start:
+            e["start"] = start
+        units = out["facts"]["us-gaap"].setdefault(concept, {"units": {"USD": []}})["units"]
+        units["USD"].append(e)
+    return out
+
+
+TARGET_LIKE = companyfacts([
+    ("Revenues", "2023-01-29", "2024-02-03", 107.4e9, "10-K", 2023),
+    ("Revenues", "2024-02-04", "2025-02-01", 106.6e9, "10-K", 2024),
+    ("Revenues", "2025-02-02", "2026-01-31", 104.8e9, "10-K", 2025),
+    ("Revenues", "2026-08-03", "2026-11-01", 25.0e9, "10-Q", 2026),  # a quarter after the last 10-K
+    ("Assets", None, "2026-01-31", 57.0e9, "10-K", 2025),
+])  # fmt: skip
+
+
+def test_fiscal_labels_are_the_companys_own() -> None:
+    rows = facts.rows_for("TGT", "Target", "0000027419", TARGET_LIKE)
+    by_end = {(r["concept"], str(r["period_end"])): r["fiscal_year"] for r in rows}
+    assert by_end[("Revenues", "2025-02-01")] == 2024  # named by the year it starts in
+    assert by_end[("Assets", "2026-01-31")] == 2025  # a balance at the year end
+    assert by_end[("Revenues", "2026-11-01")] == 2026  # a quarter of the year not yet reported
+
+
+def test_a_year_ending_january_first_is_labelled_with_the_december_before() -> None:
+    jnj = companyfacts([("Revenues", "2022-01-03", "2023-01-01", 95e9, "10-K", 2022),
+                        ("Revenues", "2023-01-02", "2023-12-31", 85e9, "10-K", 2023)])  # fmt: skip
+    rows = facts.rows_for("JNJ", "Johnson & Johnson", "0000200406", jnj)
+    assert sorted(r["fiscal_year"] for r in rows) == [2022, 2023]
+
+
+@pytest.mark.parametrize("query", [
+    "DROP TABLE facts", "SELECT 1; DROP TABLE facts", "COPY facts TO 'x.csv'",
+    "SELECT * FROM read_csv('secrets.csv')", "ATTACH 'other.db'", "INSTALL httpfs",
+])  # fmt: skip
+def test_only_one_read_only_select_is_accepted(query: str) -> None:
+    with pytest.raises(ValueError):
+        facts.check_sql(query)
+
+
+def test_words_inside_string_literals_are_not_mistaken_for_statements() -> None:
+    sql = "SELECT * FROM facts WHERE concept = 'PaymentsForRepurchaseOfCommonStock' -- update"
+    assert facts.check_sql("SELECT company FROM facts WHERE company = 'Insert Corp'")
+    assert facts.check_sql(sql.split(" --")[0])
+
+
+@pytest.fixture
+def store(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    monkeypatch.setattr(edgar, "company", lambda t: edgar.CompanyId(t, "0000027419", "Target"))
+    monkeypatch.setattr(facts, "snapshot", lambda cik: TARGET_LIKE)
+    path = tmp_path / "facts.duckdb"
+    facts.load(["TGT"], path)
+    return path
+
+
+def test_queries_return_rows_with_dates_and_citations(store: Path) -> None:
+    out = facts.sql(
+        "SELECT fiscal_year, value, accession FROM facts WHERE form = '10-K' "
+        "AND concept = 'Revenues' ORDER BY fiscal_year", store,
+    )  # fmt: skip
+    assert out["columns"] == ["fiscal_year", "value", "accession"]
+    assert out["rows"][1] == [2024, 106.6e9, "acc-2025-02-01"] and not out["truncated"]
+    concepts = facts.sql(
+        "SELECT concept FROM metrics WHERE metric = 'revenue' ORDER BY priority", store
+    )
+    assert concepts["rows"][0] == ["Revenues"]
+
+
+def test_results_stop_at_the_row_limit(store: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(facts, "MAX_ROWS", 2)
+    out = facts.sql("SELECT * FROM facts", store)
+    assert len(out["rows"]) == 2 and out["truncated"]
+
+
+def test_loading_a_company_again_replaces_its_rows(store: Path) -> None:
+    facts.load(["TGT"], store)
+    assert facts.sql("SELECT count(*) FROM facts", store)["rows"] == [[5]]
