@@ -147,13 +147,18 @@ def quarterly(
     return None
 
 
-def fiscal_quarter(company: Company, quarter_end: date) -> tuple[int, int]:
+def fiscal_quarter(company: Company, quarter_end: date) -> tuple[int, int] | None:
     """(fiscal-year label, quarter number) for a quarter, by the company's own naming."""
-    reports = annual_reports(company)
-    before = [a for a in reports if a.period_end < quarter_end]
-    last = before[-1]
-    quarter = round((quarter_end - last.period_end).days / 91.3)
-    return last.label + 1, quarter
+    before = [a for a in annual_reports(company) if a.period_end < quarter_end]
+    if not before:
+        return None
+    return quarter_after(before[-1].period_end, before[-1].label, quarter_end)
+
+
+def quarter_after(year_end: date, year_label: int, quarter_end: date) -> tuple[int, int]:
+    """The quarter ending `quarter_end` in the fiscal year after the one labelled
+    `year_label`, counted in quarters of about 13 weeks from that year's end."""
+    return year_label + 1, round((quarter_end - year_end).days / 91.3)
 
 
 def build(company: Company, r: Release, metric: str) -> AnalystQuestion | None:
@@ -164,9 +169,10 @@ def build(company: Company, r: Release, metric: str) -> AnalystQuestion | None:
     found = pages_with(f, pages(r))
     if not found:
         return None  # the release doesn't print the 10-Q's value: they don't agree
-    label, quarter = fiscal_quarter(company, r.quarter_end)
-    if quarter not in ORDINAL:
+    named = fiscal_quarter(company, r.quarter_end)
+    if named is None or named[1] not in ORDINAL:
         return None
+    label, quarter = named
     period = f"the {ORDINAL[quarter]} quarter of fiscal {label}"
     possessive = company.name if company.name.endswith("'s") else f"{company.name}'s"
     q = (f"According to {possessive} earnings release for {period}, what was its "

@@ -874,15 +874,16 @@ Every disagreement with SEC's label is listed in `evals/results/analyst/filings_
 | Type | Gold | Built by |
 |---|---|---|
 | single, trend, ratio, peer, screen | XBRL values as reported in a named 10-K, matched by accession; kept only if every input is printed in that 10-K's text | `analyst_questions.py`, no model |
-| narrative | Quotes from MD&A, checked mechanically and reviewed by a third model, as in D-024 | later in this step |
-| earnings release | A figure from an 8-K Exhibit 99.1, matched to the same quarter's XBRL in the later 10-Q; dropped if they differ | later in this step |
-| change detection | The difference between two years' Item 1A risk-factor headings, computed mechanically | later in this step |
-| unanswerable, false premise | Mechanical absence checks: for example a line the company doesn't report, such as Pfizer's operating income | later in this step |
+| unanswerable, false premise | Mechanical absence checks (a line the company doesn't report, such as Pfizer's operating income), or an XBRL change in the other direction | `analyst_questions.py`, no model |
+| earnings release | A figure from an 8-K Exhibit 99.1, matched to the same quarter's XBRL in the later 10-Q; dropped if they differ | `analyst_releases.py`, no model |
+| narrative | An MD&A driver sentence, filtered mechanically and reviewed by a third model, as in D-024 | `analyst_narrative.py`, model review only |
+| change detection | The difference between two years' Item 1A risk-factor headings | **cut**: see below |
 
 **Numeric gold rules.**
 - A single figure or ratio comes from that year's own 10-K.
 - A trend or screen takes both years from the later 10-K, as the company itself compares them.
-- Peer and screen questions leave out comparisons too close to call: a gap under 0.5 points between the top two peers, or a change under 0.3 points in a screen.
+- Peer and screen questions leave out comparisons too close to call. For peers, that is a gap under 0.5 points between the top two on a percentage, or under 2% of the leader's value on an amount. In a screen, a change under 0.3 points is left out of the list, and a screen needs at least 8 companies left, with at least one that fell and one that didn't.
+- A percentage of a base of zero or less isn't computed. Boeing's FY2024 operating cash flow was negative, which would make its capex "−18.5% of operating cash flow". A percentage change from a base of zero or less isn't computed either: a loss growing from $2.2B to $11.8B is "+436%" by the formula.
 - Questions are drawn with a fixed seed per type, so the selection never changes.
 - Tolerances follow judge-v2: money within 1%, percentages within 0.1 points (0.2 for a percentage change), per-share amounts within one cent.
 
@@ -921,6 +922,12 @@ A spot check of the gold against the printed lines covered Target's start-year l
 - **Review.** The review model (`gemini-4-hydrogen`) checked 33 candidates with the D-024 rules, and 30 passed ([`narrative_review.json`](../evals/results/analyst/narrative_review.json)). The 3 failures were a fragment of a note reference, a comparison year the question didn't name, and the ambiguous Cisco case. At most two are kept per company. They come from 18 companies, because the others' MD&A doesn't use the fixed form.
 
 **Change detection is cut** (ROADMAP priority 2). Extracting risk-factor headings from the 10-K HTML worked for four of five companies tried, and found no section for Microsoft. The gold is the problem. Companies reword headings between years: Apple shortened "…depend significantly on global and regional economic conditions and adverse economic conditions can materially adversely affect…" to end at "conditions". A mechanical difference calls the shortened heading new, and deciding when two headings are the same risk is a judgment the gold rules avoid (D-024). The type can return with the `read_section` tool (ROADMAP step 3), scored by a rubric instead of exact gold.
+
+**One rebuild before any agent code, after the pre-push review.**
+- **What the review found.** It caught that the Boeing ratio above had entered one peer question and two screens, and that trends didn't check the base's sign. No committed trend hit the second problem.
+- **What changed.** With both guards in place, the rebuild changed exactly three questions: the Boeing peer question was replaced, and the two capex-to-cash-flow screens were rebuilt without Boeing. No other gold changed, and the release and narrative files came out byte-identical.
+- **The re-freeze.** The split was frozen again, with the same counts, before any agent code ran.
+- **Tests.** The review also asked for tests of every rule above, and of the narrative filters and release naming. They are in `tests/test_analyst_set.py`.
 
 **The split is frozen** ([`analyst_split.json`](../evals/datasets/analyst_split.json), [`analyst_set.py`](../src/filing_analyst/datasets/analyst_set.py)). 296 questions: **100 dev and 196 test**.
 - It is stratified by type and hashed on question text, so renumbering a type can't move a question.

@@ -223,14 +223,21 @@ def single(b: Build, ticker: str, metric: str, year: int) -> AnalystQuestion | N
     return AnalystQuestion("", "single", q, answer, value, unit, tol, [ticker], [year], [i], detail)
 
 
+def pct_change(before: float, after: float) -> float | None:
+    """Percentage change, or None from a base of zero or less: a loss of $2.2B growing to
+    $11.8B is "+436%" by the formula, though it got worse."""
+    if before <= 0:
+        return None
+    return (after / before - 1) * 100
+
+
 def trend(b: Build, ticker: str, metric: str, y0: int, y1: int) -> AnalystQuestion | None:
     source = report_for(b.by_ticker[ticker], y1)
     if source is None:
         return None
     a, c = b.value(ticker, metric, y0, source), b.value(ticker, metric, y1, source)
-    if a is None or c is None or a.value == 0:
+    if a is None or c is None or (change := pct_change(a.value, c.value)) is None:
         return None
-    change = (c.value / a.value - 1) * 100
     q = (f"By what percentage did {owner(b, ticker)} {METRICS[metric].label} change from "
          f"fiscal {y0} to fiscal {y1}? Round to one decimal place.")  # fmt: skip
     detail = f"{c.value:,.0f} / {a.value:,.0f} - 1, both as reported in {c.doc_name}"
@@ -248,7 +255,9 @@ def ratio_inputs(
 
 
 def ratio_value(ratio: str, inputs: list[Input]) -> float | None:
-    if RATIOS[ratio].unit == "percent" and inputs[1].value == 0:
+    if RATIOS[ratio].unit == "percent" and inputs[1].value <= 0:
+        # A share of a negative base has no meaning: Boeing's FY2024 operating cash flow
+        # was negative, which would make its capex "-18.5% of operating cash flow".
         return None
     # Payments are tagged as positive outflows, so free cash flow is OCF minus capex.
     return RATIOS[ratio].combine(inputs[0].value, inputs[1].value)
@@ -275,6 +284,28 @@ def ratio_q(b: Build, ticker: str, ratio: str, year: int) -> AnalystQuestion | N
     )
 
 
+def too_close(first: float, second: float, unit: str) -> bool:
+    """A peer ranking too close to call: under 0.5 points for a percentage, under 2% of
+    the leader's value for an amount."""
+    gap = abs(first - second)
+    return gap < 0.5 if unit == "percent" else gap < 0.02 * abs(first)
+
+
+MIN_CHANGE = 0.3  # points: a smaller change in a screen is too close to call
+MIN_SCREENED = 8  # companies left in a screen's list
+
+
+def screen_outcome(changes: dict[str, tuple[float, float]]) -> tuple[list[str], list[str]] | None:
+    """Which companies a screen lists and which of them fell. A company whose change is under
+    MIN_CHANGE is left out of the list; the screen needs MIN_SCREENED companies, and at
+    least one that fell and one that didn't."""
+    kept = [t for t, (v0, v1) in changes.items() if abs(v1 - v0) >= MIN_CHANGE]
+    fell = [t for t in kept if changes[t][1] < changes[t][0]]
+    if len(kept) < MIN_SCREENED or not fell or len(fell) == len(kept):
+        return None
+    return kept, fell
+
+
 def peer(
     b: Build, group: list[str], ratio: str, year: int, highest: bool
 ) -> AnalystQuestion | None:
@@ -288,10 +319,7 @@ def peer(
         scored.append((v, t))
         inputs += found
     scored.sort(reverse=highest)
-    gap = abs(scored[0][0] - scored[1][0])
-    if (RATIOS[ratio].unit == "percent" and gap < 0.5) or (
-        RATIOS[ratio].unit == "USD" and gap < 0.02 * abs(scored[0][0])
-    ):
+    if too_close(scored[0][0], scored[1][0], RATIOS[ratio].unit):
         b.dropped.append(f"peer:{'/'.join(group)}:{ratio}:FY{year}: too close")
         return None
     names = [name(b, t) for t in group]
@@ -308,7 +336,8 @@ def peer(
 
 
 def screen(b: Build, tickers: list[str], ratio: str, y0: int, y1: int) -> AnalystQuestion | None:
-    kept, fell, inputs, lines = [], [], [], []
+    changes: dict[str, tuple[float, float]] = {}
+    used: dict[str, list[Input]] = {}
     for t in tickers:
         source = report_for(b.by_ticker[t], y1)
         if source is None:
@@ -318,16 +347,17 @@ def screen(b: Build, tickers: list[str], ratio: str, y0: int, y1: int) -> Analys
         if before is None or after is None:
             continue
         v0, v1 = ratio_value(ratio, before), ratio_value(ratio, after)
-        if v0 is None or v1 is None or abs(v1 - v0) < 0.3:
-            continue  # too close to call either way: left out of the list
-        kept.append(t)
-        inputs += before + after
-        lines.append(f"{name(b, t)} {v0:.1f} -> {v1:.1f}")
-        if v1 < v0:
-            fell.append(name(b, t))
-    if len(kept) < 8 or not fell or len(fell) == len(kept):
-        b.dropped.append(f"screen:{ratio}:FY{y0}-{y1}: {len(kept)} usable companies")
+        if v0 is None or v1 is None:
+            continue
+        changes[t], used[t] = (v0, v1), before + after
+    outcome = screen_outcome(changes)
+    if outcome is None:
+        b.dropped.append(f"screen:{ratio}:FY{y0}-{y1}: {len(changes)} companies with the ratio")
         return None
+    kept, fallers = outcome
+    fell = [name(b, t) for t in fallers]
+    inputs = [i for t in kept for i in used[t]]
+    lines = [f"{name(b, t)} {changes[t][0]:.1f} -> {changes[t][1]:.1f}" for t in kept]
     listed = ", ".join(name(b, t) for t in kept)
     q = (f"Of the following companies, which had a lower {RATIOS[ratio].label} in their fiscal "
          f"{y1} than in their fiscal {y0}: {listed}? List every one that did.")  # fmt: skip

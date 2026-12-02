@@ -86,34 +86,41 @@ def clean_subject(subject: str) -> str:
     return subject
 
 
+def driver(sentence: str, fiscal_year: int) -> dict[str, str] | None:
+    """The line a driver sentence explains, its direction and the quote, or None if the
+    sentence fails a filter."""
+    if not 60 <= len(sentence) <= 450:
+        return None
+    m = SENTENCE.match(sentence)
+    if m is None or len(DIRECTIONS.findall(sentence)) != 1:
+        return None  # no driver sentence, or one that moves two ways
+    if {int(y) for y in YEAR.findall(sentence)} - {fiscal_year, fiscal_year - 1}:
+        return None  # about another pair of years than the filing's own
+    subject = clean_subject(m["subject"])
+    if len(subject.split()) > 8:
+        return None
+    # A heading glued on isn't part of the sentence: the quote then starts where the cleaned
+    # subject does, which is always a suffix of the matched one. Otherwise the whole
+    # sentence is the quote, an opening "In 2025," included.
+    quote = sentence if subject == m["subject"] else sentence[m.end("subject") - len(subject) :]
+    direction = "increased" if m["dir"].lower() in UP else "decreased"
+    return {"subject": subject, "direction": direction, "sentence": quote}
+
+
+def unique_lines(found: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One answer per question: drop a line explained more than once, in either direction."""
+    keys = [str(f["subject"]).lower() for f in found]
+    return [f for f, k in zip(found, keys, strict=True) if keys.count(k) == 1]
+
+
 def extract(report: AnnualReport) -> list[dict[str, Any]]:
     """Driver sentences in a 10-K, each with the line it explains and its direction."""
     found: list[dict[str, Any]] = []
     for page in pages(report):
-        flat = " ".join(page.text.split())
-        for sentence in SPLIT.split(flat):
-            if not 60 <= len(sentence) <= 450:
-                continue
-            m = SENTENCE.match(sentence)
-            if m is None or len(DIRECTIONS.findall(sentence)) != 1:
-                continue  # no driver sentence, or one that moves two ways
-            years = {int(y) for y in YEAR.findall(sentence)}
-            if years - {report.label, report.label - 1}:
-                continue  # about another pair of years than the filing's own
-            subject = clean_subject(m["subject"])
-            if subject != m["subject"]:
-                # The heading isn't part of the sentence: start the quote after it.
-                sentence = sentence[sentence.rfind(subject) :]
-            if len(subject.split()) > 8:
-                continue
-            found.append({
-                "doc_name": report.doc_name, "page": page.index, "subject": subject,
-                "direction": "increased" if m["dir"].lower() in UP else "decreased",
-                "sentence": sentence,
-            })  # fmt: skip
-    # One answer per question: drop a line explained more than once, in either direction.
-    keys = [str(f["subject"]).lower() for f in found]
-    return [f for f, k in zip(found, keys, strict=True) if keys.count(k) == 1]
+        for sentence in SPLIT.split(" ".join(page.text.split())):
+            if (d := driver(sentence, report.label)) is not None:
+                found.append({"doc_name": report.doc_name, "page": page.index, **d})
+    return unique_lines(found)
 
 
 def candidates() -> list[tuple[AnnualReport, dict[str, Any]]]:

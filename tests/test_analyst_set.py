@@ -85,3 +85,114 @@ def test_the_committed_set_matches_its_frozen_split() -> None:
     from filing_analyst.datasets.analyst_set import check
 
     assert check() == []
+
+
+# ── Numeric gold rules ──────────────────────────────────────────────────────
+
+
+def test_percentage_change_needs_a_positive_base() -> None:
+    from filing_analyst.datasets.analyst_questions import pct_change
+
+    assert pct_change(100.0, 110.0) == pytest.approx(10.0)
+    assert pct_change(-2.2e9, -11.8e9) is None  # a deeper loss isn't "+436%"
+    assert pct_change(0.0, 5.0) is None
+
+
+def test_a_share_of_a_negative_base_is_not_computed() -> None:
+    from filing_analyst.datasets.analyst_questions import Input, ratio_value
+
+    def inp(v: float) -> Input:
+        return Input("BA", "m", "C", 2024, "2024-12-31", v, "d", "a")
+
+    assert ratio_value("capex_to_ocf", [inp(2.2e9), inp(-12.08e9)]) is None  # Boeing FY2024
+    assert ratio_value("operating_margin", [inp(-10e9), inp(66.5e9)]) == pytest.approx(-15.04, 0.01)
+    assert ratio_value("free_cash_flow", [inp(-12.08e9), inp(2.2e9)]) == pytest.approx(-14.28e9)
+
+
+def test_peer_rankings_too_close_to_call_are_dropped() -> None:
+    from filing_analyst.datasets.analyst_questions import too_close
+
+    assert too_close(24.6, 24.2, "percent") and not too_close(24.6, 24.0, "percent")
+    assert too_close(100e9, 98.5e9, "USD") and not too_close(100e9, 97e9, "USD")
+
+
+def test_screens_leave_out_small_changes_and_need_a_mix() -> None:
+    from filing_analyst.datasets.analyst_questions import screen_outcome
+
+    changes = {f"T{i}": (10.0, 11.0) for i in range(7)} | {"F": (10.0, 9.0), "S": (10.0, 10.2)}
+    kept, fell = screen_outcome(changes) or ([], [])
+    assert "S" not in kept and fell == ["F"] and len(kept) == 8
+    assert screen_outcome({f"T{i}": (10.0, 11.0) for i in range(9)}) is None  # nothing fell
+    assert screen_outcome(dict(list(changes.items())[:6])) is None  # too few companies
+
+
+# ── Narrative filters ───────────────────────────────────────────────────────
+
+
+def test_a_heading_glued_onto_a_driver_sentence_is_removed() -> None:
+    from filing_analyst.datasets.analyst_narrative import driver
+
+    d = driver("Europe Europe net sales increased during 2026 compared to 2025 primarily due to "
+               "higher net sales of iPhone and Services.", 2026)  # fmt: skip
+    assert d is not None and d["subject"] == "Europe net sales"
+    assert d["sentence"].startswith("Europe net sales increased")
+    # The quote starts where the line does, even when the line's name comes up again later.
+    d = driver("Services Services revenue increased 9% primarily due to higher Services revenue "
+               "from advertising and the App Store.", 2026)  # fmt: skip
+    assert d is not None and d["sentence"].startswith("Services revenue increased 9%")
+    assert d["sentence"].endswith("App Store.")
+
+
+def test_driver_sentences_about_two_directions_or_other_years_are_rejected() -> None:
+    from filing_analyst.datasets.analyst_narrative import driver
+
+    both = ("Operating income decreased 13 basis points for fiscal 2026 and increased 15 basis "
+            "points for fiscal 2025, primarily due to the factors described above.")  # fmt: skip
+    assert driver(both, 2026) is None
+    older = ("Cost of sales as a percentage of revenues increased in 2024 compared to 2023 "
+             "primarily due to charges on fixed-price contracts.")  # fmt: skip
+    assert driver(older, 2025) is None and driver(older, 2024) is not None
+
+
+def test_a_line_explained_twice_is_dropped_in_either_direction() -> None:
+    from filing_analyst.datasets.analyst_narrative import unique_lines
+
+    found = [{"subject": "Total gross margin", "direction": "increased"},
+             {"subject": "total gross margin", "direction": "decreased"},
+             {"subject": "Product gross margin", "direction": "increased"}]  # fmt: skip
+    assert [f["subject"] for f in unique_lines(found)] == ["Product gross margin"]
+
+
+# ── Earnings releases ───────────────────────────────────────────────────────
+
+
+def test_release_exhibits_are_found_by_type_not_file_name() -> None:
+    from filing_analyst.datasets.analyst_releases import exhibit_documents
+
+    def row(doc: str, kind: str) -> str:
+        return f'<td><a href="/Archives/x/{doc}">{doc}</a></td>\n<td scope="row">{kind}</td>'
+
+    page = "\n".join([row("wmt-8k.htm", "8-K"), row("earningsreleasefy27q3.htm", "EX-99.1"),
+                      row("deck.htm", "EX-99.2")])  # fmt: skip
+    assert exhibit_documents(page, "EX-99.1") == ["earningsreleasefy27q3.htm"]
+    assert exhibit_documents(row("a.htm", "EX-99"), "EX-99.1") == ["a.htm"]  # Target, Pfizer
+    assert exhibit_documents(row("b.htm", "EX-99.01"), "EX-99.1") == ["b.htm"]
+
+
+def test_quarters_are_named_by_the_companys_fiscal_year() -> None:
+    from filing_analyst.datasets.analyst_releases import quarter_after
+
+    # Microsoft: fiscal 2026 ended June 30, 2026, so September is Q1 of fiscal 2027.
+    assert quarter_after(date(2026, 6, 30), 2026, date(2026, 9, 30)) == (2027, 1)
+    # Target names years by their start: fiscal 2025 ended January 31, 2026.
+    assert quarter_after(date(2026, 1, 31), 2025, date(2026, 10, 31)) == (2026, 3)
+    # Costco: 12-week third quarter ending in May, after a year ending August 31.
+    assert quarter_after(date(2025, 8, 31), 2025, date(2026, 5, 10)) == (2026, 3)
+
+
+def test_a_sentences_own_opening_stays_in_the_quote() -> None:
+    from filing_analyst.datasets.analyst_narrative import driver
+
+    d = driver("In 2025, consolidated selling, general and administrative expense increased 6% "
+               "primarily due to higher technology and incentive costs.", 2025)  # fmt: skip
+    assert d is not None and d["sentence"].startswith("In 2025, consolidated")
