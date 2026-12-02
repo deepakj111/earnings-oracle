@@ -94,3 +94,26 @@ def test_results_stop_at_the_row_limit(store: Path, monkeypatch: pytest.MonkeyPa
 def test_loading_a_company_again_replaces_its_rows(store: Path) -> None:
     facts.load(["TGT"], store)
     assert facts.sql("SELECT count(*) FROM facts", store)["rows"] == [[5]]
+
+
+@pytest.mark.parametrize("query", [
+    "SELECT * FROM 'x.csv'", "SELECT * FROM 'data/private/notes.csv'",
+    "SELECT * FROM parquet_scan('x.parquet')", "SELECT * FROM sniff_csv('x.csv')",
+])  # fmt: skip
+def test_the_engine_refuses_file_reads_the_regex_lets_through(
+    store: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, query: str
+) -> None:
+    import duckdb
+
+    # Real files in the working directory, so a refusal can only come from the setting.
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "x.csv").write_text("secret\n1\n")
+    (tmp_path / "data" / "private").mkdir(parents=True)
+    (tmp_path / "data" / "private" / "notes.csv").write_text("note\n1\n")
+    duckdb.connect().execute("COPY (SELECT 1 AS a) TO 'x.parquet' (FORMAT parquet)")
+    facts.check_sql(query)  # the regex lets it through ...
+    control = duckdb.connect(str(store), read_only=True)  # ... a plain connection reads the file
+    assert control.execute(query).fetchall()
+    control.close()
+    with pytest.raises(ValueError, match="file system operations are disabled"):
+        facts.sql(query, store)

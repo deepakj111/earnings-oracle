@@ -11,7 +11,8 @@ the fiscal year the period falls in, computed as in the analyst set (D-032): Tar
 fiscal 2024 ended February 1, 2025. The model never has to work that out.
 
 A query must be a single SELECT (or WITH ... SELECT). It runs on a read-only
-connection, returns at most 200 rows and is stopped after 10 seconds.
+connection with external access turned off, so it can't read files or the network;
+it returns at most 200 rows and is stopped after 10 seconds.
 
 Company facts are read from the saved snapshot under data/sec/companyfacts when
 there is one, so an evaluation sees the same data its gold was built from;
@@ -213,7 +214,11 @@ def check_sql(sql: str) -> str:
 def sql(query: str, path: Path | None = None) -> dict[str, Any]:
     """Run one read-only query: column names, up to MAX_ROWS rows, and whether it was cut."""
     text = check_sql(query)
-    con = duckdb.connect(str(path or store_path()), read_only=True)
+    # The engine enforces what the regex only screens: with external access off, no
+    # query can read a file (SELECT * FROM '.env', parquet_scan(...)) or the network.
+    con = duckdb.connect(
+        str(path or store_path()), read_only=True, config={"enable_external_access": False}
+    )
     timer = threading.Timer(TIMEOUT_S, con.interrupt)
     timer.start()
     try:
@@ -222,6 +227,8 @@ def sql(query: str, path: Path | None = None) -> dict[str, Any]:
         rows = cursor.fetchmany(MAX_ROWS + 1)
     except duckdb.InterruptException as e:
         raise TimeoutError(f"query stopped after {TIMEOUT_S:.0f} s") from e
+    except duckdb.Error as e:
+        raise ValueError(f"query failed: {e}") from e
     finally:
         timer.cancel()
         con.close()

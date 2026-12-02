@@ -143,7 +143,8 @@ def read_section(
     nxt = offset + max_words
     return {
         "filing": filing.doc_name, "accession": filing.accession, "item": item, "found": True,
-        "title": s.title, "pages": s.pages, "words": len(words), "offset": offset,
+        # Pages are cited 1-based, as everywhere else (retrieve/index.py, generate/answer.py).
+        "title": s.title, "pages": [p + 1 for p in s.pages], "words": len(words), "offset": offset,
         "text": " ".join(part), "next_offset": nxt if nxt < len(words) else None,
     }  # fmt: skip
 
