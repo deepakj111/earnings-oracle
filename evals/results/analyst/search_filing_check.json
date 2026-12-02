@@ -1,0 +1,25 @@
+{
+  "v2_summary": "evals/results/retrieval/fb_dev_chunking/w256/summary.json",
+  "questions": 51,
+  "filings": 41,
+  "identical_to_v2": true,
+  "differences": [],
+  "tool_returns_top_of_ranking": true,
+  "headline": {
+    "hit@1": 0.5686,
+    "hit@5": 0.9216,
+    "hit@10": 0.9412,
+    "mrr@20": 0.7267,
+    "hit@2000w": 0.9216
+  },
+  "git": {
+    "commit": "a74ef07e58a12371c840c4ec34d371cf37f3929f",
+    "uncommitted": [
+      "src/filing_analyst/evals/search_filing_check.py",
+      "src/filing_analyst/ingest/chunk.py",
+      "src/filing_analyst/ingest/html.py",
+      "src/filing_analyst/ingest/pdf.py",
+      "src/filing_analyst/tools/search.py"
+    ]
+  }
+}

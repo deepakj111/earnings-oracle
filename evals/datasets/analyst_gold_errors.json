@@ -1,0 +1,8 @@
+{
+  "note": "Gold errors found after the split was frozen (D-034). The set itself is not edited: results report raw accuracy and accuracy without these questions.",
+  "errors": {
+    "analyst_ratio_034": "JNJ tags total R&D as ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost. The concept used, ResearchAndDevelopmentExpense, holds only acquired in-process R&D ($483M of $85,159M revenue, 0.6%); R&D is about 17.7% of revenue.",
+    "analyst_screen_007": "Same defect: JNJ's R&D inputs ($483M in fiscal 2023, $1,841M in 2024) are acquired in-process R&D, so whether JNJ belongs in the list is computed from the wrong series.",
+    "analyst_screen_008": "Same defect: JNJ's R&D inputs ($1,841M in fiscal 2024, $109M in 2025) are acquired in-process R&D, and the gold lists JNJ."
+  }
+}

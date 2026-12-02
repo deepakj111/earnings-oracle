@@ -13,6 +13,8 @@ from dataclasses import dataclass
 
 from filing_analyst.ingest.pdf import Page
 
+CHUNKER_VERSION = 1  # bump when chunking changes where chunks split; it keys cached indexes (D-034)
+
 
 @dataclass(frozen=True)
 class Chunk:

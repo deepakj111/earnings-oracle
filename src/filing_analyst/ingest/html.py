@@ -25,6 +25,8 @@ from pathlib import Path
 
 from filing_analyst.ingest.pdf import Page, load_or_parse, normalize
 
+PARSER_VERSION = 1  # bump when parsing changes what a page holds; it keys cached indexes (D-034)
+
 BLOCK = {
     "address", "blockquote", "br", "dd", "div", "dl", "dt", "h1", "h2", "h3", "h4", "h5",
     "h6", "li", "ol", "p", "pre", "section", "table", "tr", "ul",

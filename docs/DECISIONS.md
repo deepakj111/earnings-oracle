@@ -979,7 +979,7 @@ A spot check of the gold against the printed lines covered Target's start-year l
 - `search_filing`, given the right filing, must reproduce v2's FinanceBench dev retrieval numbers for a known filing;
 - the v2 single-shot pipeline and closed-book run on the analyst dev split, as the baseline the agent must beat.
 
-**Built (2026-12-02), part one: the tools that need no model** (`src/filing_analyst/tools/`). `search_filing`, the filing-search regression check and the v2 baseline on the analyst dev split follow as part two.
+**Built (2026-12-02), part one: the tools that need no model** (`src/filing_analyst/tools/`). Part two is D-034.
 - **EDGAR client** (`edgar.py`): the full-text search, filing lists, filing indexes by document type, documents and company facts, behind one throttled, retried, disk-cached `get`. A live full-text search for "tariff refund" in 2026 10-Ks returned 38 filings.
 - **`xbrl_facts`** (`facts.py`): DuckDB with a `facts` table and a `metrics` concept map. The analyst set's 33 companies load 1,005,313 rows in 18 seconds, from the same company-facts snapshot their gold came from. A check through SQL gives Target's fiscal 2025 operating cash flow as $6,562M (the analyst-set gold), Salesforce a fiscal 2026, and Johnson & Johnson's year ended January 1, 2023 the label 2022.
   - **The guard.** A regex screens for one SELECT, refusing writes, `ATTACH`, `COPY`, `INSTALL` and functions such as `read_csv`. The engine enforces the rest: the connection is read-only with DuckDB's external access turned off.
@@ -997,3 +997,38 @@ A spot check of the gold against the printed lines covered Target's start-year l
 - **`calculator`** (`calc.py`): numbers, named inputs, + − × ÷ and powers, parsed and checked before any arithmetic. Calls, attributes, unknown names, division by zero, huge exponents and complex results are refused.
 
 41 new tests cover them, with no network or model, including the resolver's choice of 10-K, its Exhibit 13 and page numbering across both documents.
+
+## D-034 `search_filing`, its regression check, and the v2 baseline on analyst dev
+
+**Context.** ROADMAP step 3, part two: the last tool, a check that it loses nothing against v2, and the number the agent has to beat.
+
+**Built (2026-12-02).**
+- **`search_filing(ticker, fiscal_year, query)`** (`tools/search.py`) returns the best passages of one 10-K, with 1-based pages and a word budget (8 passages and 3,000 words by default). It uses the final v2 settings: 256-word chunks with a filing header, dense search over the top 50, abbreviation expansion on the query (D-011, D-018, D-026).
+  - **Indexes are built on first use,** one per filing. The directory name holds the index settings, the parser version, the chunker version and a hash of the page text. A change to any of them builds a new index instead of reusing a stale one; the parser and chunker versions are new constants in `ingest/`. That fixes the stale-index limit recorded in D-030.
+  - **Writes are atomic.** An index is saved under a temporary name and renamed. A failed build leaves no index to load, and a build that loses a race to another one keeps the winner. Six tests cover this, with no network.
+  - **Narrower than D-033's table.** It takes a ticker and a fiscal year and searches 10-Ks only. Other forms and quarterly filings wait until the agent needs them. Earnings releases can be searched through `search_document`.
+- **Regression check** (`evals/search_filing_check.py`, [`search_filing_check.json`](../evals/results/analyst/search_filing_check.json)). Given the right filing, `search_filing` reproduces v2's single-document dev retrieval (`fb_dev_chunking`, 256 words, dense): all 51 questions in 41 filings, every metric identical to the committed summary, including the evidence-level ones (hit@1 0.5686, hit@5 0.9216, hit@10 0.9412, MRR@20 0.7267, hit@2,000 words 0.9216). It runs from the embedding cache only, so it cost nothing. Dense scores are per chunk, so a per-filing index and a filtered shared index must rank the same chunks, and they do.
+- **An `analyst` corpus** (`datasets/analyst_corpus.py`): 111 10-Ks and 33 earnings releases, about 35,000 chunks. The v2 router, unchanged, names the right companies for all 296 questions. The answer runner takes `dataset = "analyst"` and scores every question with a numeric gold against it as well as with the judge.
+
+**The baseline** ([`analyst_dev_baseline`](../evals/results/answers/analyst_dev_baseline/), config `analyst_dev_baseline.toml`, 100 dev questions, the v2 pipeline as frozen: routing by company and year, abbreviation expansion, 4,000 words).
+
+| Setting | Correct (95% CI) | Declined | Without the 2 gold errors below | Cost | Median latency |
+|---|---|---|---|---|---|
+| Closed book | 0.29 [0.20, 0.38] | 0.61 | 0.30 | ~$0.85 | 6.9 s |
+| v2 pipeline | **0.94 [0.89, 0.98]** | 0.05 | 0.96 | ~$2.15 | 6.1 s |
+| Oracle (gold pages) | 0.98 [0.95, 1.00] | 0.00 | 1.00 | ~$1.83 | 4.9 s |
+
+**What the baseline says.**
+- **Single-filing questions are already solved.** The v2 pipeline gets every single, trend, release, narrative and false-premise question right, and 21 of 22 ratio questions. The oracle shows the generator isn't the limit either.
+- **The six misses are all in questions that span filings.** Five are declines on peer and screen questions: 4,000 words can't hold three to ten companies' filings, and the model correctly says the excerpts lack a company. Peer was 8 of 10, screen 0 of 3. The sixth is a gold error.
+- **So the agent has little to win on single-filing questions.** Its room is the 13 dev questions that compare companies, plus cost and latency. Step 4's keep rules must therefore report the multi-company questions as their own subset, next to the overall number, and say beforehand how large a win on them counts. The paired interval on 13 questions will be wide. That is a property of the set, and the write-up has to say so.
+- **Closed book declines 61% of the time** rather than guess. Where it answers, it is mostly wrong on figures from a specific filing (trend 0.09, narrative 0.10, release 0.00), and it does best on peer questions (0.80), which a model can guess from general knowledge. Unanswerable questions score 1.0 in every setting, because a decline is the right answer there.
+
+**A gold error found by the baseline.** `analyst_ratio_034` (J&J's R&D as a share of revenue, gold 0.6%) was missed by the v2 pipeline and the oracle alike, both answering 17.7%. J&J tags its total R&D as `ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost`; the concept the builder used holds only acquired in-process R&D, $483M. Two more questions use the same inputs: `analyst_screen_007` on dev and `analyst_screen_008` on test. Both models agreeing against the gold is what exposed it, and the check of R&D questions across the set found no other company with this pattern (Chevron's and ConocoPhillips's tiny ratios are their real, small R&D lines).
+- **Handling.** The set is frozen (D-032), so the three questions are listed with their reasons in [`analyst_gold_errors.json`](../evals/datasets/analyst_gold_errors.json) and not edited. Results report raw accuracy and accuracy without them (`evals/analyst_adjusted.py`, [`analyst_dev_baseline.json`](../evals/results/adjusted/analyst_dev_baseline.json)). The test split's run reports both too.
+- **Why the builder missed it.** Its check that every input is printed in the filing passes for this value, since $483M is printed. It confirms a number exists, not that the concept is the line a reader means. The test split was not looked at for model results; only its gold inputs were read, to find the third question.
+
+**Other facts from the runs.**
+- Oracle had two cut-off or unparseable replies on the largest peer and screen prompts, and 5 questions with no evidence page, which ran with the closed-book prompt (the unanswerable ones, as in D-024).
+- The full run took 135 minutes at `max_concurrency` 2, and about 9 requests were retried after HTTP 504. Building the corpus index took about 28 minutes and about $2 of embedding; it is cached.
+- Judge and numeric scorer agree on 93% of closed-book and v2 answers.

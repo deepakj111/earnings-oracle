@@ -129,6 +129,9 @@ def test_declining_is_correct_only_on_unanswerable_questions() -> None:
     assert not counts_as_correct("edgar-unanswerable", "incorrect")  # invented a number
     assert not counts_as_correct("edgar-false_premise", "declined")
     assert not counts_as_correct("metrics-generated", "declined")
+    assert counts_as_correct("analyst-unanswerable", "declined")  # D-034
+    assert not counts_as_correct("analyst-unanswerable", "incorrect")
+    assert not counts_as_correct("analyst-false_premise", "declined")
 
 
 def test_declined_unanswerable_rows_are_counted_once() -> None:

@@ -1,0 +1,21 @@
+# The v2 pipeline on the analyst dev split (100 questions), before any agent exists
+# (D-034). This is the number the agent has to beat. Settings are the final v2 ones,
+# unchanged: routing by company and year, abbreviation expansion, 4,000 words (D-026,
+# D-030). Closed book shows what the model knows without the filings; the oracle reads
+# the pages the gold was built from and is the ceiling for any retrieval.
+dataset = "analyst"
+split = "dev"
+
+[[run]]
+name = "closed_book"
+context = "none"
+
+[[run]]
+name = "oracle"
+context = "oracle"
+
+[[run]]
+name = "rag_w4000"
+context = "retrieval"
+word_budget = 4000
+expand_abbreviations = true

@@ -18,6 +18,8 @@ from pathlib import Path
 
 import pypdfium2 as pdfium
 
+PARSER_VERSION = 1  # bump when extraction changes what a page holds; it keys cached indexes (D-034)
+
 _TRAILING_SPACE = re.compile(r"[ \t]+\n")
 _MANY_BLANK_LINES = re.compile(r"\n{3,}")
 # PDFium is not thread-safe, and the answer runner builds contexts from a

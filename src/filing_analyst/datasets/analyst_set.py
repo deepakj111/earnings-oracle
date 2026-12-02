@@ -19,7 +19,9 @@ import hashlib
 import json
 from collections import Counter
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
+
+from filing_analyst.datasets.financebench import Evidence, Question
 
 SOURCES = [
     Path("evals/datasets/analyst_numeric.jsonl"),
@@ -94,6 +96,53 @@ def check() -> list[str]:
 def split_of(question_id: str) -> str:
     split: str = json.loads(SPLIT.read_text())["split"][question_id]["split"]
     return split
+
+
+class Gold(NamedTuple):
+    """The numeric gold of a question, as the runner's exact scorer reads it."""
+
+    value: float
+    unit: str
+    tolerance: dict[str, float]
+
+
+NUMERIC_UNITS = ("USD millions", "USD/shares", "percent")
+
+
+def for_split(split: str) -> list[dict[str, Any]]:
+    """The questions of one split, in file order."""
+    assignment = json.loads(SPLIT.read_text())["split"]
+    return [q for q in questions() if assignment[q["id"]]["split"] == split]
+
+
+def numeric_gold(q: dict[str, Any]) -> Gold | None:
+    if q["unit"] not in NUMERIC_UNITS:
+        return None  # a company, a list of companies, text, or "not reported"
+    return Gold(float(q["value"]), q["unit"], q["tolerance"])
+
+
+def as_question(q: dict[str, Any]) -> Question:
+    """The question in the runner's FinanceBench form.
+
+    Evidence is strict: the pages where the gold inputs are printed. A question with
+    no inputs (an unanswerable one) has no evidence page.
+    """
+    docs = list(dict.fromkeys(i["doc_name"] for i in q["inputs"]))
+    seen: dict[tuple[str, int], Evidence] = {}
+    for i in q["inputs"]:
+        for page in i["pages"]:
+            seen.setdefault((i["doc_name"], page), Evidence(i["doc_name"], page, ""))
+    return Question(
+        id=q["id"],
+        company=", ".join(q["tickers"]),
+        doc_name=docs[0] if docs else "",
+        question=q["question"],
+        answer=q["answer"],
+        question_type=f"analyst-{q['type']}",
+        question_reasoning=None,
+        evidence=tuple(seen.values()),
+        justification=q["detail"],
+    )
 
 
 def main() -> None:
