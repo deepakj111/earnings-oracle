@@ -38,6 +38,20 @@ The full FinanceBench ([paper](https://arxiv.org/abs/2311.11944)) has 10,231 que
     - 003 calls two customers "the largest", which the filing doesn't say.
     - 006 gives a date the quote doesn't contain.
 
+### Analyst set (built for the agent, D-031, D-032)
+
+296 questions over 111 10-Ks and 32 earnings releases from 33 companies, fiscal 2023–2026. They are split 100 dev and 196 test before any agent code exists. No question or gold answer is written by hand or by a model:
+
+| Type | How the gold is made |
+|---|---|
+| single, trend, ratio, peer, screen | XBRL values as reported in a named 10-K, kept only if printed in it |
+| earnings release | A figure in the 8-K Exhibit 99.1 that matches the later 10-Q's XBRL |
+| unanswerable | The XBRL concepts are absent and the filing never names the line |
+| false premise | The XBRL change runs the other way by 5% or more |
+| narrative | An MD&A driver sentence, passed by a third-model review |
+
+Fiscal years use each company's own naming: Target's fiscal 2024 ended February 1, 2025. SEC's own label is wrong for Salesforce's latest 10-K, and the set records it. Results come with the agent (ROADMAP steps 3–6).
+
 ## How answers are scored
 
 **Retrieval, with no model involved.** Each question has gold evidence pages, and we measure:

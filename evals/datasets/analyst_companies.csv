@@ -1,0 +1,34 @@
+ticker,name,cik,sector,peer_group,fiscal_year_end
+WMT,Walmart,0000104169,Consumer staples retail,retail,late January
+TGT,Target,0000027419,Consumer staples retail,retail,late January or early February
+COST,Costco,0000909832,Consumer staples retail,retail,late August or early September
+MSFT,Microsoft,0000789019,Software,software,June
+ORCL,Oracle,0001341439,Software,software,May
+CRM,Salesforce,0001108524,Software,software,January
+NVDA,NVIDIA,0001045810,Semiconductors,semiconductors,late January
+AMD,Advanced Micro Devices,0000002488,Semiconductors,semiconductors,late December
+INTC,Intel,0000050863,Semiconductors,semiconductors,late December
+AAPL,Apple,0000320193,Hardware,hardware,late September
+CSCO,Cisco,0000858877,Hardware,hardware,late July
+DELL,Dell Technologies,0001571996,Hardware,hardware,late January or early February
+GOOGL,Alphabet,0001652044,Internet,internet,December
+META,Meta Platforms,0001326801,Internet,internet,December
+NFLX,Netflix,0001065280,Internet,internet,December
+PFE,Pfizer,0000078003,Pharmaceuticals,pharma,December
+JNJ,Johnson & Johnson,0000200406,Pharmaceuticals,pharma,around December 31
+MRK,Merck,0000310158,Pharmaceuticals,pharma,December
+PG,Procter & Gamble,0000080424,Consumer staples,staples,June
+KO,Coca-Cola,0000021344,Consumer staples,staples,December
+PEP,PepsiCo,0000077476,Consumer staples,staples,late December
+BA,Boeing,0000012927,Industrials,industrials,December
+CAT,Caterpillar,0000018230,Industrials,industrials,December
+DE,Deere,0000315189,Industrials,industrials,late October or early November
+CVX,Chevron,0000093410,Energy,energy,December
+COP,ConocoPhillips,0001163165,Energy,energy,December
+EOG,EOG Resources,0000821189,Energy,energy,December
+NKE,Nike,0000320187,Consumer discretionary,discretionary,May
+SBUX,Starbucks,0000829224,Consumer discretionary,discretionary,late September or early October
+MCD,McDonald's,0000063908,Consumer discretionary,discretionary,December
+JPM,JPMorgan Chase,0000019617,Banks,banks,December
+BAC,Bank of America,0000070858,Banks,banks,December
+WFC,Wells Fargo,0000072971,Banks,banks,December

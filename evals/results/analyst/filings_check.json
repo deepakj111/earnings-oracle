@@ -1,0 +1,1123 @@
+{
+  "summary": {
+    "companies": 33,
+    "reports": 111,
+    "downloaded": 111,
+    "labels_differing_from_sec": [
+      "CRM_FY2026_10K"
+    ],
+    "pages": 12623
+  },
+  "reports": [
+    {
+      "doc_name": "WMT_FY2023_10K",
+      "accession": "0000104169-23-000020",
+      "period_end": "2023-01-31",
+      "filed": "2023-03-17",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 87
+    },
+    {
+      "doc_name": "WMT_FY2024_10K",
+      "accession": "0000104169-24-000056",
+      "period_end": "2024-01-31",
+      "filed": "2024-03-15",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 87
+    },
+    {
+      "doc_name": "WMT_FY2025_10K",
+      "accession": "0000104169-25-000021",
+      "period_end": "2025-01-31",
+      "filed": "2025-03-14",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 87
+    },
+    {
+      "doc_name": "WMT_FY2026_10K",
+      "accession": "0000104169-26-000055",
+      "period_end": "2026-01-31",
+      "filed": "2026-03-13",
+      "label": 2026,
+      "sec_fy": 2026,
+      "label_differs_from_sec": false,
+      "pages": 87
+    },
+    {
+      "doc_name": "TGT_FY2023_10K",
+      "accession": "0000027419-24-000032",
+      "period_end": "2024-02-03",
+      "filed": "2024-03-13",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 73
+    },
+    {
+      "doc_name": "TGT_FY2024_10K",
+      "accession": "0000027419-25-000018",
+      "period_end": "2025-02-01",
+      "filed": "2025-03-12",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 76
+    },
+    {
+      "doc_name": "TGT_FY2025_10K",
+      "accession": "0000027419-26-000016",
+      "period_end": "2026-01-31",
+      "filed": "2026-03-11",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 81
+    },
+    {
+      "doc_name": "COST_FY2023_10K",
+      "accession": "0000909832-23-000042",
+      "period_end": "2023-09-03",
+      "filed": "2023-10-11",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 66
+    },
+    {
+      "doc_name": "COST_FY2024_10K",
+      "accession": "0000909832-24-000049",
+      "period_end": "2024-09-01",
+      "filed": "2024-10-09",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 69
+    },
+    {
+      "doc_name": "COST_FY2025_10K",
+      "accession": "0000909832-25-000101",
+      "period_end": "2025-08-31",
+      "filed": "2025-10-08",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 69
+    },
+    {
+      "doc_name": "COST_FY2026_10K",
+      "accession": "0000909832-26-000093",
+      "period_end": "2026-08-30",
+      "filed": "2026-10-07",
+      "label": 2026,
+      "sec_fy": 2026,
+      "label_differs_from_sec": false,
+      "pages": 70
+    },
+    {
+      "doc_name": "MSFT_FY2023_10K",
+      "accession": "0000950170-23-035122",
+      "period_end": "2023-06-30",
+      "filed": "2023-07-27",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 109
+    },
+    {
+      "doc_name": "MSFT_FY2024_10K",
+      "accession": "0000950170-24-087843",
+      "period_end": "2024-06-30",
+      "filed": "2024-07-30",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 111
+    },
+    {
+      "doc_name": "MSFT_FY2025_10K",
+      "accession": "0000950170-25-100235",
+      "period_end": "2025-06-30",
+      "filed": "2025-07-30",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 101
+    },
+    {
+      "doc_name": "MSFT_FY2026_10K",
+      "accession": "0001193125-26-323660",
+      "period_end": "2026-06-30",
+      "filed": "2026-07-29",
+      "label": 2026,
+      "sec_fy": 2026,
+      "label_differs_from_sec": false,
+      "pages": 101
+    },
+    {
+      "doc_name": "ORCL_FY2023_10K",
+      "accession": "0000950170-23-028914",
+      "period_end": "2023-05-31",
+      "filed": "2023-06-20",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 117
+    },
+    {
+      "doc_name": "ORCL_FY2024_10K",
+      "accession": "0000950170-24-075605",
+      "period_end": "2024-05-31",
+      "filed": "2024-06-20",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 116
+    },
+    {
+      "doc_name": "ORCL_FY2025_10K",
+      "accession": "0000950170-25-087926",
+      "period_end": "2025-05-31",
+      "filed": "2025-06-18",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 114
+    },
+    {
+      "doc_name": "ORCL_FY2026_10K",
+      "accession": "0001193125-26-277521",
+      "period_end": "2026-05-31",
+      "filed": "2026-06-22",
+      "label": 2026,
+      "sec_fy": 2026,
+      "label_differs_from_sec": false,
+      "pages": 116
+    },
+    {
+      "doc_name": "CRM_FY2023_10K",
+      "accession": "0001108524-23-000011",
+      "period_end": "2023-01-31",
+      "filed": "2023-03-08",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 102
+    },
+    {
+      "doc_name": "CRM_FY2024_10K",
+      "accession": "0001108524-24-000005",
+      "period_end": "2024-01-31",
+      "filed": "2024-03-06",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 100
+    },
+    {
+      "doc_name": "CRM_FY2025_10K",
+      "accession": "0001108524-25-000006",
+      "period_end": "2025-01-31",
+      "filed": "2025-03-05",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 100
+    },
+    {
+      "doc_name": "CRM_FY2026_10K",
+      "accession": "0001108524-26-000060",
+      "period_end": "2026-01-31",
+      "filed": "2026-03-02",
+      "label": 2026,
+      "sec_fy": 2025,
+      "label_differs_from_sec": true,
+      "pages": 101
+    },
+    {
+      "doc_name": "NVDA_FY2023_10K",
+      "accession": "0001045810-23-000017",
+      "period_end": "2023-01-29",
+      "filed": "2023-02-24",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 92
+    },
+    {
+      "doc_name": "NVDA_FY2024_10K",
+      "accession": "0001045810-24-000029",
+      "period_end": "2024-01-28",
+      "filed": "2024-02-21",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 85
+    },
+    {
+      "doc_name": "NVDA_FY2025_10K",
+      "accession": "0001045810-25-000023",
+      "period_end": "2025-01-26",
+      "filed": "2025-02-26",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 87
+    },
+    {
+      "doc_name": "NVDA_FY2026_10K",
+      "accession": "0001045810-26-000021",
+      "period_end": "2026-01-25",
+      "filed": "2026-02-25",
+      "label": 2026,
+      "sec_fy": 2026,
+      "label_differs_from_sec": false,
+      "pages": 85
+    },
+    {
+      "doc_name": "AMD_FY2023_10K",
+      "accession": "0000002488-24-000012",
+      "period_end": "2023-12-30",
+      "filed": "2024-01-31",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 108
+    },
+    {
+      "doc_name": "AMD_FY2024_10K",
+      "accession": "0000002488-25-000012",
+      "period_end": "2024-12-28",
+      "filed": "2025-02-05",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 104
+    },
+    {
+      "doc_name": "AMD_FY2025_10K",
+      "accession": "0000002488-26-000018",
+      "period_end": "2025-12-27",
+      "filed": "2026-02-04",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 109
+    },
+    {
+      "doc_name": "INTC_FY2023_10K",
+      "accession": "0000050863-24-000010",
+      "period_end": "2023-12-30",
+      "filed": "2024-01-26",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 124
+    },
+    {
+      "doc_name": "INTC_FY2024_10K",
+      "accession": "0000050863-25-000009",
+      "period_end": "2024-12-28",
+      "filed": "2025-01-31",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 111
+    },
+    {
+      "doc_name": "INTC_FY2025_10K",
+      "accession": "0000050863-26-000011",
+      "period_end": "2025-12-27",
+      "filed": "2026-01-23",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 119
+    },
+    {
+      "doc_name": "AAPL_FY2023_10K",
+      "accession": "0000320193-23-000106",
+      "period_end": "2023-09-30",
+      "filed": "2023-11-03",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 60
+    },
+    {
+      "doc_name": "AAPL_FY2024_10K",
+      "accession": "0000320193-24-000123",
+      "period_end": "2024-09-28",
+      "filed": "2024-11-01",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 59
+    },
+    {
+      "doc_name": "AAPL_FY2025_10K",
+      "accession": "0000320193-25-000079",
+      "period_end": "2025-09-27",
+      "filed": "2025-10-31",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 60
+    },
+    {
+      "doc_name": "AAPL_FY2026_10K",
+      "accession": "0000320193-26-000026",
+      "period_end": "2026-09-26",
+      "filed": "2026-11-03",
+      "label": 2026,
+      "sec_fy": 2026,
+      "label_differs_from_sec": false,
+      "pages": 65
+    },
+    {
+      "doc_name": "CSCO_FY2023_10K",
+      "accession": "0000858877-23-000023",
+      "period_end": "2023-07-29",
+      "filed": "2023-09-07",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 107
+    },
+    {
+      "doc_name": "CSCO_FY2024_10K",
+      "accession": "0000858877-24-000017",
+      "period_end": "2024-07-27",
+      "filed": "2024-09-05",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 111
+    },
+    {
+      "doc_name": "CSCO_FY2025_10K",
+      "accession": "0000858877-25-000111",
+      "period_end": "2025-07-26",
+      "filed": "2025-09-03",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 110
+    },
+    {
+      "doc_name": "CSCO_FY2026_10K",
+      "accession": "0000858877-26-000132",
+      "period_end": "2026-07-25",
+      "filed": "2026-09-02",
+      "label": 2026,
+      "sec_fy": 2026,
+      "label_differs_from_sec": false,
+      "pages": 105
+    },
+    {
+      "doc_name": "DELL_FY2023_10K",
+      "accession": "0001571996-23-000007",
+      "period_end": "2023-02-03",
+      "filed": "2023-03-30",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 167
+    },
+    {
+      "doc_name": "DELL_FY2024_10K",
+      "accession": "0001571996-24-000036",
+      "period_end": "2024-02-02",
+      "filed": "2024-03-25",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 165
+    },
+    {
+      "doc_name": "DELL_FY2025_10K",
+      "accession": "0001571996-25-000034",
+      "period_end": "2025-01-31",
+      "filed": "2025-03-25",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 164
+    },
+    {
+      "doc_name": "DELL_FY2026_10K",
+      "accession": "0001571996-26-000008",
+      "period_end": "2026-01-30",
+      "filed": "2026-03-16",
+      "label": 2026,
+      "sec_fy": 2026,
+      "label_differs_from_sec": false,
+      "pages": 152
+    },
+    {
+      "doc_name": "GOOGL_FY2023_10K",
+      "accession": "0001652044-24-000022",
+      "period_end": "2023-12-31",
+      "filed": "2024-01-31",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 97
+    },
+    {
+      "doc_name": "GOOGL_FY2024_10K",
+      "accession": "0001652044-25-000014",
+      "period_end": "2024-12-31",
+      "filed": "2025-02-05",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 99
+    },
+    {
+      "doc_name": "GOOGL_FY2025_10K",
+      "accession": "0001652044-26-000018",
+      "period_end": "2025-12-31",
+      "filed": "2026-02-05",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 99
+    },
+    {
+      "doc_name": "META_FY2023_10K",
+      "accession": "0001326801-24-000012",
+      "period_end": "2023-12-31",
+      "filed": "2024-02-02",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 132
+    },
+    {
+      "doc_name": "META_FY2024_10K",
+      "accession": "0001326801-25-000017",
+      "period_end": "2024-12-31",
+      "filed": "2025-01-30",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 130
+    },
+    {
+      "doc_name": "META_FY2025_10K",
+      "accession": "0001628280-26-003942",
+      "period_end": "2025-12-31",
+      "filed": "2026-01-29",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 135
+    },
+    {
+      "doc_name": "NFLX_FY2023_10K",
+      "accession": "0001065280-24-000030",
+      "period_end": "2023-12-31",
+      "filed": "2024-01-26",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 72
+    },
+    {
+      "doc_name": "NFLX_FY2024_10K",
+      "accession": "0001065280-25-000044",
+      "period_end": "2024-12-31",
+      "filed": "2025-01-27",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 72
+    },
+    {
+      "doc_name": "NFLX_FY2025_10K",
+      "accession": "0001065280-26-000034",
+      "period_end": "2025-12-31",
+      "filed": "2026-01-23",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 77
+    },
+    {
+      "doc_name": "PFE_FY2023_10K",
+      "accession": "0000078003-24-000039",
+      "period_end": "2023-12-31",
+      "filed": "2024-02-22",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 121
+    },
+    {
+      "doc_name": "PFE_FY2024_10K",
+      "accession": "0000078003-25-000054",
+      "period_end": "2024-12-31",
+      "filed": "2025-02-27",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 120
+    },
+    {
+      "doc_name": "PFE_FY2025_10K",
+      "accession": "0000078003-26-000026",
+      "period_end": "2025-12-31",
+      "filed": "2026-02-26",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 118
+    },
+    {
+      "doc_name": "JNJ_FY2023_10K",
+      "accession": "0000200406-24-000013",
+      "period_end": "2023-12-31",
+      "filed": "2024-02-16",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 125
+    },
+    {
+      "doc_name": "JNJ_FY2024_10K",
+      "accession": "0000200406-25-000038",
+      "period_end": "2024-12-29",
+      "filed": "2025-02-13",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 126
+    },
+    {
+      "doc_name": "JNJ_FY2025_10K",
+      "accession": "0000200406-26-000016",
+      "period_end": "2025-12-28",
+      "filed": "2026-02-11",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 127
+    },
+    {
+      "doc_name": "MRK_FY2023_10K",
+      "accession": "0001628280-24-006850",
+      "period_end": "2023-12-31",
+      "filed": "2024-02-26",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 140
+    },
+    {
+      "doc_name": "MRK_FY2024_10K",
+      "accession": "0001628280-25-007732",
+      "period_end": "2024-12-31",
+      "filed": "2025-02-25",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 144
+    },
+    {
+      "doc_name": "MRK_FY2025_10K",
+      "accession": "0000310158-26-000063",
+      "period_end": "2025-12-31",
+      "filed": "2026-02-24",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 148
+    },
+    {
+      "doc_name": "PG_FY2023_10K",
+      "accession": "0000080424-23-000073",
+      "period_end": "2023-06-30",
+      "filed": "2023-08-04",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 69
+    },
+    {
+      "doc_name": "PG_FY2024_10K",
+      "accession": "0000080424-24-000083",
+      "period_end": "2024-06-30",
+      "filed": "2024-08-05",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 72
+    },
+    {
+      "doc_name": "PG_FY2025_10K",
+      "accession": "0000080424-25-000076",
+      "period_end": "2025-06-30",
+      "filed": "2025-08-04",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 73
+    },
+    {
+      "doc_name": "PG_FY2026_10K",
+      "accession": "0000080424-26-000103",
+      "period_end": "2026-06-30",
+      "filed": "2026-08-04",
+      "label": 2026,
+      "sec_fy": 2026,
+      "label_differs_from_sec": false,
+      "pages": 75
+    },
+    {
+      "doc_name": "KO_FY2023_10K",
+      "accession": "0000021344-24-000009",
+      "period_end": "2023-12-31",
+      "filed": "2024-02-20",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 142
+    },
+    {
+      "doc_name": "KO_FY2024_10K",
+      "accession": "0000021344-25-000011",
+      "period_end": "2024-12-31",
+      "filed": "2025-02-20",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 139
+    },
+    {
+      "doc_name": "KO_FY2025_10K",
+      "accession": "0001628280-26-010047",
+      "period_end": "2025-12-31",
+      "filed": "2026-02-20",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 139
+    },
+    {
+      "doc_name": "PEP_FY2023_10K",
+      "accession": "0000077476-24-000008",
+      "period_end": "2023-12-30",
+      "filed": "2024-02-09",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 132
+    },
+    {
+      "doc_name": "PEP_FY2024_10K",
+      "accession": "0000077476-25-000007",
+      "period_end": "2024-12-28",
+      "filed": "2025-02-04",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 134
+    },
+    {
+      "doc_name": "PEP_FY2025_10K",
+      "accession": "0000077476-26-000007",
+      "period_end": "2025-12-27",
+      "filed": "2026-02-03",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 128
+    },
+    {
+      "doc_name": "BA_FY2023_10K",
+      "accession": "0000012927-24-000010",
+      "period_end": "2023-12-31",
+      "filed": "2024-01-31",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 130
+    },
+    {
+      "doc_name": "BA_FY2024_10K",
+      "accession": "0000012927-25-000015",
+      "period_end": "2024-12-31",
+      "filed": "2025-02-03",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 140
+    },
+    {
+      "doc_name": "BA_FY2025_10K",
+      "accession": "0001628280-26-004357",
+      "period_end": "2025-12-31",
+      "filed": "2026-01-30",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 143
+    },
+    {
+      "doc_name": "CAT_FY2023_10K",
+      "accession": "0000018230-24-000009",
+      "period_end": "2023-12-31",
+      "filed": "2024-02-16",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 132
+    },
+    {
+      "doc_name": "CAT_FY2024_10K",
+      "accession": "0000018230-25-000008",
+      "period_end": "2024-12-31",
+      "filed": "2025-02-14",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 134
+    },
+    {
+      "doc_name": "CAT_FY2025_10K",
+      "accession": "0000018230-26-000008",
+      "period_end": "2025-12-31",
+      "filed": "2026-02-13",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 136
+    },
+    {
+      "doc_name": "DE_FY2023_10K",
+      "accession": "0001558370-23-019812",
+      "period_end": "2023-10-29",
+      "filed": "2023-12-15",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 89
+    },
+    {
+      "doc_name": "DE_FY2024_10K",
+      "accession": "0001558370-24-016169",
+      "period_end": "2024-10-27",
+      "filed": "2024-12-12",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 90
+    },
+    {
+      "doc_name": "DE_FY2025_10K",
+      "accession": "0001104659-25-122321",
+      "period_end": "2025-11-02",
+      "filed": "2025-12-18",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 92
+    },
+    {
+      "doc_name": "CVX_FY2023_10K",
+      "accession": "0000093410-24-000013",
+      "period_end": "2023-12-31",
+      "filed": "2024-02-26",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 120
+    },
+    {
+      "doc_name": "CVX_FY2024_10K",
+      "accession": "0000093410-25-000009",
+      "period_end": "2024-12-31",
+      "filed": "2025-02-21",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 122
+    },
+    {
+      "doc_name": "CVX_FY2025_10K",
+      "accession": "0000093410-26-000078",
+      "period_end": "2025-12-31",
+      "filed": "2026-02-24",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 126
+    },
+    {
+      "doc_name": "COP_FY2023_10K",
+      "accession": "0001163165-24-000010",
+      "period_end": "2023-12-31",
+      "filed": "2024-02-15",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 170
+    },
+    {
+      "doc_name": "COP_FY2024_10K",
+      "accession": "0001163165-25-000012",
+      "period_end": "2024-12-31",
+      "filed": "2025-02-18",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 168
+    },
+    {
+      "doc_name": "COP_FY2025_10K",
+      "accession": "0001163165-26-000009",
+      "period_end": "2025-12-31",
+      "filed": "2026-02-17",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 161
+    },
+    {
+      "doc_name": "EOG_FY2023_10K",
+      "accession": "0000821189-24-000011",
+      "period_end": "2023-12-31",
+      "filed": "2024-02-22",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 120
+    },
+    {
+      "doc_name": "EOG_FY2024_10K",
+      "accession": "0000821189-25-000011",
+      "period_end": "2024-12-31",
+      "filed": "2025-02-27",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 117
+    },
+    {
+      "doc_name": "EOG_FY2025_10K",
+      "accession": "0000821189-26-000054",
+      "period_end": "2025-12-31",
+      "filed": "2026-02-24",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 128
+    },
+    {
+      "doc_name": "NKE_FY2023_10K",
+      "accession": "0000320187-23-000039",
+      "period_end": "2023-05-31",
+      "filed": "2023-07-20",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 102
+    },
+    {
+      "doc_name": "NKE_FY2024_10K",
+      "accession": "0000320187-24-000044",
+      "period_end": "2024-05-31",
+      "filed": "2024-07-25",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 103
+    },
+    {
+      "doc_name": "NKE_FY2025_10K",
+      "accession": "0000320187-25-000047",
+      "period_end": "2025-05-31",
+      "filed": "2025-07-17",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 99
+    },
+    {
+      "doc_name": "NKE_FY2026_10K",
+      "accession": "0000320187-26-000088",
+      "period_end": "2026-05-31",
+      "filed": "2026-07-15",
+      "label": 2026,
+      "sec_fy": 2026,
+      "label_differs_from_sec": false,
+      "pages": 100
+    },
+    {
+      "doc_name": "SBUX_FY2023_10K",
+      "accession": "0000829224-23-000058",
+      "period_end": "2023-10-01",
+      "filed": "2023-11-17",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 97
+    },
+    {
+      "doc_name": "SBUX_FY2024_10K",
+      "accession": "0000829224-24-000057",
+      "period_end": "2024-09-29",
+      "filed": "2024-11-20",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 107
+    },
+    {
+      "doc_name": "SBUX_FY2025_10K",
+      "accession": "0000829224-25-000114",
+      "period_end": "2025-09-28",
+      "filed": "2025-11-14",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 102
+    },
+    {
+      "doc_name": "SBUX_FY2026_10K",
+      "accession": "0000829224-26-000162",
+      "period_end": "2026-09-27",
+      "filed": "2026-11-12",
+      "label": 2026,
+      "sec_fy": 2026,
+      "label_differs_from_sec": false,
+      "pages": 106
+    },
+    {
+      "doc_name": "MCD_FY2023_10K",
+      "accession": "0000063908-24-000072",
+      "period_end": "2023-12-31",
+      "filed": "2024-02-22",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 69
+    },
+    {
+      "doc_name": "MCD_FY2024_10K",
+      "accession": "0000063908-25-000012",
+      "period_end": "2024-12-31",
+      "filed": "2025-02-25",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 73
+    },
+    {
+      "doc_name": "MCD_FY2025_10K",
+      "accession": "0000063908-26-000035",
+      "period_end": "2025-12-31",
+      "filed": "2026-02-24",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 73
+    },
+    {
+      "doc_name": "JPM_FY2023_10K",
+      "accession": "0000019617-24-000225",
+      "period_end": "2023-12-31",
+      "filed": "2024-02-16",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 324
+    },
+    {
+      "doc_name": "JPM_FY2024_10K",
+      "accession": "0000019617-25-000270",
+      "period_end": "2024-12-31",
+      "filed": "2025-02-14",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 336
+    },
+    {
+      "doc_name": "JPM_FY2025_10K",
+      "accession": "0001628280-26-008131",
+      "period_end": "2025-12-31",
+      "filed": "2026-02-13",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 330
+    },
+    {
+      "doc_name": "BAC_FY2023_10K",
+      "accession": "0000070858-24-000122",
+      "period_end": "2023-12-31",
+      "filed": "2024-02-20",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 182
+    },
+    {
+      "doc_name": "BAC_FY2024_10K",
+      "accession": "0000070858-25-000139",
+      "period_end": "2024-12-31",
+      "filed": "2025-02-25",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 182
+    },
+    {
+      "doc_name": "BAC_FY2025_10K",
+      "accession": "0000070858-26-000157",
+      "period_end": "2025-12-31",
+      "filed": "2026-02-25",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 184
+    },
+    {
+      "doc_name": "WFC_FY2023_10K",
+      "accession": "0000072971-24-000064",
+      "period_end": "2023-12-31",
+      "filed": "2024-02-20",
+      "label": 2023,
+      "sec_fy": 2023,
+      "label_differs_from_sec": false,
+      "pages": 19
+    },
+    {
+      "doc_name": "WFC_FY2024_10K",
+      "accession": "0000072971-25-000066",
+      "period_end": "2024-12-31",
+      "filed": "2025-02-25",
+      "label": 2024,
+      "sec_fy": 2024,
+      "label_differs_from_sec": false,
+      "pages": 22
+    },
+    {
+      "doc_name": "WFC_FY2025_10K",
+      "accession": "0000072971-26-000133",
+      "period_end": "2025-12-31",
+      "filed": "2026-02-24",
+      "label": 2025,
+      "sec_fy": 2025,
+      "label_differs_from_sec": false,
+      "pages": 21
+    }
+  ]
+}
