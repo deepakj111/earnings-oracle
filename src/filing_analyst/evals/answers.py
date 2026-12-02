@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import threading
 import time
 import tomllib
 from collections import Counter
@@ -294,6 +295,30 @@ def evaluate_safely(q: Question, **kwargs: Any) -> dict[str, Any]:
         return error_row(q, exc)
 
 
+class StartGate:
+    """Lets questions start at least `seconds` apart, so ten workers don't open ten
+    connections in the same instant."""
+
+    def __init__(self, seconds: float) -> None:
+        self.seconds = seconds
+        self._lock = threading.Lock()
+        self._next = 0.0
+
+    def wait(self) -> None:
+        if self.seconds <= 0:
+            return
+        with self._lock:
+            now = time.monotonic()
+            start = max(now, self._next)
+            self._next = start + self.seconds
+        time.sleep(max(0.0, start - now))
+
+
+def evaluate_gated(q: Question, gate: StartGate, **kwargs: Any) -> dict[str, Any]:
+    gate.wait()
+    return evaluate_safely(q, **kwargs)
+
+
 def _percentile(values: list[float], q: float) -> float:
     return round(float(np.percentile(values, q)), 2)
 
@@ -392,6 +417,12 @@ def main() -> None:
     parser.add_argument(
         "--offline", action="store_true", help="use cached responses only; never call the API"
     )
+    parser.add_argument(
+        "--stagger",
+        type=float,
+        default=0.0,
+        help="seconds between the starts of consecutive questions, to spread a burst of calls",
+    )
     parser.add_argument("--only", default=None, help="run only the run with this name")
     args = parser.parse_args()
     spec = tomllib.loads(args.config.read_text())
@@ -442,8 +473,10 @@ def main() -> None:
             namespace=f"answers:{args.config.stem}:{run['name']}:r{repeat}",
             offline=args.offline,
         )
+        gate = StartGate(args.stagger)
         task = partial(
-            evaluate_safely,
+            evaluate_gated,
+            gate=gate,
             run=run,
             contexts=contexts,
             gen_llm=gen_llm,
