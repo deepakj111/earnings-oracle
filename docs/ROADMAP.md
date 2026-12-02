@@ -55,6 +55,7 @@ This set is built and split before any agent code runs on it, so no choice can b
 - The split is committed with a fixed seed.
 
 ## Step 3: data layer and tools
+**Part one done (2026-12-02):** the EDGAR client, `xbrl_facts`, the filing resolver, `read_section` and `calculator` (D-033). Part two: `search_filing`, its regression check and the v2 baseline.
 Tools are plain functions with typed inputs and outputs, tested without a model.
 
 **What gets built:**

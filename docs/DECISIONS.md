@@ -948,3 +948,52 @@ A spot check of the gold against the printed lines covered Target's start-year l
 **Known limits.**
 - The questions are generated from templates, so their wording is more regular than an analyst's. Narrative and earnings-release questions add free text, and the Finance Agent Benchmark (D-031) is the outside reference for natural phrasing.
 - The set uses each company's 10-K as reported. A figure later restated is scored against the original, and the question says which fiscal year it means.
+
+---
+
+## D-033 The agent's tools: plain functions with fixed contracts, built and tested before the agent
+
+**Context.** PRODUCT.md gives the agent five tools. ROADMAP step 3 builds them as plain functions, with typed inputs and outputs and tests that need no model. Then the agent (step 4) and its ablations (XBRL only, text only, both) compare the same tools, and each tool's correctness is established on its own before it is judged inside an agent.
+
+**Contracts.** Every result carries what an answer must cite.
+
+| Tool | Input | Output | Cites |
+|---|---|---|---|
+| `xbrl_facts` | read-only SQL over one table of reported facts | at most 200 rows | concept, period, form, accession for each value |
+| `search_filing` | company, form, fiscal year or period, query | the best excerpts from that one filing, within a word budget | filing and page |
+| `edgar_fulltext` | phrase, forms, date range, companies | matching filings | company, form, filing date, accession |
+| `read_section` | company, fiscal year, 10-K item (1, 1A, 7, 7A, 8) | the item's text | filing and pages |
+| `calculator` | an arithmetic expression over named inputs | the result and each step | the inputs' own citations, passed through |
+
+**Choices.**
+- **SQL for XBRL, not a fixed lookup.** A screen across 30 companies or a three-year trend is one query in SQL and many calls through a lookup tool. The connection is read-only, takes one SELECT, returns at most 200 rows and times out. The table has the fiscal-year label computed as in `analyst_filings` (D-032), so the model never has to work out what Target calls a year, plus a concept map for metrics tagged under several concepts. Whether a fixed lookup would do better is a question for the step 4 ablations, not this step.
+- **Company identifiers.** Tickers resolve to SEC CIKs through SEC's own ticker list, cached. A ticker that now points somewhere else (ExxonMobil, D-032) is a known limit.
+- **One EDGAR client** for submissions, documents, filing indexes, full-text search and company facts. It sends the declared user agent, stays under SEC's 10 requests per second, retries server errors, and caches every response on disk. The analyst set's builders (D-032) keep their own fetch code: it produced the frozen set and stays as it was.
+- **Filing indexes are built on demand.** The first `search_filing` call for a filing fetches, parses, chunks and embeds it, with the v2 settings: 256-word chunks, `gemini-embedding-001`, a 4,000-word budget (D-011, D-016, D-018).
+  - The cache key includes the parser and chunker versions, and the index is written to a temporary directory and renamed. That fixes the two index limits recorded in D-030.
+- **The calculator parses, it doesn't evaluate.** The expression is checked against a small grammar (numbers, named inputs, + − × ÷, parentheses), never passed to `eval`.
+
+**Checks for this step** (ROADMAP step 3):
+- every tool has unit tests that need no network or model;
+- `read_section` reports, for the analyst set's 111 10-Ks, how many of Items 1A, 7 and 8 it finds;
+- `search_filing`, given the right filing, must reproduce v2's FinanceBench dev retrieval numbers for a known filing;
+- the v2 single-shot pipeline and closed-book run on the analyst dev split, as the baseline the agent must beat.
+
+**Built (2026-12-02), part one: the tools that need no model** (`src/filing_analyst/tools/`). `search_filing`, the filing-search regression check and the v2 baseline on the analyst dev split follow as part two.
+- **EDGAR client** (`edgar.py`): the full-text search, filing lists, filing indexes by document type, documents and company facts, behind one throttled, retried, disk-cached `get`. A live full-text search for "tariff refund" in 2026 10-Ks returned 38 filings.
+- **`xbrl_facts`** (`facts.py`): DuckDB with a `facts` table and a `metrics` concept map. The analyst set's 33 companies load 1,005,313 rows in 18 seconds, from the same company-facts snapshot their gold came from. A check through SQL gives Target's fiscal 2025 operating cash flow as $6,562M (the analyst-set gold), Salesforce a fiscal 2026, and Johnson & Johnson's year ended January 1, 2023 the label 2022.
+  - **The guard.** A regex screens for one SELECT, refusing writes, `ATTACH`, `COPY`, `INSTALL` and functions such as `read_csv`. The engine enforces the rest: the connection is read-only with DuckDB's external access turned off.
+  - **Why the engine has to enforce it.** The pre-push review found that the regex alone let a query read files. DuckDB treats a quoted path as a table (`SELECT * FROM 'notes.csv'`), and functions not on the list (`parquet_scan`, `sniff_csv`) read files too; a read-only connection doesn't stop either.
+  - **The test.** It creates the files, shows a plain connection reads them, and then shows the tool refuses with DuckDB's permission error. It fails if the setting is removed.
+  - Results stop at 200 rows, and a query is interrupted after 10 seconds.
+  - **Labels for years no 10-K headed.** A period is labelled from the nearest year end a 10-K reported, on or after it, counting back a whole year at a time. A first 10-K's comparative years, and any year between two 10-Ks, therefore get their own labels. The first version gave them all the first 10-K's label, so `fiscal_year = 2023` could return three different years. The review caught it, and a test now covers it. Over the 33 companies' full histories, no fiscal-year label now covers more than one annual period.
+- **Filing resolver** (`filings.py`): a company and fiscal year give a 10-K. Analyst-set filings are read from their saved documents. Any other filing is found through its XBRL fiscal-year labels and the filing list, then downloaded with any Exhibit 13. A live check resolved and read Home Depot's fiscal 2025 10-K, which is outside the set.
+- **`read_section`** (`sections.py`) cites pages 1-based, like every other citation in the repo (the first version was off by one, also caught in review). Over the analyst set's 111 10-Ks it finds Item 1 in 105, Item 1A in 111, Item 7 in 107 and Item 8 in 108 ([`sections_check.json`](../evals/results/analyst/sections_check.json)). Getting there took three heading forms beyond "Item 7. Title":
+  - no space after the punctuation ("ITEM 7.MANAGEMENT'S", Alphabet);
+  - a heading laid out as two table cells ("ITEM 1A. | RISK FACTORS", Walmart, Cisco, Pfizer and Deere). The table of contents uses three cells, the third a page number;
+  - a title with no "Item" label at all (Intel, McDonald's), accepted for Items 1A, 7, 7A and 8. "Business" is too common a subheading to accept for Item 1.
+
+  Not found: Item 1 for ConocoPhillips and McDonald's, Item 7 for Costco, Item 8 for Intel. An item found is often short when the filing points elsewhere, for example Item 8 to statements at the back of the filing. That is why only 79 Item 8s reach 200 words, and the tool returns those pointers as they are.
+- **`calculator`** (`calc.py`): numbers, named inputs, + − × ÷ and powers, parsed and checked before any arithmetic. Calls, attributes, unknown names, division by zero, huge exponents and complex results are refused.
+
+41 new tests cover them, with no network or model, including the resolver's choice of 10-K, its Exhibit 13 and page numbering across both documents.
