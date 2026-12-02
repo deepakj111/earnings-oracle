@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 from filing_analyst.config import get_settings
@@ -47,7 +48,8 @@ def release_years() -> dict[str, int]:
     return out
 
 
-def documents() -> list[Doc]:
+@lru_cache(maxsize=1)
+def documents() -> tuple[Doc, ...]:
     docs = []
     names = {c.ticker: c.name for c in af.companies()}
     for ticker, name in names.items():
@@ -64,4 +66,16 @@ def documents() -> list[Doc]:
         ticker = doc_name.split("_")[0]
         year = years.get(doc_name, int(doc_name.split("_")[1][:4]))
         docs.append(Doc(doc_name, names[ticker], year, accession, "release", (path,)))
-    return sorted(docs, key=lambda d: d.doc_name)
+    return tuple(sorted(docs, key=lambda d: d.doc_name))
+
+
+def release(ticker: str, fiscal_year: int) -> Doc:
+    """The earnings release of a company's latest quarter in the set, by its fiscal year."""
+    prefix = f"{ticker.upper()}_"
+    found = [
+        d for d in documents()
+        if d.kind == "release" and d.doc_name.startswith(prefix) and d.year == fiscal_year
+    ]  # fmt: skip
+    if not found:
+        raise LookupError(f"no earnings release for {ticker.upper()} fiscal {fiscal_year}")
+    return found[-1]
