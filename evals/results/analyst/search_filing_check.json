@@ -13,13 +13,10 @@
     "hit@2000w": 0.9216
   },
   "git": {
-    "commit": "a74ef07e58a12371c840c4ec34d371cf37f3929f",
+    "commit": "8f6d610d2d55ed2775029b1f6c79a1143514dc1d",
     "uncommitted": [
-      "src/filing_analyst/evals/search_filing_check.py",
-      "src/filing_analyst/ingest/chunk.py",
-      "src/filing_analyst/ingest/html.py",
-      "src/filing_analyst/ingest/pdf.py",
-      "src/filing_analyst/tools/search.py"
+      "src/filing_analyst/tools/search.py",
+      "tests/test_tools_search.py"
     ]
   }
 }

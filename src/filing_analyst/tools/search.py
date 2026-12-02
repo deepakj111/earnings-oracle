@@ -9,14 +9,16 @@ filing header, dense search over the top 50, then the best chunks up to a word b
 
 An index directory is named for everything that decides its contents: the index
 settings (embedding model, chunk size, header), the parser and chunker versions, and a
-hash of the page text. A change to any of them builds a new index instead of reusing a
-stale one. A directory is written under a temporary name and renamed, so a crashed or
-concurrent build never leaves a half-written index that a later call would load.
+hash of the company name and every page's number and text. A change to any of them
+builds a new index instead of reusing a stale one. A directory is written under a
+temporary name and renamed, so a crashed or concurrent build never leaves a
+half-written index that a later call would load.
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import shutil
 import threading
@@ -51,22 +53,23 @@ def default_llm() -> LLM:
     return LLM(cache=ResponseCache(get_settings().cache_path), namespace="embeddings")
 
 
-def index_key(config: IndexConfig, pages: list[Page]) -> str:
+def index_key(config: IndexConfig, company: str, pages: list[Page]) -> str:
+    """Everything a chunk's text and citation come from: the settings, the versions, the
+    company in each chunk's header, and every page's number and text."""
     versions = f"h{html.PARSER_VERSION}p{pdf.PARSER_VERSION}c{chunk.CHUNKER_VERSION}"
-    content = hashlib.sha256("\x00".join(p.text for p in pages).encode()).hexdigest()[:10]
-    return f"{config.key()}_{versions}_{content}"
+    content = json.dumps([company, [(p.index, p.text) for p in pages]])
+    return f"{config.key()}_{versions}_{hashlib.sha256(content.encode()).hexdigest()[:10]}"
 
 
-def index_path(doc_name: str, config: IndexConfig, pages: list[Page]) -> Path:
-    return (
-        get_settings().data_dir / "indexes" / "filings" / f"{doc_name}_{index_key(config, pages)}"
-    )
+def index_path(doc_name: str, config: IndexConfig, company: str, pages: list[Page]) -> Path:
+    key = index_key(config, company, pages)
+    return get_settings().data_dir / "indexes" / "filings" / f"{doc_name}_{key}"
 
 
 def filing_index(doc_name: str, company: str, pages: list[Page], llm: LLM) -> Index:
     """The saved index of one filing, built (and embedded) on first use."""
     config = index_config()
-    directory = index_path(doc_name, config, pages)
+    directory = index_path(doc_name, config, company, pages)
     with _lock:
         if directory in _loaded:
             _loaded.move_to_end(directory)

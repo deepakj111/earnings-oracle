@@ -89,6 +89,19 @@ def test_a_parser_version_or_a_page_change_builds_a_new_index(
     assert len(list((data_dir / "indexes" / "filings").iterdir())) == 4
 
 
+def test_a_changed_company_or_page_numbering_builds_a_new_index() -> None:
+    llm = FakeLLM()
+    run(PAGES, llm)
+    built = llm.embedded
+    search.search_document("ACME_FY2025_10K", "Acme Corp", PAGES, "tariffs", llm=llm)  # type: ignore[arg-type]
+    assert llm.embedded > built + 1  # the header names the company, so the chunks differ
+    before = llm.embedded
+    shifted = [Page(p.index + 5, p.text) for p in PAGES]  # same text, other page numbers
+    result = run(shifted, llm)
+    assert llm.embedded > before + 1
+    assert result["passages"][0]["page"] == 7  # cited from the new numbering
+
+
 def test_a_failed_build_leaves_nothing_behind(
     monkeypatch: pytest.MonkeyPatch, data_dir: Path
 ) -> None:
