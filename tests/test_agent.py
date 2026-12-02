@@ -69,24 +69,65 @@ def test_a_failing_tool_reports_the_error_to_the_model_and_the_run_goes_on() -> 
 
 def test_the_last_step_may_only_call_final_answer() -> None:
     llm = Script(
-        step(("add", {"a": 1, "b": 1})), step(("add", {"a": 1, "b": 1})), step(final("late"))
+        step(("add", {"a": 1, "b": 1})),
+        step(("add", {"a": 1, "b": 1})),
+        step(final("A late but complete answer.")),
     )
     r = run_agent(llm, "q", [adder()], model="m", step_limit=3)  # type: ignore[arg-type]
     assert [s["only_tool"] for s in llm.seen] == [None, None, FINAL]
-    assert r.answer.text == "late" and r.stopped == "step_limit"
+    assert r.answer.text == "A late but complete answer." and r.stopped == "step_limit"
 
 
 def test_a_spent_token_budget_forces_the_final_answer() -> None:
-    llm = Script(step(("add", {"a": 1, "b": 1}), tokens=500), step(final("ok")))
+    llm = Script(
+        step(("add", {"a": 1, "b": 1}), tokens=500),
+        step(final("An answer given when out of budget.")),
+    )
     r = run_agent(llm, "q", [adder()], model="m", token_budget=400)  # type: ignore[arg-type]
     assert llm.seen[1]["only_tool"] == FINAL and r.stopped == "token_budget"
 
 
 def test_the_time_limit_counts_recorded_model_latency_not_the_wall_clock() -> None:
     slow = Step("", [{"name": "add", "args": {"a": 1, "b": 1}}], "m", 10, 1, False, "STOP", 400.0)
-    llm = Script(slow, slow, step(final("ok")))
+    llm = Script(slow, slow, step(final("An answer given when out of budget.")))
     r = run_agent(llm, "q", [adder()], model="m", time_limit_s=600)  # type: ignore[arg-type]
     assert [s["only_tool"] for s in llm.seen] == [None, None, FINAL] and r.stopped == "time_limit"
+
+
+def test_a_placeholder_final_is_retried_once_with_the_reason_spelled_out() -> None:
+    llm = Script(
+        step(("add", {"a": 1, "b": 1})),
+        step(final("dummy")),
+        step(final("The sum is 2, from both inputs.")),
+    )
+    r = run_agent(llm, "q", [adder()], model="m", step_limit=2)  # type: ignore[arg-type]
+    assert r.answer.text.startswith("The sum is 2") and r.stopped == "step_limit"
+    assert [s["only_tool"] for s in llm.seen] == [None, FINAL, FINAL]
+    assert any(t.get("empty_final") for t in r.trace)
+
+
+def test_a_second_placeholder_is_kept_not_retried_again() -> None:
+    llm = Script(step(final("test")), step(final("N/A")))
+    r = run_agent(llm, "q", [], model="m", step_limit=1)  # type: ignore[arg-type]
+    assert r.answer.text == "N/A" and len(llm.seen) == 2
+
+
+def test_the_forced_turn_gets_the_note_and_ordinary_turns_do_not() -> None:
+    seen: list[str] = []
+
+    class Spy(Script):
+        def chat(self, messages: list[dict[str, Any]], **kw: Any) -> Step:
+            seen.append(kw["system"])
+            return super().chat(messages, **kw)
+
+    run_agent(
+        Spy(step(("add", {"a": 1, "b": 1})), step(final("A full answer, long enough."))),
+        "q",
+        [adder()],
+        model="m",
+        step_limit=2,
+    )  # type: ignore[arg-type]
+    assert "out of steps" not in seen[0] and "out of steps" in seen[1]
 
 
 def test_a_plain_text_reply_is_the_answer() -> None:

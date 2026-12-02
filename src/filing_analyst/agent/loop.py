@@ -21,7 +21,7 @@ from filing_analyst.agent.toolset import (
     serialize,
 )
 from filing_analyst.generate.answer import Answer, Excerpt
-from filing_analyst.llm import LLM
+from filing_analyst.llm import LLM, Step
 
 SYSTEM = (
     "You are a careful research analyst answering questions about public companies from "
@@ -47,6 +47,19 @@ SYSTEM = (
 )
 
 
+# On a forced final turn the model has to call final_answer whether or not it has finished
+# researching. Without this note, run 1 of the tool arms returned placeholders ("dummy",
+# "test", "N/A", an empty string) in 15 answers (D-035).
+FORCED_NOTE = (
+    "\n\nYou are out of steps or budget, so call final_answer now with what you have found. "
+    "Write the full answer in the answer field: the figures you found, with units and fiscal "
+    "periods. If the filings you read do not contain what the question needs, say what is "
+    "missing and set answerable to false. Never leave the answer empty or use a placeholder."
+)
+RETRY_NOTE = " Your previous attempt gave an empty or placeholder answer; write a real answer."
+MIN_ANSWER_CHARS = 25
+
+
 @dataclass
 class AgentResult:
     answer: Answer
@@ -55,6 +68,13 @@ class AgentResult:
     steps: int = 0
     tool_calls: int = 0
     stopped: str = "answered"  # answered | step_limit | token_budget | time_limit | no_answer
+
+
+def _real_answer(turn: Step) -> bool:
+    final = next((c for c in turn.calls if c["name"] == FINAL), None)
+    return (
+        final is not None and len(str(final["args"].get("answer", "")).strip()) >= MIN_ANSWER_CHARS
+    )
 
 
 def _final(args: dict[str, Any]) -> Answer:
@@ -106,10 +126,20 @@ def run_agent(
         )  # fmt: skip
         if reason:
             stopped = reason
+        system = SYSTEM + (FORCED_NOTE if reason else "")
         turn = llm.chat(
-            messages, model=model, system=SYSTEM, tools=declared,
+            messages, model=model, system=system, tools=declared,
             only_tool=FINAL if reason else None, thinking_budget=thinking_budget,
         )  # fmt: skip
+        if reason and not _real_answer(turn):  # one retry with the reason spelled out
+            in_tokens += turn.input_tokens
+            out_tokens += turn.output_tokens
+            model_time += turn.latency_s or 0.0
+            trace.append({"step": step, "calls": ["final_answer"], "empty_final": True})
+            turn = llm.chat(
+                messages, model=model, system=system + RETRY_NOTE, tools=declared,
+                only_tool=FINAL, thinking_budget=thinking_budget,
+            )  # fmt: skip
         in_tokens += turn.input_tokens
         out_tokens += turn.output_tokens
         finish = turn.finish_reason

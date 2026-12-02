@@ -1,0 +1,123 @@
+{
+  "config": {
+    "dataset": "analyst",
+    "split": "dev",
+    "run": {
+      "name": "no_search",
+      "context": "agent",
+      "tools": "no_search"
+    }
+  },
+  "models": {
+    "generator": "gemini-3.8-flash",
+    "judge": "gemini-4-argon"
+  },
+  "versions": {
+    "prompt": "answer-v1",
+    "judge": "judge-v2"
+  },
+  "questions": 100,
+  "results": {
+    "n": 100,
+    "unjudged": 0,
+    "correct": {
+      "mean": 0.9,
+      "ci95": [
+        0.84,
+        0.9502
+      ]
+    },
+    "declined": {
+      "mean": 0.09,
+      "ci95": [
+        0.04,
+        0.15
+      ]
+    },
+    "evidence_in_context": {
+      "mean": 0.64,
+      "ci95": [
+        0.54,
+        0.73
+      ]
+    },
+    "cites_evidence": {
+      "mean": 0.2,
+      "ci95": [
+        0.13,
+        0.28
+      ]
+    },
+    "incorrect": 0.01,
+    "correct_by_type": {
+      "analyst-false_premise": 1.0,
+      "analyst-narrative": 1.0,
+      "analyst-peer": 0.7,
+      "analyst-ratio": 0.8182,
+      "analyst-release": 0.9091,
+      "analyst-screen": 0.6667,
+      "analyst-single": 1.0,
+      "analyst-trend": 0.9091,
+      "analyst-unanswerable": 1.0
+    },
+    "tokens": {
+      "gen_in": 11060988,
+      "gen_out": 265719,
+      "judge_in": 99435,
+      "judge_out": 6952
+    },
+    "estimated_cost_usd": {
+      "generation": 18.983,
+      "judge": 0.268,
+      "note": "high estimates from list prices; includes cached calls; check GCP billing"
+    },
+    "numeric_correct": {
+      "mean": 0.7083,
+      "ci95": [
+        0.5972,
+        0.8056
+      ]
+    },
+    "numeric_labels": {
+      "incorrect": 13,
+      "correct": 51,
+      "declined": 5,
+      "unparsed": 3
+    },
+    "judge_agrees_with_numeric": 0.7826,
+    "mean_context_words": 9570.2,
+    "no_context": 7,
+    "parse_failures": 0,
+    "cut_off": {
+      "n": 1,
+      "judged_correct": 0
+    },
+    "agent": {
+      "mean_steps": 8.96,
+      "mean_tool_calls": 7.96,
+      "stopped": {
+        "answered": 61,
+        "step_limit": 28,
+        "time_limit": 10,
+        "no_answer": 1
+      }
+    },
+    "generation_latency_s": {
+      "n": 100,
+      "p50": 160.87,
+      "p95": 706.89
+    }
+  },
+  "git": {
+    "commit": "bc7b4ac638b267f40b1e1a91c98fb0644a9c5c9f",
+    "uncommitted": []
+  },
+  "seconds": 2867.9,
+  "api_retries": {
+    "generation": {},
+    "judge": {
+      "504": 1
+    }
+  },
+  "offline": false
+}
