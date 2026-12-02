@@ -239,8 +239,13 @@ def sql(query: str, path: Path | None = None) -> dict[str, Any]:
     text = check_sql(query)
     # The engine enforces what the regex only screens: with external access off, no
     # query can read a file (SELECT * FROM '.env', parquet_scan(...)) or the network.
+    # One thread: a query without ORDER BY then returns its rows in the same order every
+    # time. With several, DISTINCT and GROUP BY results came back in a different order from
+    # run to run, which changed the text an agent saw and broke exact replay (D-035).
     con = duckdb.connect(
-        str(path or store_path()), read_only=True, config={"enable_external_access": False}
+        str(path or store_path()),
+        read_only=True,
+        config={"enable_external_access": False, "threads": 1},
     )
     timer = threading.Timer(TIMEOUT_S, con.interrupt)
     timer.start()

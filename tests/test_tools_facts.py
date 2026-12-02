@@ -142,3 +142,19 @@ def test_a_first_10ks_comparative_years_get_their_own_labels() -> None:
     assert [by_end[("Revenues", f"{y}-12-31")] for y in (2021, 2022, 2023, 2024, 2025, 2027)] == [
         2021, 2022, 2023, 2024, 2025, 2027]  # fmt: skip
     assert by_end[("Assets", "2022-12-31")] == 2022
+
+
+def test_a_query_without_order_by_returns_the_same_rows_every_time(tmp_path: Path) -> None:
+    """Several threads reorder DISTINCT and GROUP BY output between runs; one thread doesn't,
+    and an agent's cached conversation can only replay if its tool results repeat."""
+    import duckdb
+
+    store = tmp_path / "big.duckdb"
+    con = duckdb.connect(str(store))
+    con.execute("CREATE TABLE facts AS SELECT i % 997 AS a, (i * 7919) % 100003 AS b "
+                "FROM range(1500000) t(i)")  # fmt: skip
+    con.close()
+    query = "SELECT DISTINCT a, b FROM facts WHERE b % 3 = 0"
+    first = facts.sql(query, store)["rows"]
+    assert len(first) == 200  # cut at the row limit, so the order is what is compared
+    assert all(facts.sql(query, store)["rows"] == first for _ in range(8))

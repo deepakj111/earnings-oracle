@@ -111,7 +111,6 @@ def run_agent(
     messages: list[dict[str, Any]] = [{"role": "user", "text": question}]
     excerpts: list[Excerpt] = []
     trace: list[dict[str, Any]] = []
-    started = time.perf_counter()
     in_tokens = out_tokens = n_calls = 0
     model_time = 0.0
     stopped = "answered"
@@ -180,7 +179,9 @@ def run_agent(
     answer.input_tokens = in_tokens
     answer.output_tokens = out_tokens
     answer.finish_reason = finish
-    answer.latency_s = round(time.perf_counter() - started, 3)
+    # The model's recorded call time, so a replay reports the live run's latency; the tools
+    # (local queries, a cached or fresh embedding) add seconds at most.
+    answer.latency_s = round(model_time, 3)
     return AgentResult(
         answer, excerpts, trace, len(set(t["step"] for t in trace)), n_calls, stopped
     )
