@@ -1214,3 +1214,21 @@ Each verifier run replays its base run's cached turns, so the two differ only by
 - **Compared with** the 6-step agent with the verifier (`agent_verify`) on stress, analyst dev and FinanceBench dev. The accuracy path also needs no net loss against the 12-step agent on stress, as above.
 - **Efficiency path:** cost and median latency are taken against `agent_verify`. Latency is the recorded model time of the naming call, the slowest worker and the combiner.
 - Net questions are counted by the judge, as for the verifier; the numeric scorer is reported beside it.
+
+**Orchestrator results (2026-12-03): kept, by the accuracy path.** Paired by id with gold-error questions left out; figures in [`compare/orchestrator.json`](../evals/results/compare/orchestrator.json) (all ids) and [`faithfulness/orchestrator.json`](../evals/results/faithfulness/orchestrator.json).
+
+| Set | Against | Correct | Wins / losses | Median latency | Cost per 100 | Questions split |
+|---|---|---|---|---|---|---|
+| Stress (60) | 6 steps + verifier | 46 → 55 | 12 / 3 | 50 → 169 s | $13 → $71 | 60 |
+| Stress (60) | 12 steps | 51 → 55 | 8 / 4 | 65 → 169 s | $29 → $71 | 60 |
+| Analyst dev (98) | 6 steps + verifier | 97 → 98 | 1 / 0 | 22 → 26 s | $8 → $11 | 12 |
+| FinanceBench dev (51) | 6 steps + verifier | 47 → 47 | 0 / 0 | 30 → 35 s | $8 → $8 | 0 |
+
+- **The rule:** +9 net on stress (at least 2 needed), no loss on analyst dev, +4 net against the 12-step agent, none lost on FinanceBench. The efficiency path is not met: it costs more and is slower.
+- **The margin over a larger budget is thin.** Against the 12-step agent, 8 wins and 4 losses on 60 questions cannot be told apart from no difference. The orchestrator also uses about twice that agent's input tokens, so this run does not separate the structure from the extra budget.
+- **Screens gained most:** 7 → 11 of 12 against the 6-step agent; peer comparisons did not move (9 → 9).
+- **How it fails now.** Of the 5 stress misses, 3 are a worker that reported nothing usable for one company (one report held only placeholder text), which the combiner then refused to guess around; 1 is a combiner that returned no answer; 1 is a wrong sum from one extra amount.
+- **Faithfulness fell a little on stress:** 91.2% of figures confirmed, against 93.5% with the verifier on 6 steps and 90.6% with 12 steps.
+- **Latency is rough.** It is recorded model time, includes retries after server timeouts (some calls took over 300 s), and these runs had more calls in flight than the runs they are compared with. FinanceBench and the unsplit analyst dev questions replay the single agent's cache.
+- **For the product:** on the 12 split analyst dev questions the median went from 25 s to 95 s and input tokens roughly tripled, for one more correct answer. It earns its cost on many-company questions that a single agent cannot finish, not on every comparison. Where to draw that line is left to step 7, with the routing question.
+- **From here** the orchestrator is part of the baseline for the remaining candidates.
