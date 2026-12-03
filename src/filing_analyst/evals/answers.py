@@ -437,6 +437,8 @@ def summarize(all_rows: list[dict[str, Any]], model: str, judge_model: str) -> d
 
 
 def summarize_line(r: dict[str, Any]) -> str:
+    if "correct" not in r:  # every question failed or went unjudged
+        return f"no judged answers (errors {r.get('errors', 0)}, unjudged {r['unjudged']})"
     cost = r["estimated_cost_usd"]["generation"] + r["estimated_cost_usd"]["judge"]
     return (
         f"correct {r['correct']['mean']:.2f} declined {r['declined']['mean']:.2f} "
