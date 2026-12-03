@@ -42,3 +42,14 @@ tools = "no_sections"
 step_limit = 6
 verify = true
 replay_of = "agent"
+
+# One worker per company, then a combiner with the verifier (D-036). The single-agent
+# fallback replays `agent`'s cache.
+[[run]]
+name = "orchestrator"
+context = "agent"
+tools = "no_sections"
+step_limit = 6
+verify = true
+orchestrate = true
+replay_of = "agent"

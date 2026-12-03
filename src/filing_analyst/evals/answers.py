@@ -40,6 +40,7 @@ from typing import Any, Protocol
 import numpy as np
 
 from filing_analyst.agent.loop import AgentResult, run_agent
+from filing_analyst.agent.orchestrator import run_orchestrator
 from filing_analyst.agent.toolset import toolset
 from filing_analyst.cache import ResponseCache
 from filing_analyst.config import get_settings
@@ -225,7 +226,8 @@ def evaluate_question(
     s = get_settings()
     agent: AgentResult | None = None
     if run["context"] == "agent":
-        agent = run_agent(
+        loop = run_orchestrator if run.get("orchestrate") else run_agent
+        agent = loop(
             gen_llm,
             q.question,
             toolset(
