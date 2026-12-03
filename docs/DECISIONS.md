@@ -1203,8 +1203,9 @@ Each verifier run replays its base run's cached turns, so the two differ only by
 | Analyst dev (98, gold errors left out) | 97 → 97 | 0, 0 | 44 | +16% | 18 → 22 s |
 | FinanceBench dev (51) | 47 → 47 | 0, 0 | 27 | +19% | 24 → 30 s |
 
-- **Faithfulness on stress: 84.5% → 93.5%** (+9.0 points; 5 needed, and above the 12-step agent's 90.6%). No question was lost on any set. It becomes part of the baseline for the next candidates.
-- **It adds no accuracy,** and costs about 20% more.
+- **Faithfulness on stress: 84.5% → 93.5%** (+9.0 points; 5 needed, and above the 12-step agent's 90.6%). No question was lost on any set by the judge, which is what the rules count. It becomes part of the baseline for the next candidates.
+- **No change in judged accuracy,** at about 20% more cost.
+- **The exact numeric scorer did move, and that is mostly about format.** On stress it went from 4 to 8 of its 12 questions. In the 4 gained, the first answer wrote its percentages only as LaTeX `\%`, which the scorer does not read; the judge had marked all 4 correct both times. On analyst dev it gained one question and lost one (`analyst_single_065`, `analyst_false_premise_005`), both judged correct both times. The scorer was not changed, so numeric scores of agent answers here can understate them.
 - **Part of the gain is removal, not correction.** Counting each value once per answer, unconfirmed values fell from 159 to 66; 56 of the unconfirmed ones were simply no longer stated. Confirmed values went from 817 to 802: 52 were dropped, many of them restatements, and others were added.
 - **The gain is expected by construction,** as noted before the run: the verifier and the metric use one check. It shows the figures can be traced, not that the answer is more often right.
 - **A fault found in the run, fixed after it:** two of the revisions were not answers ("Please hold on, querying facts.", "I need to retrieve the facts first."), since the extra turn cannot call tools. A revision that states no number now leaves the first answer. Only those two rows were rebuilt, offline, from the same cache; accuracy did not change, and the share moved from 95.8% (as first run) to 93.5%.
