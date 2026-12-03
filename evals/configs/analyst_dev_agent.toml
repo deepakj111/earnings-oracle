@@ -27,3 +27,16 @@ tools = "xbrl_only"
 name = "search_only"
 context = "agent"
 tools = "search_only"
+
+# The step limit on the working default (D-035, rule 4). The 12-step run is `no_sections`.
+[[run]]
+name = "no_sections_s6"
+context = "agent"
+tools = "no_sections"
+step_limit = 6
+
+[[run]]
+name = "no_sections_s20"
+context = "agent"
+tools = "no_sections"
+step_limit = 20

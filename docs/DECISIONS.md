@@ -1074,6 +1074,24 @@ A spot check of the gold against the printed lines covered Target's start-year l
 
 **Third update to D-035 (2026-12-02): an empty turn is no longer scored as a decline.** One `all` question ended on a turn that returned nothing (the model spent its whole output budget thinking, finish reason `MAX_TOKENS`). It was judged "declined", which counts as correct on an unanswerable question, so silence earned credit; and since a cut-off turn is never cached, the question could not replay offline. An empty non-final turn now triggers the same forced final answer as a spent budget. A cut-off turn is still not cached (D-030), so a question that contains one regenerates that turn on replay, and an offline replay reports that question as an error row. That is rare (1 question in 500 here) and stated.
 
+**Results of the tool arms (2026-12-02)** ([`analyst_dev_agent`](../evals/results/answers/analyst_dev_agent/), [`agent_tools.json`](../evals/results/compare/agent_tools.json); 100 dev questions, replayed offline with no error rows). "Adjusted" leaves out the two dev gold errors (D-034).
+
+| Setting | Correct | Adjusted | Peer and screen (12) | Generation cost | Median model time | Mean steps |
+|---|---|---|---|---|---|---|
+| v2 pipeline | 0.94 | 94/98 | 8 | ~$1.9 | 6 s | 1 |
+| `all` | 0.99 | 98/98 | 12 | ~$12.0 | 91 s | 7.0 |
+| `no_sections` | 0.99 | 98/98 | 12 | ~$11.0 | 157 s | 6.6 |
+| `no_search` | 0.98 | 97/98 | 12 | ~$19.2 | 108 s | 8.9 |
+| `search_only` | 0.98 | 97/98 | 12 | ~$11.7 | 66 s | 5.8 |
+| `xbrl_only` | 0.91 | 90/98 | 12 | ~$11.5 | 85 s | 8.7 |
+
+- **Rule 1, the agent against the pipeline: met.** Plus 4 net questions on peer and screen (`peer_006`, `peer_017`, `screen_001`, `screen_002`), none lost elsewhere.
+- **`read_section`: dropped.** `all` against `no_sections`: 0 net.
+- **`search_filing`: kept.** XBRL alone loses 8 narrative questions. Against `no_search` it is only 1 net question, because a whole section can stand in for search, at about 1.7 times the cost; rule 3 picks the cheaper arm.
+- **`xbrl_facts`: kept, which departs from rule 2.** `no_sections` against `search_only` is 1 net question (`release_006`), and the rule drops a tool that adds fewer than 2. It is kept as the working default anyway, decided by the author on 2026-12-03, because dev can't tell the two apart: every setting with search answers all the comparison questions, and XBRL's case rests on screens over many companies, which dev barely has. This is not evidence that it helps. The stress set (D-036) re-tests `no_sections` against `search_only` under the same rule, and that result is binding.
+- **Working default:** `xbrl_facts`, `search_filing`, `calculator`.
+- **How much to read into these.** The agent costs about 6 times the pipeline for 4 questions in 98, all of one kind. The paired interval for `all` against the pipeline is [0.01, 0.10]. Model time was measured with 10 questions running at once and a heavy tail of stalled calls, so latency comparisons between arms are rough, and the 600 s limit ends more questions in a slow hour than in a fast one.
+
 ## D-036 More agent techniques are tried, each against a rule written first
 
 **Context.** The all-tools agent scores 0.99 on analyst dev (D-035), up from the pipeline's 0.94, with the five misses of the pipeline fixed. PRODUCT.md rules out extra agent roles unless they win, and the plan is to try the common production patterns anyway and keep only those that do. **This section was written before any of them was built or run.**
