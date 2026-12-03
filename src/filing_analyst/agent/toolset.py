@@ -13,6 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from filing_analyst.agent import financebench_search
 from filing_analyst.generate.answer import Excerpt
 from filing_analyst.llm import LLM
 from filing_analyst.tools import calc, facts, search, sections
@@ -154,6 +155,26 @@ def _tools(embed_llm: LLM) -> dict[str, Tool]:
     }
 
 
+def _financebench_search(embed_llm: LLM) -> Tool:
+    return Tool(
+        "search_filing",
+        "Search one company's filing for a year and return the best matching passages with "
+        "page numbers. Give the company's name or ticker, the filing's year and its form "
+        "(10-K, 10-Q, 8-K or earnings_release). A wrong choice returns the list of filings "
+        "that exist for the company.",
+        _obj(
+            {
+                "ticker": {"type": "string", "description": "Company name or ticker"},
+                "fiscal_year": {"type": "integer"},
+                "query": {"type": "string", "description": "What to look for"},
+                "form": {"type": "string", "enum": ["10-K", "10-Q", "8-K", "earnings_release"]},
+            },
+            ["ticker", "fiscal_year", "query"],
+        ),
+        financebench_search.FinanceBenchSearch(embed_llm),
+    )
+
+
 ARMS: dict[str, list[str]] = {
     "all": ["xbrl_facts", "search_filing", "read_section", "calculator"],
     "no_sections": ["xbrl_facts", "search_filing", "calculator"],
@@ -163,10 +184,16 @@ ARMS: dict[str, list[str]] = {
 }
 
 
-def toolset(arm: str, embed_llm: LLM) -> list[Tool]:
+def toolset(arm: str, embed_llm: LLM, corpus: str = "analyst") -> list[Tool]:
+    """An arm's tools. With `corpus="financebench"`, `search_filing` searches the
+    benchmark's own filings (D-035's regression check); the other tools are unchanged."""
     if arm not in ARMS:
         raise ValueError(f"unknown tool arm {arm!r}; choose from {sorted(ARMS)}")
     available = _tools(embed_llm)
+    if corpus == "financebench":
+        available["search_filing"] = _financebench_search(embed_llm)
+    elif corpus != "analyst":
+        raise ValueError(f"unknown corpus {corpus!r}")
     return [available[name] for name in ARMS[arm]]
 
 

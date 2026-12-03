@@ -202,7 +202,11 @@ def evaluate_question(
         agent = run_agent(
             gen_llm,
             q.question,
-            toolset(run["tools"], contexts.llm),
+            toolset(
+                run["tools"],
+                contexts.llm,
+                "financebench" if contexts.dataset == "financebench" else "analyst",
+            ),
             model=run.get("model", s.generation_model),
             step_limit=int(run.get("step_limit", 12)),
             thinking_budget=run.get("thinking_budget"),
