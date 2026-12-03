@@ -24,3 +24,11 @@ name = "search_only"
 context = "agent"
 tools = "search_only"
 step_limit = 6
+
+# The same agent with twice the steps. Many-company questions can use up 6 steps, so a
+# later technique is compared with this too, not credited for a larger budget alone.
+[[run]]
+name = "agent_s12"
+context = "agent"
+tools = "no_sections"
+step_limit = 12
