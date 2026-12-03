@@ -74,7 +74,7 @@ Tools are plain functions with typed inputs and outputs, tested without a model.
 **Baseline.** The v2 pipeline, single-shot with the router, plus closed-book, on the analyst dev split. This is the number the agent has to beat.
 
 ## Step 4: one agent with tools
-**Tool arms done (2026-12-03, D-035):** the agent beats the pipeline on peer and screen questions (12 of 12 against 8) at about 6 times the cost. Working default: `xbrl_facts`, `search_filing`, `calculator`. Step limit and FinanceBench regression still to do.
+**Tool arms done (2026-12-03, D-035):** the agent beats the pipeline on peer and screen questions (12 of 12 against 8) at about 6 times the cost. Working default: `xbrl_facts`, `search_filing`, `calculator`. Step limit: 6. FinanceBench regression still to do.
 
 **The loop.**
 - Gemini function calling over the five tools.

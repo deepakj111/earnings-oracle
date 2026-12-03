@@ -1094,6 +1094,19 @@ A spot check of the gold against the printed lines covered Target's start-year l
 
 **Rule 5 needed an adapter (2026-12-03), written before its run.** The rule was written without checking that the agent can reach FinanceBench's documents, and it can't: 11 of the 51 dev questions need a 10-Q, 8-K or earnings release that `search_filing` doesn't cover, the years are mostly older, and the XBRL store holds only the analyst set's 33 companies. For this check only, `search_filing` searches the benchmark's own filings by company, year and form (`agent/financebench_search.py`), with the same per-filing indexes and settings. The loop, prompt, limits and the other tools are unchanged. `xbrl_facts` will return nothing for most of these companies, so the check measures the loop with text search, not the XBRL tool. The comparison is `fb_dev_arms/rag_w4000_abbrev`, the final v2 pipeline.
 
+**Step limit (rule 4, 2026-12-03): 6.** On the working default ([`agent_steps.json`](../evals/results/compare/agent_steps.json)):
+
+| Step limit | Correct | Adjusted | Hit the limit | Generation cost | Median model time |
+|---|---|---|---|---|---|
+| 6 | 0.98 | 97/98 | 61 of 100 | ~$6.6 | 19 s |
+| 12 | 0.99 | 98/98 | 8 (and 13 on model time) | ~$11.0 | 157 s |
+| 20 | 0.99 | 98/98 | 2 (and 3 on tokens) | ~$13.2 | 25 s |
+
+- 6 is within 1 net question of 20 (it loses `analyst_peer_017`), so the rule keeps it. At 6 steps most questions end on the forced final turn, so that turn's quality now carries the agent.
+- Against the pipeline, 6 steps still meets rule 1, with no room to spare: plus 3 net questions (11 of 12 on peer and screen against 8).
+- **Latency correction.** The 12-step arm's 157 s median came from slow hours on Vertex, not from the agent: the 6- and 20-step runs, with the same tools, have medians of 19 s and 25 s. The model times in the tool-arm table above shouldn't be compared between rows, and no decision used them.
+- The agent costs about 3.5 times the pipeline at 6 steps ($6.6 against $1.9 per 100 questions).
+
 ## D-036 More agent techniques are tried, each against a rule written first
 
 **Context.** The all-tools agent scores 0.99 on analyst dev (D-035), up from the pipeline's 0.94, with the five misses of the pipeline fixed. PRODUCT.md rules out extra agent roles unless they win, and the plan is to try the common production patterns anyway and keep only those that do. **This section was written before any of them was built or run.**
