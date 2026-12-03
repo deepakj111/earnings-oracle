@@ -150,8 +150,19 @@ def search_filing(
     k: int = DEFAULT_K,
     max_words: int = DEFAULT_MAX_WORDS,
     llm: LLM | None = None,
+    form: str = "10-K",
 ) -> dict[str, Any]:
-    """Passages of a company's 10-K for a fiscal year that best match `query`."""
+    """Passages of a company's 10-K for a fiscal year that best match `query`. With
+    `form="earnings_release"`, the earnings release of the company's latest quarter in the
+    analyst set (D-034), named by the fiscal year it falls in."""
+    if form == "earnings_release":
+        from filing_analyst.datasets import analyst_corpus
+
+        doc = analyst_corpus.release(ticker, fiscal_year)
+        result = search_document(doc.doc_name, doc.company, doc.pages(), query, k, max_words, llm)
+        return {**result, "accession": doc.accession}
+    if form != "10-K":
+        raise ValueError(f"form must be '10-K' or 'earnings_release', not {form!r}")
     filing = filings.annual_filing(ticker, fiscal_year)
     result = search_document(
         filing.doc_name, filing.company, filings.pages(filing), query, k, max_words, llm

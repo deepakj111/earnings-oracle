@@ -1,0 +1,10 @@
+# The agent on FinanceBench dev, the regression check of D-035 (rule 5): it must not
+# score below the v2 pipeline (fb_dev_arms/rag_w4000_abbrev) by more than 2 net questions.
+# `search_filing` searches the benchmark's own filings here (agent/financebench_search.py).
+split = "dev"
+
+[[run]]
+name = "agent"
+context = "agent"
+tools = "no_sections"
+step_limit = 6  # chosen by rule 4

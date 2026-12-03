@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import threading
 import time
 import tomllib
 from collections import Counter
@@ -37,6 +38,8 @@ from typing import Any, Protocol
 
 import numpy as np
 
+from filing_analyst.agent.loop import AgentResult, run_agent
+from filing_analyst.agent.toolset import toolset
 from filing_analyst.cache import ResponseCache
 from filing_analyst.config import get_settings
 from filing_analyst.datasets import (
@@ -194,15 +197,31 @@ def evaluate_question(
     numeric: Mapping[str, NumericGold] | None = None,
 ) -> dict[str, Any]:
     s = get_settings()
-    excerpts = contexts.build(q, run)
-    answer = answer_question(
-        gen_llm,
-        q.question,
-        excerpts,
-        model=run.get("model", s.generation_model),
-        thinking_budget=run.get("thinking_budget"),
-        fiscal_year_note=bool(run.get("fiscal_year_note")),
-    )
+    agent: AgentResult | None = None
+    if run["context"] == "agent":
+        agent = run_agent(
+            gen_llm,
+            q.question,
+            toolset(
+                run["tools"],
+                contexts.llm,
+                "financebench" if contexts.dataset == "financebench" else "analyst",
+            ),
+            model=run.get("model", s.generation_model),
+            step_limit=int(run.get("step_limit", 12)),
+            thinking_budget=run.get("thinking_budget"),
+        )
+        excerpts, answer = agent.excerpts, agent.answer
+    else:
+        excerpts = contexts.build(q, run)
+        answer = answer_question(
+            gen_llm,
+            q.question,
+            excerpts,
+            model=run.get("model", s.generation_model),
+            thinking_budget=run.get("thinking_budget"),
+            fiscal_year_note=bool(run.get("fiscal_year_note")),
+        )
     try:
         verdict: Verdict | None = judge(
             judge_llm, q.question, q.answer, q.justification, answer.text, model=s.judge_model
@@ -246,6 +265,16 @@ def evaluate_question(
         "cited_pages": answer.cited_pages,
         "judge_reason": verdict.reason if verdict else "",
         **extra,
+        **(
+            {}
+            if agent is None
+            else {
+                "steps": agent.steps,
+                "tool_calls": agent.tool_calls,
+                "stopped": agent.stopped,
+                "trace": agent.trace,
+            }
+        ),
         **({} if applied is None else {"arm_applied": applied}),
     }
 
@@ -268,6 +297,30 @@ def evaluate_safely(q: Question, **kwargs: Any) -> dict[str, Any]:
         return evaluate_question(q, **kwargs)
     except Exception as exc:
         return error_row(q, exc)
+
+
+class StartGate:
+    """Lets questions start at least `seconds` apart, so ten workers don't open ten
+    connections in the same instant."""
+
+    def __init__(self, seconds: float) -> None:
+        self.seconds = seconds
+        self._lock = threading.Lock()
+        self._next = 0.0
+
+    def wait(self) -> None:
+        if self.seconds <= 0:
+            return
+        with self._lock:
+            now = time.monotonic()
+            start = max(now, self._next)
+            self._next = start + self.seconds
+        time.sleep(max(0.0, start - now))
+
+
+def evaluate_gated(q: Question, gate: StartGate, **kwargs: Any) -> dict[str, Any]:
+    gate.wait()
+    return evaluate_safely(q, **kwargs)
 
 
 def _percentile(values: list[float], q: float) -> float:
@@ -335,6 +388,13 @@ def summarize(all_rows: list[dict[str, Any]], model: str, judge_model: str) -> d
             "n": len(cut),
             "judged_correct": sum(r["label"] == "correct" for r in cut),
         }
+    agentic = [r for r in rows if "steps" in r]
+    if agentic:
+        out["agent"] = {
+            "mean_steps": round(float(np.mean([r["steps"] for r in agentic])), 2),
+            "mean_tool_calls": round(float(np.mean([r["tool_calls"] for r in agentic])), 2),
+            "stopped": dict(Counter(r["stopped"] for r in agentic)),
+        }
     timed = [r["latency_s"] for r in answered if r.get("latency_s") is not None]
     if timed:
         out["generation_latency_s"] = {
@@ -361,8 +421,19 @@ def main() -> None:
     parser.add_argument(
         "--offline", action="store_true", help="use cached responses only; never call the API"
     )
+    parser.add_argument(
+        "--stagger",
+        type=float,
+        default=0.0,
+        help="seconds between the starts of consecutive questions, to spread a burst of calls",
+    )
+    parser.add_argument("--only", default=None, help="run only the run with this name")
     args = parser.parse_args()
     spec = tomllib.loads(args.config.read_text())
+    if args.only:
+        spec["run"] = [r for r in spec["run"] if r["name"] == args.only]
+        if not spec["run"]:
+            raise SystemExit(f"no run named {args.only!r} in {args.config}")
 
     s = get_settings()
     cache = ResponseCache(s.cache_path)
@@ -406,8 +477,10 @@ def main() -> None:
             namespace=f"answers:{args.config.stem}:{run['name']}:r{repeat}",
             offline=args.offline,
         )
+        gate = StartGate(args.stagger)
         task = partial(
-            evaluate_safely,
+            evaluate_gated,
+            gate=gate,
             run=run,
             contexts=contexts,
             gen_llm=gen_llm,

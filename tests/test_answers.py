@@ -207,3 +207,16 @@ def test_oracle_skips_a_gold_page_past_the_end() -> None:
     q = Question(id="q", company="C", doc_name="D", question="?", answer="",
                  question_type="t", question_reasoning=None, evidence=evidence)  # fmt: skip
     assert [(e.page, e.text) for e in builder.oracle(q)] == [(1, "p1")]
+
+
+def test_the_start_gate_spaces_question_starts() -> None:
+    import time
+
+    from filing_analyst.evals.answers import StartGate
+
+    gate = StartGate(0.05)
+    t0 = time.monotonic()
+    for _ in range(4):
+        gate.wait()
+    assert time.monotonic() - t0 >= 0.15  # three gaps between four starts
+    StartGate(0).wait()  # no gap: returns at once

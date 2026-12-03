@@ -74,6 +74,7 @@ Tools are plain functions with typed inputs and outputs, tested without a model.
 **Baseline.** The v2 pipeline, single-shot with the router, plus closed-book, on the analyst dev split. This is the number the agent has to beat.
 
 ## Step 4: one agent with tools
+**Tool arms done (2026-12-03, D-035):** the agent beats the pipeline on peer and screen questions (12 of 12 against 8) at about 6 times the cost. Working default: `xbrl_facts`, `search_filing`, `calculator`. Step limit: 6. FinanceBench dev regression met (47/51 against 48/51). Done.
 
 **The loop.**
 - Gemini function calling over the five tools.
@@ -88,9 +89,17 @@ Tools are plain functions with typed inputs and outputs, tested without a model.
 
 **Regression check.** The agent on FinanceBench dev must not score lower than v2's single-shot pipeline, compared on paired intervals.
 
-## Step 5: verifier and parallel workers
-- **Verifier.** Every figure in an answer is checked against its cited fact or page. A figure that fails is corrected or removed. Measured as accuracy, plus the share of figures confirmed, plus cost, with and without it.
-- **Parallel workers for peer comparison and screening.** One worker per company, against the single agent on the same questions. Compared on accuracy, latency and cost. Kept only if it wins on its own keep rule.
+## Step 5: agent techniques, each tried against a keep rule (D-036)
+**Why a harder set first.** The single agent scores 0.99 on analyst dev (D-035), so accuracy there cannot show a gain. Step 5 begins with a harder dev set from the same automatic builders (more companies per question, more years), frozen before any technique runs. Techniques are also judged on measures that aren't saturated: faithfulness of cited figures, cost and latency.
+
+**Candidates, tried one at a time against the single agent, kept only if the rule in D-036 is met:**
+1. **Verifier.** Every figure in an answer is checked against the fact or page it cites. A figure that fails is corrected or removed. Measured on accuracy, the share of figures confirmed, and cost.
+2. **Orchestrator with parallel workers** for peer comparison and screening: one worker per company, the orchestrator combines them. Measured on accuracy, latency and cost.
+3. **Plan-then-execute:** a first call writes a plan (which companies, years, tools), and the agent follows it. Measured on accuracy, steps and cost.
+4. **Critic pass:** a second call reviews the answer against the trace and may revise it. Measured on accuracy and faithfulness.
+5. **Self-consistency** (several samples and a vote), tried only if 1 to 4 leave failures it could fix, because it multiplies cost.
+
+Techniques that don't meet their rule are removed, and the write-up says what they cost.
 
 ## Step 6: freeze and test
 - Freeze the agent configuration and commit it.
@@ -117,7 +126,7 @@ If the scope has to shrink, these go first, in this order:
 1. the reference harness run on the public Finance Agent questions;
 2. change detection;
 3. research briefs;
-4. parallel workers (keep the single agent).
+4. the orchestrator with parallel workers, then the plan-then-execute and critic candidates (keep the single agent).
 
 Not cut: the analyst set, the tools, the single agent with its tool ablation, and the one test run.
 

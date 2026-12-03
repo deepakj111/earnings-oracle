@@ -1,0 +1,106 @@
+{
+  "arm": "agent_steps",
+  "pairs": {
+    "analyst_dev_agent/no_sections_s20:analyst_dev_agent/no_sections": {
+      "paired": 100,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.99,
+        "arm": 0.99,
+        "diff": 0.0,
+        "diff_ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "mcnemar_p": 1.0,
+        "win_ids": [],
+        "loss_ids": []
+      },
+      "numeric_correct": {
+        "baseline": 0.9583,
+        "arm": 0.9444,
+        "diff": -0.0139,
+        "diff_ci95": [
+          -0.0417,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 1,
+        "mcnemar_p": 1.0,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 72,
+          "wins": 0,
+          "losses": 1,
+          "win_ids": [],
+          "loss_ids": [
+            "analyst_false_premise_016"
+          ]
+        },
+        "missing": 28
+      }
+    },
+    "analyst_dev_agent/no_sections_s20:analyst_dev_agent/no_sections_s6": {
+      "paired": 100,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.99,
+        "arm": 0.98,
+        "diff": -0.01,
+        "diff_ci95": [
+          -0.03,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 1,
+        "mcnemar_p": 1.0,
+        "win_ids": [],
+        "loss_ids": [
+          "analyst_peer_017"
+        ]
+      },
+      "numeric_correct": {
+        "baseline": 0.9583,
+        "arm": 0.9167,
+        "diff": -0.0417,
+        "diff_ci95": [
+          -0.0972,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 3,
+        "mcnemar_p": 0.25,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 72,
+          "wins": 0,
+          "losses": 3,
+          "win_ids": [],
+          "loss_ids": [
+            "analyst_ratio_031",
+            "analyst_ratio_061",
+            "analyst_single_065"
+          ]
+        },
+        "missing": 28
+      }
+    }
+  },
+  "decision": null
+}

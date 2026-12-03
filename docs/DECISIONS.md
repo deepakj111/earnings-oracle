@@ -1032,3 +1032,115 @@ A spot check of the gold against the printed lines covered Target's start-year l
 - Oracle had two cut-off or unparseable replies on the largest peer and screen prompts, and 5 questions with no evidence page, which ran with the closed-book prompt (the unanswerable ones, as in D-024).
 - The full run took 135 minutes at `max_concurrency` 2, and 16 judge requests were retried after HTTP 504 (6, 8 and 2 across the three runs). Building the corpus index took about 28 minutes and about $2 of embedding; it is cached.
 - Judge and numeric scorer agree on 93% of closed-book and v2 answers.
+
+## D-035 One agent with tools, and the rules its ablations are judged by
+
+**Context.** ROADMAP step 4. The v2 pipeline scores 0.94 on analyst dev (D-034). Its misses are peer and screen questions that span several filings (8 of 13 right), and nothing else except one gold error. So the agent has to show it wins where the pipeline can't, without losing the single-filing questions the pipeline already gets right. **This section was written before any agent code or run.**
+
+**Design.**
+- **One agent, one loop.** The model gets the question and the tool declarations, and calls tools until it calls `final_answer` (answer, answerable, citations). A plain text reply with no tool call is taken as the final answer. Several tool calls in one reply are all run, and their results go back together.
+- **Tools:** `xbrl_facts` (SQL), `search_filing`, `read_section`, `calculator` (D-033, D-034). `edgar_fulltext` is left out: no analyst-set question asks which filings mention a term, and it needs the live network on every call, which breaks exact replay. It joins when a question type needs it.
+- **Limits per question:** a step limit (12 by default), a token budget (400,000 input tokens summed over steps) and a time limit (600 s of the model's own call time, which is recorded with each cached turn, so a replay stops where the live run did). On the last step the model may call only `final_answer`. A question that hits a limit without an answer is recorded as declined, with the reason.
+- **Trace:** every step records the tool, its arguments, the result size, latency and tokens. The trace is stored with the answer.
+- **Replay.** The response cache key includes the whole message history and the tool declarations, tool results included, so a run replays exactly and offline.
+- **The answer runner is unchanged** apart from a new `context = "agent"`: the same judge, the same numeric scorer, the same summary, plus steps and tool calls per question. The excerpts a question's tool calls returned count as its context, so `evidence_in_context` means "a gold page was shown to the agent", and it is low by design for an agent that answers from XBRL alone.
+
+**Arms on analyst dev** (100 questions, all with the calculator). They answer ROADMAP step 4's first question, whether retrieval still earns its place.
+
+| Arm | Tools |
+|---|---|
+| `all` | `xbrl_facts`, `search_filing`, `read_section` |
+| `no_sections` | `xbrl_facts`, `search_filing` |
+| `no_search` | `xbrl_facts`, `read_section` (a whole section in place of search) |
+| `xbrl_only` | `xbrl_facts` |
+| `search_only` | `search_filing` |
+
+**Keep rules.** A net question is questions right with the arm and wrong without it, minus the reverse, paired by id. Gold-error questions (D-034) are left out of every count here.
+1. **The agent beats the v2 pipeline** only if, with the best arm: it gains at least 3 net questions on the multi-company subset (peer and screen, 12 questions without the gold error; the pipeline gets 8), **and** loses no more than 1 net question on all the others. Intervals are reported, and with 12 questions they will be wide; the rule does not wait for significance. If the rule isn't met, the agent doesn't replace the pipeline, and the write-up says so.
+2. **A tool stays in the default set** only if dropping it loses at least 2 net questions overall, or at least 2 on the type that uses it. Otherwise it goes: ties go to the simpler set. Comparisons: `all` against `no_sections` (`read_section`), `all` against `no_search` (`search_filing`), `no_search` against `xbrl_only` (`read_section`'s value without search), and `search_only` against `all` (`xbrl_facts`).
+3. **Cost breaks ties and justifies drops.** An arm within 1 net question of another and at least 25% cheaper per question replaces it.
+4. **The step limit** is then tried at 6, 12 and 20 on the winning tool set. The smallest limit within 1 net question of 20 is kept.
+5. **Regression on FinanceBench dev:** the final agent must not score below the pipeline's 0.94 by more than 2 net questions of 51. This runs once, on the final configuration.
+6. **Nothing here touches the test split.** It runs once, in step 6, with the configuration these rules choose.
+
+**Update to D-035 (2026-12-02): run 1 of the tool arms had a defect, fixed before any decision was taken from it.** The first run of the five arms ([`analyst_dev_agent_run1`](../evals/results/answers/analyst_dev_agent_run1/)) scored 0.99 (`all`), 0.97 (`no_sections`), 0.90 (`no_search`), 0.91 (`xbrl_only`) and 0.97 (`search_only`). Reading the answers showed 15 of the 500 were placeholders: "dummy", "test", "N/A", "temp" or an empty string (none in `all`, 2 in `no_sections`, 9 in `no_search`, 3 in `xbrl_only`, 1 in `search_only`). All came from the forced final turn, where a model that hadn't finished researching has to call `final_answer` anyway. Eight of the ten questions `no_search` lost against `all` were of this kind, so the arm differences mixed the tools' value with this defect.
+- **The fix**, the same for every arm: the forced turn's system prompt says the budget is spent and asks for a full answer from what was found, with "missing" and `answerable` false when the filings don't cover it. If the reply is still under 25 characters, one retry spells the reason out. It changes only forced turns, so every earlier turn replays from the cache.
+- **What it is and isn't.** It is a repair to a harness defect, found by reading answers, and applied to all arms alike before the keep rules are read. It is not tuning: the prompt for ordinary turns, the tools and the limits are unchanged. Run 1's files and comparison are kept, and the rules below are applied to the corrected re-run.
+
+**Second update to D-035 (2026-12-02): replaying the re-run offline failed for 25 to 44 questions per arm, and the cause was in `xbrl_facts`.** An offline replay of the corrected arms hit cache misses at the second turn of many questions. The tool result the agent saw on replay differed from the one it saw live: DuckDB ran each query on several threads, and a `DISTINCT` or `GROUP BY` without `ORDER BY` came back in a different row order from run to run. The agent then saw different text, so its next request had a different cache key. A new test reproduces it (1.5 million rows, 8 repeats) and fails without the fix.
+- **The fix:** the query runs on one thread, so the order repeats. It is the same data and the same SQL, so no answer changes except through row order.
+- **Consequence.** Cached turns whose tool results had come back in another order don't replay, so those questions are generated again. The arms are re-run once more, and every number from before this note is superseded by that run (the two earlier runs' files are kept only for the first, in `analyst_dev_agent_run1`). Replaying exactly is a stated requirement (PRODUCT.md, requirement 6), and this is the first time a test of it caught a leak.
+- **Latency** is now the model's recorded call time, so a replay reports the live run's latency and not the wall clock of reading the cache.
+
+**Third update to D-035 (2026-12-02): an empty turn is no longer scored as a decline.** One `all` question ended on a turn that returned nothing (the model spent its whole output budget thinking, finish reason `MAX_TOKENS`). It was judged "declined", which counts as correct on an unanswerable question, so silence earned credit; and since a cut-off turn is never cached, the question could not replay offline. An empty non-final turn now triggers the same forced final answer as a spent budget. A cut-off turn is still not cached (D-030), so a question that contains one regenerates that turn on replay, and an offline replay reports that question as an error row. That is rare (1 question in 500 here) and stated.
+
+**Results of the tool arms (2026-12-02)** ([`analyst_dev_agent`](../evals/results/answers/analyst_dev_agent/), [`agent_tools.json`](../evals/results/compare/agent_tools.json); 100 dev questions, replayed offline with no error rows). "Adjusted" leaves out the two dev gold errors (D-034).
+
+| Setting | Correct | Adjusted | Peer and screen (12) | Generation cost | Median model time | Mean steps |
+|---|---|---|---|---|---|---|
+| v2 pipeline | 0.94 | 94/98 | 8 | ~$1.9 | 6 s | 1 |
+| `all` | 0.99 | 98/98 | 12 | ~$12.0 | 91 s | 7.0 |
+| `no_sections` | 0.99 | 98/98 | 12 | ~$11.0 | 157 s | 6.6 |
+| `no_search` | 0.98 | 97/98 | 12 | ~$19.2 | 108 s | 8.9 |
+| `search_only` | 0.98 | 97/98 | 12 | ~$11.7 | 66 s | 5.8 |
+| `xbrl_only` | 0.91 | 90/98 | 12 | ~$11.5 | 85 s | 8.7 |
+
+- **Rule 1, the agent against the pipeline: met.** Plus 4 net questions on peer and screen (`peer_006`, `peer_017`, `screen_001`, `screen_002`), none lost elsewhere.
+- **`read_section`: dropped.** `all` against `no_sections`: 0 net.
+- **`search_filing`: kept.** XBRL alone loses 8 narrative questions. Against `no_search` it is only 1 net question, because a whole section can stand in for search, at about 1.7 times the cost; rule 3 picks the cheaper arm.
+- **`xbrl_facts`: kept, which departs from rule 2.** `no_sections` against `search_only` is 1 net question (`release_006`), and the rule drops a tool that adds fewer than 2. It is kept as the working default anyway, decided by the author on 2026-12-03, because dev can't tell the two apart: every setting with search answers all the comparison questions, and XBRL's case rests on screens over many companies, which dev barely has. This is not evidence that it helps. The stress set (D-036) re-tests `no_sections` against `search_only` under the same rule, and that result is binding.
+- **Working default:** `xbrl_facts`, `search_filing`, `calculator`.
+- **How much to read into these.** The agent costs about 6 times the pipeline for 4 questions in 98, all of one kind. The paired interval for `all` against the pipeline is [0.01, 0.10]. Model time was measured with 10 questions running at once and a heavy tail of stalled calls, so latency comparisons between arms are rough, and the 600 s limit ends more questions in a slow hour than in a fast one.
+
+**Rule 5 needed an adapter (2026-12-03), written before its run.** The rule was written without checking that the agent can reach FinanceBench's documents, and it can't: 11 of the 51 dev questions need a 10-Q, 8-K or earnings release that `search_filing` doesn't cover, the years are mostly older, and the XBRL store holds only the analyst set's 33 companies. For this check only, `search_filing` searches the benchmark's own filings by company, year and form (`agent/financebench_search.py`), with the same per-filing indexes and settings. The loop, prompt, limits and the other tools are unchanged. `xbrl_facts` will return nothing for most of these companies, so the check measures the loop with text search, not the XBRL tool. The comparison is `fb_dev_arms/rag_w4000_abbrev`, the final v2 pipeline.
+
+**Step limit (rule 4, 2026-12-03): 6.** On the working default ([`agent_steps.json`](../evals/results/compare/agent_steps.json)):
+
+| Step limit | Correct | Adjusted | Hit the limit | Generation cost | Median model time |
+|---|---|---|---|---|---|
+| 6 | 0.98 | 97/98 | 61 of 100 | ~$6.6 | 19 s |
+| 12 | 0.99 | 98/98 | 8 (and 13 on model time) | ~$11.0 | 157 s |
+| 20 | 0.99 | 98/98 | 2 (and 3 on tokens) | ~$13.2 | 25 s |
+
+- 6 is within 1 net question of 20 (it loses `analyst_peer_017`), so the rule keeps it. At 6 steps most questions end on the forced final turn, so that turn's quality now carries the agent.
+- Against the pipeline, 6 steps still meets rule 1, with no room to spare: plus 3 net questions (11 of 12 on peer and screen against 8).
+- **Latency correction.** The 12-step arm's 157 s median came from slow hours on Vertex, not from the agent: the 6- and 20-step runs, with the same tools, have medians of 19 s and 25 s. The model times in the tool-arm table above shouldn't be compared between rows, and no decision used them.
+- The agent costs about 3.5 times the pipeline at 6 steps ($6.6 against $1.9 per 100 questions).
+
+**Regression on FinanceBench dev (rule 5, 2026-12-03): met** ([`fb_dev_agent`](../evals/results/answers/fb_dev_agent/), [`agent_financebench.json`](../evals/results/compare/agent_financebench.json); the final configuration, 51 questions).
+
+| Setting | Correct | Generation cost | Median model time |
+|---|---|---|---|
+| v2 pipeline | 48/51 (0.94) | ~$1.1 | |
+| Agent, 6 steps | 47/51 (0.92) | ~$3.4 | 24 s |
+
+- Net −1 question (it wins `financebench_id_00585`, loses `00080` and `00299`); the rule allows −2. The paired interval is [−0.08, +0.04].
+- **This is the weaker side of the agent.** On single-filing questions about documents it wasn't designed around, it is no better than the pipeline at about three times the cost.
+- 43 of 51 questions hit the step limit and were answered on the forced turn. On `00299` that turn returned an empty answer even after its retry, so the repair of run 1's defect doesn't catch every case. More steps might help here; the step limit was chosen on analyst dev and is not re-tuned on this check.
+- The first attempt raised errors on two questions: the model cited a filing whose PDF isn't on disk, and evidence matching tried to open it. A missing filing now counts as not evidence, with a test.
+
+**Step 4 in sum.** The agent replaces the pipeline for questions that compare companies (11 of 12 against 8 on analyst dev) and costs more everywhere (about 3.5 times at 6 steps). On single-filing questions it adds nothing. Whether the product should route single-filing questions to the pipeline is a question for step 7, with the stress set's results in hand.
+
+## D-036 More agent techniques are tried, each against a rule written first
+
+**Context.** The all-tools agent scores 0.99 on analyst dev (D-035), up from the pipeline's 0.94, with the five misses of the pipeline fixed. PRODUCT.md rules out extra agent roles unless they win, and the plan is to try the common production patterns anyway and keep only those that do. **This section was written before any of them was built or run.**
+
+**The measurement problem.** Dev has one real miss left, and the gold-error questions. A technique can't show an accuracy gain there. Two changes:
+1. **A harder dev set ("stress"),** from the same automatic builders as the analyst set (D-032): peer and screen questions over 5 to 8 companies, multi-year trends for several companies, and ratios needing two or more inputs per company. Gold comes from XBRL as before, with the same checks, and no model writes or answers anything. It is frozen, with fingerprints, before any technique runs, and gets its own result files. It is dev-side: the test split stays untouched until step 6.
+2. **Faithfulness as a metric.** The share of figures in an answer that appear in the fact or page the answer cites, checked by a program (the value, allowing rounding and unit scale), with no model. It can move when accuracy can't.
+
+**Candidates**
+| # | Technique | What is built |
+|---|---|---|
+| 1 | Verifier | Extract each figure and its citation from the answer. Check it against the tool results the agent saw, by program. A failed figure goes back to the agent once to correct or drop. |
+| 2 | Orchestrator with parallel workers | For a question naming several companies, one worker per company runs the single agent's loop on its part. The orchestrator combines the results and does the cross-company arithmetic. |
+| 3 | Plan-then-execute | One call writes a plan (companies, years, tools, the calculation). The agent runs it and may deviate, saying why. |
+| 4 | Critic | One call reads the question, the trace and the answer, and returns "ok" or a revision. |
+| 5 | Self-consistency | Three samples at temperature above zero, and the majority answer. Tried only if 1 to 4 leave failures it could fix. |
+
+**Keep rules.** "Net questions" are paired by id, with gold-error questions left out. Each candidate is compared with the single agent at its chosen tool set, on analyst dev and on stress, and must also not lose on FinanceBench dev (more than 1 net question of 51).
+- **Accuracy path:** at least 2 net questions on stress and no net loss on analyst dev.
+- **Faithfulness path** (verifier and critic): at least 5 points more figures confirmed on stress, with no more than 1 net question lost anywhere.
+- **Efficiency path** (orchestrator, plan): within 1 net question on both sets and at least 25% lower median latency or cost per question.
+- A candidate is judged on its own against the single agent. A kept candidate becomes part of the baseline for the next, in the order above.
+- A candidate that meets no path is removed, and the write-up reports what it cost and what it did.

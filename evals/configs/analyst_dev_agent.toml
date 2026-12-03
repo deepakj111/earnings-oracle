@@ -1,0 +1,42 @@
+# The agent on the analyst dev split under each tool set (D-035). Keep rules are in
+# D-035, written before any of these ran. Same judge and numeric scorer as the baseline.
+dataset = "analyst"
+split = "dev"
+
+[[run]]
+name = "all"
+context = "agent"
+tools = "all"
+
+[[run]]
+name = "no_sections"
+context = "agent"
+tools = "no_sections"
+
+[[run]]
+name = "no_search"
+context = "agent"
+tools = "no_search"
+
+[[run]]
+name = "xbrl_only"
+context = "agent"
+tools = "xbrl_only"
+
+[[run]]
+name = "search_only"
+context = "agent"
+tools = "search_only"
+
+# The step limit on the working default (D-035, rule 4). The 12-step run is `no_sections`.
+[[run]]
+name = "no_sections_s6"
+context = "agent"
+tools = "no_sections"
+step_limit = 6
+
+[[run]]
+name = "no_sections_s20"
+context = "agent"
+tools = "no_sections"
+step_limit = 20

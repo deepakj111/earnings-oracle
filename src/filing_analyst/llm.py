@@ -77,6 +77,61 @@ class Completion:
     latency_s: float | None = None  # wall time of the API call that produced it
 
 
+@dataclass(frozen=True)
+class Step:
+    """One model turn in a tool-calling conversation (`LLM.chat`)."""
+
+    text: str
+    # {"name", "args"} per call, plus "signature" (base64) when the model attached a
+    # thought signature, which it must be given back with the call on the next turn.
+    calls: list[dict[str, Any]]
+    model: str
+    input_tokens: int
+    output_tokens: int
+    cached: bool
+    finish_reason: str = ""
+    latency_s: float | None = None
+
+
+def _contents(messages: list[dict[str, Any]]) -> list[Any]:
+    """Messages as plain dicts -> SDK contents. Roles: "user" (text), "model" (text and
+    calls) and "tool" (results, one per call of the model turn before it)."""
+    out = []
+    for m in messages:
+        if m["role"] == "user":
+            out.append(types.Content(role="user", parts=[types.Part(text=m["text"])]))
+        elif m["role"] == "model":
+            parts = [types.Part(text=m["text"])] if m.get("text") else []
+            for c in m.get("calls", []):
+                sig = base64.b64decode(c["signature"]) if c.get("signature") else None
+                parts.append(types.Part(
+                    function_call=types.FunctionCall(name=c["name"], args=c["args"]),
+                    thought_signature=sig,
+                ))  # fmt: skip
+            out.append(types.Content(role="model", parts=parts))
+        else:
+            parts = [types.Part.from_function_response(name=r["name"], response=r["response"])
+                     for r in m["results"]]  # fmt: skip
+            out.append(types.Content(role="user", parts=parts))
+    return out
+
+
+def _parse_step(response: Any) -> tuple[str, list[dict[str, Any]]]:
+    candidates = getattr(response, "candidates", None) or []
+    content = getattr(candidates[0], "content", None) if candidates else None
+    text, calls = [], []
+    for part in getattr(content, "parts", None) or []:
+        if getattr(part, "function_call", None) is not None:
+            fc = part.function_call
+            call: dict[str, Any] = {"name": fc.name, "args": dict(fc.args or {})}
+            if getattr(part, "thought_signature", None):
+                call["signature"] = base64.b64encode(part.thought_signature).decode()
+            calls.append(call)
+        elif getattr(part, "text", None) and not getattr(part, "thought", False):
+            text.append(part.text)
+    return "".join(text), calls
+
+
 def _finish_reason(response: Any) -> str:
     candidates = getattr(response, "candidates", None) or []
     reason = getattr(candidates[0], "finish_reason", None) if candidates else None
@@ -188,6 +243,84 @@ class LLM:
         if self._cache is not None and result.text and result.finish_reason in ("", "STOP"):
             stored = {k: v for k, v in result.__dict__.items() if k != "cached"}
             self._cache.put(key, self.namespace, stored)
+        return result
+
+    def chat(
+        self,
+        messages: list[dict[str, Any]],
+        *,
+        model: str,
+        system: str,
+        tools: list[dict[str, Any]],
+        only_tool: str | None = None,
+        temperature: float = 0.0,
+        max_output_tokens: int = 4096,
+        thinking_budget: int | None = None,
+    ) -> Step:
+        """One turn of a conversation in which the model may call `tools` (name,
+        description and JSON-schema parameters each). With `only_tool`, it must call that
+        one. The cache key is the whole history plus the declarations, so a run whose
+        tool results are the same replays exactly."""
+        payload = {
+            "op": "chat", "model": model, "system": system, "messages": messages,
+            "tools": tools, "only_tool": only_tool, "temperature": temperature,
+            "max_output_tokens": max_output_tokens, "thinking_budget": thinking_budget,
+        }  # fmt: skip
+        key = request_key(self.namespace, payload)
+        if self._cache is not None and (hit := self._cache.get(key)) is not None:
+            return Step(**{**hit, "cached": True})
+        if self.offline:
+            raise CacheMissError(f"offline: no cached response for {model} ({self.namespace})")
+
+        declared = [t for t in tools if only_tool is None or t["name"] == only_tool]
+        config = types.GenerateContentConfig(
+            system_instruction=system,
+            temperature=temperature,
+            max_output_tokens=max_output_tokens,
+            tools=[types.Tool(function_declarations=[
+                types.FunctionDeclaration(
+                    name=t["name"], description=t["description"],
+                    parameters_json_schema=t["parameters"],
+                ) for t in declared
+            ])],
+            automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+        )  # fmt: skip
+        if only_tool is not None:
+            config.tool_config = types.ToolConfig(
+                function_calling_config=types.FunctionCallingConfig(
+                    mode=types.FunctionCallingConfigMode.ANY, allowed_function_names=[only_tool]
+                )
+            )
+        if thinking_budget is not None:
+            config.thinking_config = types.ThinkingConfig(thinking_budget=thinking_budget)
+
+        started = time.perf_counter()
+        response = self._with_retries(
+            lambda: self._client_for(get_settings().generation_location).models.generate_content(
+                model=model, contents=_contents(messages), config=config
+            )
+        )
+        latency_s = round(time.perf_counter() - started, 3)
+        usage = response.usage_metadata
+        text, calls = _parse_step(response)
+        result = Step(
+            text=text,
+            calls=calls,
+            model=model,
+            input_tokens=(usage.prompt_token_count or 0) if usage else 0,
+            output_tokens=(
+                (usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0)
+                if usage
+                else 0
+            ),
+            cached=False,
+            finish_reason=_finish_reason(response),
+            latency_s=latency_s,
+        )
+        if self._cache is not None and (text or calls) and result.finish_reason in ("", "STOP"):
+            self._cache.put(
+                key, self.namespace, {k: v for k, v in result.__dict__.items() if k != "cached"}
+            )
         return result
 
     def embed(
