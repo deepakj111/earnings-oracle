@@ -183,3 +183,28 @@ def test_declarations_name_every_tool_once() -> None:
     names = [d["name"] for d in declared]
     assert len(names) == len(set(names)) == 4
     assert all(d["parameters"]["type"] == "object" for d in declared)
+
+
+def test_the_verifier_sends_unconfirmed_figures_back_once() -> None:
+    llm = Script(
+        step(final("Revenue was $5 million in fiscal 2025.")),
+        step(final("Revenue was $6 million in fiscal 2025.")),
+    )
+    r = run_agent(llm, "q", [], model="m", check=lambda a: ["$5 million"])  # type: ignore[arg-type]
+    assert r.answer.text.startswith("Revenue was $6") and r.flagged == 1 and r.steps == 1
+    assert llm.seen[1]["only_tool"] == FINAL and llm.seen[1]["n_messages"] == 3
+    assert r.answer.input_tokens == 200
+    assert next(t for t in r.trace if "verify" in t)["revised"]
+
+
+def test_the_verifier_adds_no_turn_when_every_figure_is_confirmed() -> None:
+    llm = Script(step(final("Revenue was $5 million in fiscal 2025.")))
+    r = run_agent(llm, "q", [], model="m", check=lambda a: [])  # type: ignore[arg-type]
+    assert r.flagged == 0 and len(llm.seen) == 1
+
+
+def test_a_placeholder_revision_leaves_the_first_answer() -> None:
+    llm = Script(step(final("Revenue was $5 million in fiscal 2025.")), step(final("test")))
+    r = run_agent(llm, "q", [], model="m", check=lambda a: ["$5 million"])  # type: ignore[arg-type]
+    assert r.answer.text.startswith("Revenue was $5")
+    assert not next(t for t in r.trace if "verify" in t)["revised"]

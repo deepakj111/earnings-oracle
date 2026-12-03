@@ -32,3 +32,13 @@ name = "agent_s12"
 context = "agent"
 tools = "no_sections"
 step_limit = 12
+
+# The verifier (D-036) on the 6-step agent: the same trajectory from its cache, plus one
+# turn when figures in the answer are not found in what it cites.
+[[run]]
+name = "agent_verify"
+context = "agent"
+tools = "no_sections"
+step_limit = 6
+verify = true
+replay_of = "agent"

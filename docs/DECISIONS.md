@@ -1188,3 +1188,9 @@ Two departures from the wording above, fixed with the set: the screen questions 
 - Cut-off replies carry no citations and are left out. One 12-step question that does not replay has no XBRL citations kept.
 - A computed difference or sum counts as unconfirmed, the same for every setting.
 - **A second bar, as for accuracy:** a larger budget alone raises the share by 6 points, so the faithfulness path also requires a share at least as high as the 12-step agent's.
+
+**The verifier as built, before its first run (2026-12-03).** After the agent's final answer, a program looks for each figure in what the answer cites. If any is missing, the agent gets one more `final_answer` turn naming them, with no further tool calls; an empty revision leaves the first answer. Two points to read the result with:
+- It departs from the table above, which says figures are checked against the tool results the agent saw. It checks them against what the answer cites, because that is what a reader can follow.
+- The check is the faithfulness metric's own. A higher share is therefore expected by construction. What the run measures is how far the model can fix its figures and citations when told, what that does to accuracy, and what it costs.
+
+Each verifier run replays its base run's cached turns, so the two differ only by the extra turn.

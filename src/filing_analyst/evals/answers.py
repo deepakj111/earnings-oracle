@@ -31,7 +31,7 @@ import threading
 import time
 import tomllib
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from pathlib import Path
@@ -60,11 +60,12 @@ from filing_analyst.datasets.financebench import (
     split,
 )
 from filing_analyst.evals.evidence import EvidenceMatcher
+from filing_analyst.evals.faithfulness import check_row, fact_values
 from filing_analyst.evals.judge import JUDGE_VERSION, Verdict, judge
 from filing_analyst.evals.numeric import score as score_numeric
 from filing_analyst.evals.retrieval import git_state
 from filing_analyst.evals.stats import bootstrap_ci
-from filing_analyst.generate.answer import PROMPT_VERSION, Excerpt, answer_question
+from filing_analyst.generate.answer import PROMPT_VERSION, Answer, Excerpt, answer_question
 from filing_analyst.ingest.pdf import load_or_parse
 from filing_analyst.llm import LLM, CacheMissError
 from filing_analyst.pipeline import Retriever
@@ -189,6 +190,29 @@ class ContextBuilder:
         raise ValueError(f"unknown context {kind!r}")
 
 
+def verifier(contexts: ContextBuilder) -> Callable[[Answer], list[str]]:
+    """The figures of an answer that nothing it cites confirms, as written (D-036). The
+    check is the faithfulness metric's own, over the filings of the run's dataset."""
+
+    def page(doc_name: str, number: int) -> str:
+        try:
+            pages = contexts.pages(doc_name)
+        except (KeyError, FileNotFoundError):  # a cited filing that isn't there
+            return ""
+        return pages[number] if 0 <= number < len(pages) else ""
+
+    def check(answer: Answer) -> list[str]:
+        row = {
+            "answer": answer.text,
+            "cited_pages": answer.cited_pages,
+            "cited_facts": answer.cited_facts,
+        }
+        _, missing = check_row(row, page, fact_values)
+        return [f.text for f in missing]
+
+    return check
+
+
 def evaluate_question(
     q: Question,
     run: dict[str, Any],
@@ -212,6 +236,7 @@ def evaluate_question(
             model=run.get("model", s.generation_model),
             step_limit=int(run.get("step_limit", 12)),
             thinking_budget=run.get("thinking_budget"),
+            check=verifier(contexts) if run.get("verify") else None,
         )
         excerpts, answer = agent.excerpts, agent.answer
     else:
@@ -275,6 +300,7 @@ def evaluate_question(
                 "steps": agent.steps,
                 "tool_calls": agent.tool_calls,
                 "stopped": agent.stopped,
+                **({} if agent.flagged is None else {"flagged": agent.flagged}),
                 "trace": agent.trace,
             }
         ),
@@ -483,7 +509,9 @@ def main() -> None:
         repeat = int(run.get("repeat", 0))
         gen_llm = LLM(
             cache=cache,
-            namespace=f"answers:{args.config.stem}:{run['name']}:r{repeat}",
+            # `replay_of` shares another run's cache, so the two differ only in what
+            # this run adds (the verifier's extra turn).
+            namespace=f"answers:{args.config.stem}:{run.get('replay_of', run['name'])}:r{repeat}",
             offline=args.offline,
         )
         gate = StartGate(args.stagger)

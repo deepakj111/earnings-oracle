@@ -28,7 +28,7 @@ import argparse
 import json
 import re
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -58,6 +58,7 @@ class Figure:
     value: float  # in units
     half_step: float  # half of the last written digit, in units
     scaled: bool  # written with a scale word
+    text: str = field(default="", compare=False)  # as written
 
 
 def figures(text: str) -> list[Figure]:
@@ -73,7 +74,7 @@ def figures(text: str) -> list[Figure]:
         number = m["num"].replace(",", "")
         decimals = len(number.partition(".")[2])
         step = 0.5 * 10**-decimals * scale
-        found[Figure(float(number) * scale, step, bool(word))] = None
+        found.setdefault(Figure(float(number) * scale, step, bool(word), m[0].strip()), None)
     return list(found)
 
 
@@ -118,20 +119,30 @@ def page_text(doc_name: str, page: int) -> str:
     return ""  # a cited filing that isn't there confirms nothing
 
 
+def check_row(
+    row: dict[str, Any],
+    page: Callable[[str, int], str] = page_text,
+    lookup: Callable[[str, str], list[float]] = fact_values,
+) -> tuple[list[Figure], list[Figure]]:
+    """The figures one answer states, and those among them that nothing cited confirms."""
+    stated = figures(row.get("answer", ""))
+    if not stated:
+        return [], []
+    printed: set[float] = set()
+    for doc_name, number in {(d, p) for d, p in row.get("cited_pages", [])}:
+        printed |= printed_numbers(page(doc_name, number))
+    values = [v for filing, text in row.get("cited_facts", []) for v in lookup(filing, text)]
+    return stated, [f for f in stated if not confirmed(f, printed, values)]
+
+
 def score_row(
     row: dict[str, Any],
     page: Callable[[str, int], str] = page_text,
     lookup: Callable[[str, str], list[float]] = fact_values,
 ) -> tuple[int, int]:
     """(figures confirmed, figures stated) for one answer."""
-    stated = figures(row.get("answer", ""))
-    if not stated:
-        return 0, 0
-    printed: set[float] = set()
-    for doc_name, number in {(d, p) for d, p in row.get("cited_pages", [])}:
-        printed |= printed_numbers(page(doc_name, number))
-    values = [v for filing, text in row.get("cited_facts", []) for v in lookup(filing, text)]
-    return sum(confirmed(f, printed, values) for f in stated), len(stated)
+    stated, missing = check_row(row, page, lookup)
+    return len(stated) - len(missing), len(stated)
 
 
 def score_run(rows: list[dict[str, Any]]) -> dict[str, Any]:

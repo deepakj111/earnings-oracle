@@ -8,3 +8,12 @@ name = "agent"
 context = "agent"
 tools = "no_sections"
 step_limit = 6  # chosen by rule 4
+
+# The verifier (D-036) over the same trajectories as `agent`.
+[[run]]
+name = "agent_verify"
+context = "agent"
+tools = "no_sections"
+step_limit = 6
+verify = true
+replay_of = "agent"
