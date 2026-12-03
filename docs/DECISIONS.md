@@ -1173,3 +1173,18 @@ Two departures from the wording above, fixed with the set: the screen questions 
 - A network outage failed 66 questions in the first full run; the re-run answered them from the same cache.
 
 **A second bar for the techniques, written before any is built.** The 6-step agent is short of budget on this set, so a technique could pass the accuracy path just by spending more. On stress, the accuracy path therefore also requires no net loss against the 12-step agent.
+
+**The faithfulness metric, before the verifier is built (2026-12-03)** (`evals/faithfulness.py`, [`faithfulness/stress.json`](../evals/results/faithfulness/stress.json)). A figure is a money amount or large count in the answer. It is confirmed when a cited page prints it, or the facts table holds it under the cited filing and concept. Percentages are left out: the ratios here are computed and appear in no filing. Agent answers now keep their XBRL citations, which were dropped before. The values the model writes inside a citation are never used.
+
+| Setting on stress | Figures confirmed |
+|---|---|
+| Agent, 6 steps | 1015 of 1201 (84.5%) |
+| Agent, 12 steps | 1495 of 1650 (90.6%) |
+| Agent without `xbrl_facts` | 1008 of 1143 (88.2%) |
+| Oracle | 1166 of 1229 (94.9%) |
+| v2 pipeline (mostly declines) | 98 of 98 |
+
+- Two faults were fixed after reading unconfirmed figures, before any technique existed: LaTeX hid scale words, and a bare "$9,447" under an "in millions" heading did not match its fact.
+- Cut-off replies carry no citations and are left out. One 12-step question that does not replay has no XBRL citations kept.
+- A computed difference or sum counts as unconfirmed, the same for every setting.
+- **A second bar, as for accuracy:** a larger budget alone raises the share by 6 points, so the faithfulness path also requires a share at least as high as the 12-step agent's.

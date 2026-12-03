@@ -89,6 +89,9 @@ def _final(args: dict[str, Any]) -> Answer:
                 for c in cites
                 if c.get("filing") and c.get("page")
             ],
+            cited_facts=[
+                (str(c.get("filing", "")), str(c["fact"])) for c in cites if c.get("fact")
+            ],
         )
     except (KeyError, TypeError, ValueError):
         return Answer(text=str(args.get("answer", "")), answerable=True, citations=[],

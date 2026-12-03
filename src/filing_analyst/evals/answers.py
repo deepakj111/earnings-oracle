@@ -265,6 +265,7 @@ def evaluate_question(
         "gold": q.answer,
         "answer": answer.text,
         "cited_pages": answer.cited_pages,
+        **({"cited_facts": answer.cited_facts} if answer.cited_facts else {}),
         "judge_reason": verdict.reason if verdict else "",
         **extra,
         **(

@@ -42,6 +42,8 @@ class Answer:
     parse_failed: bool = False
     finish_reason: str = ""
     latency_s: float | None = None  # generation call only; None if never timed
+    # An agent's XBRL citations: (filing, the model's description of the fact).
+    cited_facts: list[tuple[str, str]] = field(default_factory=list)
 
 
 SYSTEM = """You are a careful financial analyst answering questions about company filings.
