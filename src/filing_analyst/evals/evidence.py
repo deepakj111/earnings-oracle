@@ -41,8 +41,13 @@ class EvidenceMatcher:
 
     @lru_cache(maxsize=200_000)  # noqa: B019 (one long-lived matcher per run)
     def _page_tokens(self, doc_name: str, page: int) -> frozenset[str]:
-        pages = self._pages(doc_name)
-        return frozenset(tokens(pages[page])) if page < len(pages) else frozenset()
+        try:
+            pages = self._pages(doc_name)
+        except (FileNotFoundError, KeyError):
+            # An agent cites filings in its own words; one that isn't on disk is simply
+            # not evidence, and must not fail the question being scored.
+            return frozenset()
+        return frozenset(tokens(pages[page])) if 0 <= page < len(pages) else frozenset()
 
     def relevant(self, ref: PageRef, evidence: tuple[Evidence, ...]) -> bool:
         for ev in evidence:
