@@ -1107,6 +1107,20 @@ A spot check of the gold against the printed lines covered Target's start-year l
 - **Latency correction.** The 12-step arm's 157 s median came from slow hours on Vertex, not from the agent: the 6- and 20-step runs, with the same tools, have medians of 19 s and 25 s. The model times in the tool-arm table above shouldn't be compared between rows, and no decision used them.
 - The agent costs about 3.5 times the pipeline at 6 steps ($6.6 against $1.9 per 100 questions).
 
+**Regression on FinanceBench dev (rule 5, 2026-12-03): met** ([`fb_dev_agent`](../evals/results/answers/fb_dev_agent/), [`agent_financebench.json`](../evals/results/compare/agent_financebench.json); the final configuration, 51 questions).
+
+| Setting | Correct | Generation cost | Median model time |
+|---|---|---|---|
+| v2 pipeline | 48/51 (0.94) | ~$1.1 | |
+| Agent, 6 steps | 47/51 (0.92) | ~$3.4 | 24 s |
+
+- Net −1 question (it wins `financebench_id_00585`, loses `00080` and `00299`); the rule allows −2. The paired interval is [−0.08, +0.04].
+- **This is the weaker side of the agent.** On single-filing questions about documents it wasn't designed around, it is no better than the pipeline at about three times the cost.
+- 43 of 51 questions hit the step limit and were answered on the forced turn. On `00299` that turn returned an empty answer even after its retry, so the repair of run 1's defect doesn't catch every case. More steps might help here; the step limit was chosen on analyst dev and is not re-tuned on this check.
+- The first attempt raised errors on two questions: the model cited a filing whose PDF isn't on disk, and evidence matching tried to open it. A missing filing now counts as not evidence, with a test.
+
+**Step 4 in sum.** The agent replaces the pipeline for questions that compare companies (11 of 12 against 8 on analyst dev) and costs more everywhere (about 3.5 times at 6 steps). On single-filing questions it adds nothing. Whether the product should route single-filing questions to the pipeline is a question for step 7, with the stress set's results in hand.
+
 ## D-036 More agent techniques are tried, each against a rule written first
 
 **Context.** The all-tools agent scores 0.99 on analyst dev (D-035), up from the pipeline's 0.94, with the five misses of the pipeline fixed. PRODUCT.md rules out extra agent roles unless they win, and the plan is to try the common production patterns anyway and keep only those that do. **This section was written before any of them was built or run.**
