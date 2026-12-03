@@ -6,7 +6,11 @@ only about that company, and the workers run at the same time. A last agent, wit
 the calculator, compares their reports and gives the answer; the verifier, if on, checks
 that final answer.
 
-The recorded latency is the naming call, plus the slowest worker, plus the combiner.
+With `plan`, one more call first writes a short plan, and every agent gets it with its
+task; an agent may depart from it and says why.
+
+The recorded latency is the naming call, plus the planning call, plus the slowest
+worker, plus the combiner.
 """
 
 from __future__ import annotations
@@ -52,6 +56,42 @@ COMBINE_TASK = (
 )
 
 
+PLAN_SYSTEM = (
+    "Write a short plan for answering a question about public companies from their SEC "
+    "filings: the companies and fiscal years, which tool gets each figure and which XBRL "
+    "concept or filing section to look for, and the calculation. At most 150 words. Do not "
+    "answer the question and do not state any figure."
+)
+WRITE_PLAN = {
+    "name": "write_plan",
+    "description": "The plan for answering the question.",
+    "parameters": {
+        "type": "object",
+        "properties": {"plan": {"type": "string"}},
+        "required": ["plan"],
+    },
+}
+
+PLAN_NOTE = (
+    "\n\nA plan written before any research:\n{plan}\n"
+    "Follow it where it holds. If a filing or a result shows it is wrong, depart from it "
+    "and say why in your answer."
+)
+
+
+def plan_for(
+    llm: LLM, question: str, tools: list[Tool], model: str, thinking_budget: int | None
+) -> Any:
+    listed = "\n".join(f"- {t.name}: {t.description}" for t in tools)
+    turn = llm.chat(
+        [{"role": "user", "text": f"Question: {question}\n\nTools available:\n{listed}"}],
+        model=model, system=PLAN_SYSTEM, tools=[WRITE_PLAN], only_tool="write_plan",
+        thinking_budget=thinking_budget,
+    )  # fmt: skip
+    args = turn.calls[0]["args"] if turn.calls else {}
+    return str(args.get("plan") or "").strip(), turn
+
+
 def companies_in(llm: LLM, question: str, model: str, thinking_budget: int | None) -> Any:
     turn = llm.chat(
         [{"role": "user", "text": question}], model=model, system=SPLIT_SYSTEM,
@@ -82,6 +122,7 @@ def run_orchestrator(
     step_limit: int = 6,
     thinking_budget: int | None = None,
     check: Callable[[Answer], list[str]] | None = None,
+    plan: bool = False,
 ) -> AgentResult:
     def agent(task: str, tools: list[Tool], **kw: Any) -> AgentResult:
         return run_agent(llm, task, tools, model=model, step_limit=step_limit,
@@ -91,24 +132,38 @@ def run_orchestrator(
     naming = {"step": 0, "companies": names, "input_tokens": split.input_tokens,
               "output_tokens": split.output_tokens, "latency_s": split.latency_s}  # fmt: skip
 
+    before = [naming]
+    calls = [split]
+    note = ""
+    if plan:
+        text, planned = plan_for(llm, question, tools, model, thinking_budget)
+        note = PLAN_NOTE.format(plan=text) if text else ""
+        before.append({"step": 0, "plan": text, "input_tokens": planned.input_tokens,
+                       "output_tokens": planned.output_tokens,
+                       "latency_s": planned.latency_s})  # fmt: skip
+        calls.append(planned)
+
     if not 2 <= len(names) <= MAX_COMPANIES:
-        single = agent(question, tools, check=check)
+        single = agent(question + note, tools, check=check)
         workers: list[AgentResult] = []
     else:
-        tasks = [WORKER_TASK.format(question=question, company=n) for n in names]
+        tasks = [WORKER_TASK.format(question=question, company=n) + note for n in names]
         with ThreadPoolExecutor(max_workers=len(tasks)) as pool:
             workers = list(pool.map(lambda t: agent(t, tools), tasks))
         reports = [report(n, w) for n, w in zip(names, workers, strict=True)]
         task = COMBINE_TASK.format(question=question, reports=json.dumps(reports, indent=1))
         calculator = [t for t in tools if t.name == "calculator"]
-        single = agent(task, calculator, check=check)
+        single = agent(task + note, calculator, check=check)
 
     answer = single.answer
-    answer.input_tokens += split.input_tokens + sum(w.answer.input_tokens for w in workers)
-    answer.output_tokens += split.output_tokens + sum(w.answer.output_tokens for w in workers)
+    answer.input_tokens += sum(c.input_tokens for c in calls)
+    answer.input_tokens += sum(w.answer.input_tokens for w in workers)
+    answer.output_tokens += sum(c.output_tokens for c in calls)
+    answer.output_tokens += sum(w.answer.output_tokens for w in workers)
     slowest = max((w.answer.latency_s or 0.0 for w in workers), default=0.0)
-    answer.latency_s = round((split.latency_s or 0.0) + slowest + (answer.latency_s or 0.0), 3)
-    trace = [naming]
+    first = sum(c.latency_s or 0.0 for c in calls)
+    answer.latency_s = round(first + slowest + (answer.latency_s or 0.0), 3)
+    trace = before
     for name, worker in zip(names, workers, strict=False):
         trace += [{**t, "worker": name} for t in worker.trace]
     return AgentResult(

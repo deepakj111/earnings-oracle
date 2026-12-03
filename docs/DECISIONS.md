@@ -1232,3 +1232,7 @@ Each verifier run replays its base run's cached turns, so the two differ only by
 - **Latency is rough.** It is recorded model time, includes retries after server timeouts (some calls took over 300 s), and these runs had more calls in flight than the runs they are compared with. FinanceBench and the unsplit analyst dev questions replay the single agent's cache.
 - **For the product:** on the 12 split analyst dev questions the median went from 25 s to 95 s and input tokens roughly tripled, for one more correct answer. It earns its cost on many-company questions that a single agent cannot finish, not on every comparison. Where to draw that line is left to step 7, with the routing question.
 - **From here** the orchestrator is part of the baseline for the remaining candidates.
+
+**Plan-then-execute as built, before its first run (2026-12-03).** One call writes a plan of at most 150 words (companies, years, tools, concepts, calculation, no figures). The orchestrator's naming call is unchanged; every agent (workers, combiner, or the single agent) gets the plan with its task and may depart from it, saying why.
+- **Compared with** the orchestrator with the verifier on stress, analyst dev and FinanceBench dev, under the same two paths. The accuracy path needs at least 2 more net questions on stress than the orchestrator's 55 of 60, and no net loss on analyst dev.
+- **Efficiency path:** within 1 net question on both, and at least 25% lower median latency or cost per question than the orchestrator, on stress.

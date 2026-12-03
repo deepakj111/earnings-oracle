@@ -32,6 +32,8 @@ class Model:
         task = messages[0]["text"]
         if kw["only_tool"] == "list_companies":
             return turn("list_companies", {"companies": self.companies})
+        if kw["only_tool"] == "write_plan":
+            return turn("write_plan", {"plan": "Query revenue, then compare."}, latency=2.0)
         with self._lock:
             self.tasks.append((task, [t["name"] for t in kw["tools"]]))
         if "Research only Acme" in task:
@@ -45,9 +47,9 @@ def tool(name: str) -> Tool:
     return Tool(name, name, {"type": "object", "properties": {}}, lambda: {})
 
 
-def run(model: Model) -> Any:
+def run(model: Model, **kw: Any) -> Any:
     tools = [tool("xbrl_facts"), tool("calculator")]
-    return run_orchestrator(model, "Which is larger?", tools, model="m")  # type: ignore[arg-type]
+    return run_orchestrator(model, "Which is larger?", tools, model="m", **kw)  # type: ignore[arg-type]
 
 
 def test_each_company_gets_a_worker_and_the_combiner_only_calculates() -> None:
@@ -68,3 +70,12 @@ def test_one_company_goes_to_the_single_agent() -> None:
     r = run(model)
     assert [t for t, _ in model.tasks] == ["Which is larger?"]
     assert r.answer.input_tokens == 200 and r.steps == 1
+
+
+def test_every_agent_gets_the_plan_and_it_is_counted() -> None:
+    model = Model(["Acme", "Bolt"])
+    r = run(model, plan=True)
+    assert len(model.tasks) == 3
+    assert all("Query revenue, then compare." in task for task, _ in model.tasks)
+    assert r.answer.input_tokens == 500 and r.answer.latency_s == 9.0
+    assert r.trace[1]["plan"] == "Query revenue, then compare."
