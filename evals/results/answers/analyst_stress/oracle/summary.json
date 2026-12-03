@@ -1,0 +1,105 @@
+{
+  "config": {
+    "dataset": "analyst_stress",
+    "run": {
+      "name": "oracle",
+      "context": "oracle"
+    }
+  },
+  "models": {
+    "generator": "gemini-3.8-flash",
+    "judge": "gemini-4-argon"
+  },
+  "versions": {
+    "prompt": "answer-v1",
+    "judge": "judge-v2"
+  },
+  "questions": 60,
+  "results": {
+    "n": 60,
+    "unjudged": 0,
+    "correct": {
+      "mean": 0.9667,
+      "ci95": [
+        0.9167,
+        1.0
+      ]
+    },
+    "declined": {
+      "mean": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "evidence_in_context": {
+      "mean": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "cites_evidence": {
+      "mean": 0.8667,
+      "ci95": [
+        0.7833,
+        0.95
+      ]
+    },
+    "incorrect": 0.0333,
+    "correct_by_type": {
+      "analyst-stress_combined": 0.9167,
+      "analyst-stress_growth": 1.0,
+      "analyst-stress_peer": 1.0,
+      "analyst-stress_screen": 0.9167,
+      "analyst-stress_threshold": 1.0
+    },
+    "tokens": {
+      "gen_in": 2462207,
+      "gen_out": 161065,
+      "judge_in": 74993,
+      "judge_out": 4405
+    },
+    "estimated_cost_usd": {
+      "generation": 5.143,
+      "judge": 0.194,
+      "note": "high estimates from list prices; includes cached calls; check GCP billing"
+    },
+    "numeric_correct": {
+      "mean": 0.9167,
+      "ci95": [
+        0.75,
+        1.0
+      ]
+    },
+    "numeric_labels": {
+      "correct": 11,
+      "unparsed": 1
+    },
+    "judge_agrees_with_numeric": 1.0,
+    "mean_context_words": 20008.0,
+    "no_context": 0,
+    "parse_failures": 10,
+    "cut_off": {
+      "n": 10,
+      "judged_correct": 8
+    },
+    "generation_latency_s": {
+      "n": 60,
+      "p50": 18.79,
+      "p95": 28.7
+    }
+  },
+  "git": {
+    "commit": "dc481b336a0106f02f227b0ff1f20e902f1b63af",
+    "uncommitted": []
+  },
+  "seconds": 404.2,
+  "api_retries": {
+    "generation": {},
+    "judge": {
+      "504": 1
+    }
+  },
+  "offline": false
+}

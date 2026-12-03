@@ -1152,3 +1152,24 @@ Two departures from the wording above, fixed with the set: the screen questions 
 **Runs on it** (`analyst_stress.toml`): the v2 pipeline, the oracle, the agent as D-035 left it (`xbrl_facts`, `search_filing`, calculator, 6 steps), and the same without `xbrl_facts`. The last two re-test `xbrl_facts` under D-035's rule 2: it stays only if dropping it loses at least 2 net questions here. That result is binding.
 
 **A 12-step run added before the full runs (2026-12-03).** A two-question trial showed the 6-step agent using all its steps on a six-company question and then returning an empty or placeholder answer. The step limit of 6 was chosen on questions about one to a few companies. `agent_s12` is the same agent with 12 steps, so that a technique tried later is not credited for what a larger budget alone would give. The `xbrl_facts` re-test stays at 6 steps, as written above. The trial's two questions are part of the full runs.
+
+**Results before any technique (2026-12-03).** 60 questions each; cost is a high estimate from list prices; latency is the median recorded per question. Paired figures are in [`compare/stress.json`](../evals/results/compare/stress.json).
+
+| Setting | Correct (95% interval) | Declined | Cost per 100 | Median latency |
+|---|---|---|---|---|
+| v2 pipeline | 0.07 (0.02 to 0.13) | 0.92 | $2 | 8 s |
+| Agent, 6 steps | 0.77 (0.65 to 0.87) | 0.20 | $11 | 43 s |
+| Agent without `xbrl_facts`, 6 steps | 0.62 (0.48 to 0.73) | 0.32 | $19 | 39 s |
+| Agent, 12 steps | 0.85 (0.77 to 0.93) | 0.13 | $29 | 65 s |
+| Oracle (evidence pages given) | 0.97 (0.92 to 1.00) | 0.00 | $9 | 19 s |
+
+- **`xbrl_facts` stays, now by the rule.** With it against without it: 13 wins, 4 losses, +9 net (p = 0.049), against the 2 needed. This settles the departure recorded in D-035.
+- **12 steps against 6:** 10 wins, 5 losses (+5 net, p = 0.30) at about 2.7 times the cost. The interval includes no difference.
+- **The step budget binds.** All 60 of the 6-step runs and 55 of the 12-step runs ended on the forced last step. Declines are the main failure: the 6-step agent was wrong on 2 questions and declined 12.
+- **Screens over 8 to 11 companies are the weakest type** (0.58 for both agents).
+- **No wrong gold found.** One question no setting got right, `analyst_stress_combined_004`; its inputs and arithmetic were rechecked (51.6%). The oracle's reply to it was cut off, and the agents declined it or answered wrong.
+- **Limit on the oracle:** 10 of its 60 replies were cut off at the output limit, including both it got wrong. It is a reference point here and no keep rule uses it.
+- **Limit on replay:** cut-off or empty replies are never cached (D-030), so an offline replay cannot rebuild those 10 oracle questions and 1 12-step question. The pipeline and the two 6-step agent runs replay exactly. The committed files are the live results.
+- A network outage failed 66 questions in the first full run; the re-run answered them from the same cache.
+
+**A second bar for the techniques, written before any is built.** The 6-step agent is short of budget on this set, so a technique could pass the accuracy path just by spending more. On stress, the accuracy path therefore also requires no net loss against the 12-step agent.
