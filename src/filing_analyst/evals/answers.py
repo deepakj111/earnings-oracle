@@ -14,7 +14,8 @@ Each answer is graded by the LLM judge (correct / incorrect / declined). With
 exact XBRL gold value (evals/numeric.py), and the summary reports how often the
 judge agrees with that score. `dataset = "analyst"` runs the analyst set's dev or test
 split (`split` in the config; D-034) over its own corpus of 10-Ks and earnings releases,
-with every question that has a numeric gold scored the same way.
+with every question that has a numeric gold scored the same way. `analyst_stress` is
+the harder many-company set (D-036), run over the same corpus.
 `dataset = "edgar_narrative"` runs the narrative, unanswerable and false-premise
 questions that are machine-verified (D-024); on unanswerable ones a decline counts as
 correct.
@@ -30,7 +31,7 @@ import threading
 import time
 import tomllib
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from pathlib import Path
@@ -45,6 +46,7 @@ from filing_analyst.config import get_settings
 from filing_analyst.datasets import (
     analyst_corpus,
     analyst_set,
+    analyst_stress,
     edgar,
     edgar_narrative,
     edgar_questions,
@@ -58,11 +60,12 @@ from filing_analyst.datasets.financebench import (
     split,
 )
 from filing_analyst.evals.evidence import EvidenceMatcher
+from filing_analyst.evals.faithfulness import check_row, fact_values
 from filing_analyst.evals.judge import JUDGE_VERSION, Verdict, judge
 from filing_analyst.evals.numeric import score as score_numeric
 from filing_analyst.evals.retrieval import git_state
 from filing_analyst.evals.stats import bootstrap_ci
-from filing_analyst.generate.answer import PROMPT_VERSION, Excerpt, answer_question
+from filing_analyst.generate.answer import PROMPT_VERSION, Answer, Excerpt, answer_question
 from filing_analyst.ingest.pdf import load_or_parse
 from filing_analyst.llm import LLM, CacheMissError
 from filing_analyst.pipeline import Retriever
@@ -128,7 +131,7 @@ class ContextBuilder:
             self._filings = {f.doc_name: f for f in edgar.filings()}
             self.companies = {name: f.company for name, f in self._filings.items()}
             self.scope = "edgar"
-        elif dataset == "analyst":
+        elif dataset in ("analyst", "analyst_stress"):
             self._docs = {d.doc_name: d for d in analyst_corpus.documents()}
             self.companies = {name: d.company for name, d in self._docs.items()}
             self.scope = "analyst"
@@ -141,7 +144,7 @@ class ContextBuilder:
     def pages(self, doc_name: str) -> list[str]:
         if self.dataset in ("edgar_numeric", "edgar_narrative"):
             return [p.text for p in edgar.pages(self._filings[doc_name])]
-        if self.dataset == "analyst":
+        if self.dataset in ("analyst", "analyst_stress"):
             return [p.text for p in self._docs[doc_name].pages()]
         parsed = load_or_parse(pdf_path(doc_name, self.root), self.root / "parsed")
         return [p.text for p in parsed]
@@ -187,6 +190,29 @@ class ContextBuilder:
         raise ValueError(f"unknown context {kind!r}")
 
 
+def verifier(contexts: ContextBuilder) -> Callable[[Answer], list[str]]:
+    """The figures of an answer that nothing it cites confirms, as written (D-036). The
+    check is the faithfulness metric's own, over the filings of the run's dataset."""
+
+    def page(doc_name: str, number: int) -> str:
+        try:
+            pages = contexts.pages(doc_name)
+        except (KeyError, FileNotFoundError):  # a cited filing that isn't there
+            return ""
+        return pages[number] if 0 <= number < len(pages) else ""
+
+    def check(answer: Answer) -> list[str]:
+        row = {
+            "answer": answer.text,
+            "cited_pages": answer.cited_pages,
+            "cited_facts": answer.cited_facts,
+        }
+        _, missing = check_row(row, page, fact_values)
+        return [f.text for f in missing]
+
+    return check
+
+
 def evaluate_question(
     q: Question,
     run: dict[str, Any],
@@ -210,6 +236,7 @@ def evaluate_question(
             model=run.get("model", s.generation_model),
             step_limit=int(run.get("step_limit", 12)),
             thinking_budget=run.get("thinking_budget"),
+            check=verifier(contexts) if run.get("verify") else None,
         )
         excerpts, answer = agent.excerpts, agent.answer
     else:
@@ -263,6 +290,7 @@ def evaluate_question(
         "gold": q.answer,
         "answer": answer.text,
         "cited_pages": answer.cited_pages,
+        **({"cited_facts": answer.cited_facts} if answer.cited_facts else {}),
         "judge_reason": verdict.reason if verdict else "",
         **extra,
         **(
@@ -272,6 +300,7 @@ def evaluate_question(
                 "steps": agent.steps,
                 "tool_calls": agent.tool_calls,
                 "stopped": agent.stopped,
+                **({} if agent.flagged is None else {"flagged": agent.flagged}),
                 "trace": agent.trace,
             }
         ),
@@ -458,6 +487,12 @@ def main() -> None:
         items = analyst_set.for_split(spec["split"])[: args.limit]
         questions = [analyst_set.as_question(q) for q in items]
         numeric = {q["id"]: g for q in items if (g := analyst_set.numeric_gold(q)) is not None}
+    elif dataset == "analyst_stress":
+        if problems := analyst_stress.check():
+            raise SystemExit("the stress set differs from its frozen form: " + problems[0])
+        items = analyst_stress.load()[: args.limit]
+        questions = [analyst_set.as_question(q) for q in items]
+        numeric = {q["id"]: g for q in items if (g := analyst_set.numeric_gold(q)) is not None}
     elif dataset == "edgar_numeric":
         # No dev/test split: nothing is tuned on this set, so every question is held out.
         gold = edgar_questions.load_questions()
@@ -474,7 +509,9 @@ def main() -> None:
         repeat = int(run.get("repeat", 0))
         gen_llm = LLM(
             cache=cache,
-            namespace=f"answers:{args.config.stem}:{run['name']}:r{repeat}",
+            # `replay_of` shares another run's cache, so the two differ only in what
+            # this run adds (the verifier's extra turn).
+            namespace=f"answers:{args.config.stem}:{run.get('replay_of', run['name'])}:r{repeat}",
             offline=args.offline,
         )
         gate = StartGate(args.stagger)

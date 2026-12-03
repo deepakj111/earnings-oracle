@@ -1144,3 +1144,68 @@ A spot check of the gold against the printed lines covered Target's start-year l
 - **Efficiency path** (orchestrator, plan): within 1 net question on both sets and at least 25% lower median latency or cost per question.
 - A candidate is judged on its own against the single agent. A kept candidate becomes part of the baseline for the next, in the order above.
 - A candidate that meets no path is removed, and the write-up reports what it cost and what it did.
+
+**The stress set, built and frozen (2026-12-03), before any run on it** (`datasets/analyst_stress.py`, [`analyst_stress.jsonl`](../evals/datasets/analyst_stress.jsonl), fingerprints in [`analyst_stress_frozen.json`](../evals/datasets/analyst_stress_frozen.json)). 60 questions, 12 of each type, every one over at least 5 non-bank companies: highest or lowest ratio, which ratios fell, which figure grew most, which ratios are above a level, and one ratio for the group together. Gold comes from the analyst set's code and checks (D-032); no model writes or answers anything. Johnson & Johnson is never asked about R&D (D-034). Inputs with large swings were read before freezing and are real events (Boeing's loss year, AMD's growth, capital spending at NVIDIA and Oracle). The check that a value is printed in its filing has the same limit as before: it confirms the number, not that the concept is the line a reader means, so a wrong gold can still surface and would be listed, not edited.
+
+Two departures from the wording above, fixed with the set: the screen questions list 8 to 11 companies, not 5 to 8, because the analyst set's screen builder needs at least 8; and the "multi-year trends" are one-year changes from a fiscal year to the next, for 5 to 8 companies, since both years then come from one filing's own comparative figures.
+
+**Runs on it** (`analyst_stress.toml`): the v2 pipeline, the oracle, the agent as D-035 left it (`xbrl_facts`, `search_filing`, calculator, 6 steps), and the same without `xbrl_facts`. The last two re-test `xbrl_facts` under D-035's rule 2: it stays only if dropping it loses at least 2 net questions here. That result is binding.
+
+**A 12-step run added before the full runs (2026-12-03).** A two-question trial showed the 6-step agent using all its steps on a six-company question and then returning an empty or placeholder answer. The step limit of 6 was chosen on questions about one to a few companies. `agent_s12` is the same agent with 12 steps, so that a technique tried later is not credited for what a larger budget alone would give. The `xbrl_facts` re-test stays at 6 steps, as written above. The trial's two questions are part of the full runs.
+
+**Results before any technique (2026-12-03).** 60 questions each; cost is a high estimate from list prices; latency is the median recorded per question. Paired figures are in [`compare/stress.json`](../evals/results/compare/stress.json).
+
+| Setting | Correct (95% interval) | Declined | Cost per 100 | Median latency |
+|---|---|---|---|---|
+| v2 pipeline | 0.07 (0.02 to 0.13) | 0.92 | $2 | 8 s |
+| Agent, 6 steps | 0.77 (0.65 to 0.87) | 0.20 | $11 | 43 s |
+| Agent without `xbrl_facts`, 6 steps | 0.62 (0.48 to 0.73) | 0.32 | $19 | 39 s |
+| Agent, 12 steps | 0.85 (0.77 to 0.93) | 0.13 | $29 | 65 s |
+| Oracle (evidence pages given) | 0.97 (0.92 to 1.00) | 0.00 | $9 | 19 s |
+
+- **`xbrl_facts` stays, now by the rule.** With it against without it: 13 wins, 4 losses, +9 net (p = 0.049), against the 2 needed. This settles the departure recorded in D-035.
+- **12 steps against 6:** 10 wins, 5 losses (+5 net, p = 0.30) at about 2.7 times the cost. The interval includes no difference.
+- **The step budget binds.** All 60 of the 6-step runs and 55 of the 12-step runs ended on the forced last step. Declines are the main failure: the 6-step agent was wrong on 2 questions and declined 12.
+- **Screens over 8 to 11 companies are the weakest type** (0.58 for both agents).
+- **No wrong gold found.** One question no setting got right, `analyst_stress_combined_004`; its inputs and arithmetic were rechecked (51.6%). The oracle's reply to it was cut off, and the agents declined it or answered wrong.
+- **Limit on the oracle:** 10 of its 60 replies were cut off at the output limit, including both it got wrong. It is a reference point here and no keep rule uses it.
+- **Limit on replay:** cut-off or empty replies are never cached (D-030), so an offline replay cannot rebuild those 10 oracle questions and 1 12-step question. The pipeline and the two 6-step agent runs replay exactly. The committed files are the live results.
+- A network outage failed 66 questions in the first full run; the re-run answered them from the same cache.
+
+**A second bar for the techniques, written before any is built.** The 6-step agent is short of budget on this set, so a technique could pass the accuracy path just by spending more. On stress, the accuracy path therefore also requires no net loss against the 12-step agent.
+
+**The faithfulness metric, before the verifier is built (2026-12-03)** (`evals/faithfulness.py`, [`faithfulness/stress.json`](../evals/results/faithfulness/stress.json)). A figure is a money amount or large count in the answer. It is confirmed when a cited page prints it, or the facts table holds it under the cited filing and concept. Percentages are left out: the ratios here are computed and appear in no filing. Agent answers now keep their XBRL citations, which were dropped before. The values the model writes inside a citation are never used.
+
+| Setting on stress | Figures confirmed |
+|---|---|
+| Agent, 6 steps | 1015 of 1201 (84.5%) |
+| Agent, 12 steps | 1495 of 1650 (90.6%) |
+| Agent without `xbrl_facts` | 1008 of 1143 (88.2%) |
+| Oracle | 1166 of 1229 (94.9%) |
+| v2 pipeline (mostly declines) | 98 of 98 |
+
+- Two faults were fixed after reading unconfirmed figures, before any technique existed: LaTeX hid scale words, and a bare "$9,447" under an "in millions" heading did not match its fact.
+- Cut-off replies carry no citations and are left out. One 12-step question that does not replay has no XBRL citations kept.
+- A computed difference or sum counts as unconfirmed, the same for every setting.
+- **A second bar, as for accuracy:** a larger budget alone raises the share by 6 points, so the faithfulness path also requires a share at least as high as the 12-step agent's.
+
+**The verifier as built, before its first run (2026-12-03).** After the agent's final answer, a program looks for each figure in what the answer cites. If any is missing, the agent gets one more `final_answer` turn naming them, with no further tool calls; an empty revision leaves the first answer. Two points to read the result with:
+- It departs from the table above, which says figures are checked against the tool results the agent saw. It checks them against what the answer cites, because that is what a reader can follow.
+- The check is the faithfulness metric's own. A higher share is therefore expected by construction. What the run measures is how far the model can fix its figures and citations when told, what that does to accuracy, and what it costs.
+
+Each verifier run replays its base run's cached turns, so the two differ only by the extra turn.
+
+**Verifier result: kept, by the faithfulness path (2026-12-03).** Paired figures are in [`compare/verifier.json`](../evals/results/compare/verifier.json).
+
+| Set | Correct, without → with | Wins, losses | Answers sent back | Cost per 100 | Median latency |
+|---|---|---|---|---|---|
+| Stress (60) | 46 → 46 | 0, 0 | 30 | $11.0 → $13.2 | 43 → 50 s |
+| Analyst dev (98, gold errors left out) | 97 → 97 | 0, 0 | 44 | +16% | 18 → 22 s |
+| FinanceBench dev (51) | 47 → 47 | 0, 0 | 27 | +19% | 24 → 30 s |
+
+- **Faithfulness on stress: 84.5% → 93.5%** (+9.0 points; 5 needed, and above the 12-step agent's 90.6%). No question was lost on any set by the judge, which is what the rules count. It becomes part of the baseline for the next candidates.
+- **No change in judged accuracy,** at about 20% more cost.
+- **The exact numeric scorer did move, and that is mostly about format.** On stress it went from 4 to 8 of its 12 questions. In the 4 gained, the first answer wrote its percentages only as LaTeX `\%`, which the scorer does not read; the judge had marked all 4 correct both times. On analyst dev it gained one question and lost one (`analyst_single_065`, `analyst_false_premise_005`), both judged correct both times. The scorer was not changed, so numeric scores of agent answers here can understate them.
+- **Part of the gain is removal, not correction.** Counting each value once per answer, unconfirmed values fell from 159 to 66; 56 of the unconfirmed ones were simply no longer stated. Confirmed values went from 817 to 802: 52 were dropped, many of them restatements, and others were added.
+- **The gain is expected by construction,** as noted before the run: the verifier and the metric use one check. It shows the figures can be traced, not that the answer is more often right.
+- **A fault found in the run, fixed after it:** two of the revisions were not answers ("Please hold on, querying facts.", "I need to retrieve the facts first."), since the extra turn cannot call tools. A revision that states no number now leaves the first answer. Only those two rows were rebuilt, offline, from the same cache; accuracy did not change, and the share moved from 95.8% (as first run) to 93.5%.

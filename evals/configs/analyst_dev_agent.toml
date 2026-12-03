@@ -40,3 +40,12 @@ name = "no_sections_s20"
 context = "agent"
 tools = "no_sections"
 step_limit = 20
+
+# The verifier (D-036) over the same trajectories as no_sections_s6.
+[[run]]
+name = "agent_verify"
+context = "agent"
+tools = "no_sections"
+step_limit = 6
+verify = true
+replay_of = "no_sections_s6"

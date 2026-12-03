@@ -1,0 +1,100 @@
+{
+  "config": {
+    "dataset": "analyst_stress",
+    "run": {
+      "name": "rag_w4000",
+      "context": "retrieval",
+      "word_budget": 4000,
+      "expand_abbreviations": true
+    }
+  },
+  "models": {
+    "generator": "gemini-3.8-flash",
+    "judge": "gemini-4-argon"
+  },
+  "versions": {
+    "prompt": "answer-v1",
+    "judge": "judge-v2"
+  },
+  "questions": 60,
+  "results": {
+    "n": 60,
+    "unjudged": 0,
+    "correct": {
+      "mean": 0.0667,
+      "ci95": [
+        0.0167,
+        0.1333
+      ]
+    },
+    "declined": {
+      "mean": 0.9167,
+      "ci95": [
+        0.8333,
+        0.9833
+      ]
+    },
+    "evidence_in_context": {
+      "mean": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "cites_evidence": {
+      "mean": 0.3167,
+      "ci95": [
+        0.2,
+        0.4333
+      ]
+    },
+    "incorrect": 0.0166,
+    "correct_by_type": {
+      "analyst-stress_combined": 0.0,
+      "analyst-stress_growth": 0.0833,
+      "analyst-stress_peer": 0.0833,
+      "analyst-stress_screen": 0.0,
+      "analyst-stress_threshold": 0.1667
+    },
+    "tokens": {
+      "gen_in": 557662,
+      "gen_out": 56676,
+      "judge_in": 48591,
+      "judge_out": 3454
+    },
+    "estimated_cost_usd": {
+      "generation": 1.347,
+      "judge": 0.132,
+      "note": "high estimates from list prices; includes cached calls; check GCP billing"
+    },
+    "numeric_correct": {
+      "mean": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "numeric_labels": {
+      "declined": 12
+    },
+    "judge_agrees_with_numeric": 1.0,
+    "mean_context_words": 3897.4,
+    "no_context": 0,
+    "parse_failures": 0,
+    "generation_latency_s": {
+      "n": 60,
+      "p50": 8.24,
+      "p95": 17.95
+    }
+  },
+  "git": {
+    "commit": "dc481b336a0106f02f227b0ff1f20e902f1b63af",
+    "uncommitted": []
+  },
+  "seconds": 64.6,
+  "api_retries": {
+    "generation": {},
+    "judge": {}
+  },
+  "offline": false
+}

@@ -10,6 +10,7 @@ a question that runs out of budget still gets the best answer the model can give
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -59,6 +60,16 @@ FORCED_NOTE = (
 RETRY_NOTE = " Your previous attempt gave an empty or placeholder answer; write a real answer."
 MIN_ANSWER_CHARS = 25
 
+# The verifier (D-036): sent once, when figures in the answer are not found in what it cites.
+VERIFY_NOTE = (
+    "A program looked for each figure of your answer in the pages and XBRL facts you cite "
+    "and did not find these: {figures}. Call final_answer again with the complete answer. "
+    "For each of them: correct it if it is wrong; cite the page, or the filing and XBRL "
+    "concept, that holds it; or drop it if no source you read holds it. A figure you "
+    "computed may stay if the answer shows the inputs. Keep your conclusion unless a "
+    "corrected figure changes it."
+)
+
 
 @dataclass
 class AgentResult:
@@ -68,6 +79,7 @@ class AgentResult:
     steps: int = 0
     tool_calls: int = 0
     stopped: str = "answered"  # answered | step_limit | token_budget | time_limit | no_answer
+    flagged: int | None = None  # figures the verifier sent back; None when it did not run
 
 
 def _real_answer(turn: Step) -> bool:
@@ -89,6 +101,9 @@ def _final(args: dict[str, Any]) -> Answer:
                 for c in cites
                 if c.get("filing") and c.get("page")
             ],
+            cited_facts=[
+                (str(c.get("filing", "")), str(c["fact"])) for c in cites if c.get("fact")
+            ],
         )
     except (KeyError, TypeError, ValueError):
         return Answer(text=str(args.get("answer", "")), answerable=True, citations=[],
@@ -105,7 +120,10 @@ def run_agent(
     token_budget: int = 400_000,
     time_limit_s: float = 600.0,
     thinking_budget: int | None = None,
+    check: Callable[[Answer], list[str]] | None = None,
 ) -> AgentResult:
+    """With `check` (the verifier), the figures it returns for the final answer are sent
+    back once, for one more final_answer turn outside the step limit."""
     by_name = {t.name: t for t in tools}
     declared = [t.declaration() for t in tools] + [FINAL_ANSWER]
     messages: list[dict[str, Any]] = [{"role": "user", "text": question}]
@@ -190,6 +208,36 @@ def run_agent(
         answer = Answer("", False, [])
         stopped = "no_answer"
 
+    flagged = None
+    if check is not None and final is not None and not answer.parse_failed:
+        problems = check(answer)
+        flagged = len(problems)
+        if problems:
+            note = VERIFY_NOTE.format(figures="; ".join(problems))
+            messages.append({"role": "model", "text": turn.text, "calls": [final]})
+            messages.append(
+                {"role": "tool", "results": [{"name": FINAL, "response": {"error": note}}]}
+            )
+            turn = llm.chat(
+                messages, model=model, system=SYSTEM, tools=declared,
+                only_tool=FINAL, thinking_budget=thinking_budget,
+            )  # fmt: skip
+            in_tokens += turn.input_tokens
+            out_tokens += turn.output_tokens
+            model_time += turn.latency_s or 0.0
+            revised = _real_answer(turn)
+            if revised:
+                new = _final(next(c for c in turn.calls if c["name"] == FINAL)["args"])
+                # A revision with no number in it has dropped the answer, not corrected
+                # it ("I need to retrieve the facts first."): the first answer stands.
+                revised = any(ch.isdigit() for ch in new.text)
+                if revised:
+                    answer, finish = new, turn.finish_reason
+            trace.append({"step": step, "verify": problems, "revised": revised,
+                          "input_tokens": turn.input_tokens,
+                          "output_tokens": turn.output_tokens,
+                          "latency_s": turn.latency_s})  # fmt: skip
+
     answer.input_tokens = in_tokens
     answer.output_tokens = out_tokens
     answer.finish_reason = finish
@@ -197,5 +245,5 @@ def run_agent(
     # (local queries, a cached or fresh embedding) add seconds at most.
     answer.latency_s = round(model_time, 3)
     return AgentResult(
-        answer, excerpts, trace, len(set(t["step"] for t in trace)), n_calls, stopped
+        answer, excerpts, trace, len(set(t["step"] for t in trace)), n_calls, stopped, flagged
     )

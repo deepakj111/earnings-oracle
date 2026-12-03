@@ -1,0 +1,126 @@
+{
+  "arm": "verifier",
+  "pairs": {
+    "analyst_stress/agent:analyst_stress/agent_verify": {
+      "paired": 60,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.7667,
+        "arm": 0.7667,
+        "diff": 0.0,
+        "diff_ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "mcnemar_p": 1.0,
+        "win_ids": [],
+        "loss_ids": []
+      },
+      "numeric_correct": {
+        "baseline": 0.3333,
+        "arm": 0.6667,
+        "diff": 0.3333,
+        "diff_ci95": [
+          0.0833,
+          0.5833
+        ],
+        "wins": 4,
+        "losses": 0,
+        "mcnemar_p": 0.125,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 12,
+          "wins": 4,
+          "losses": 0,
+          "win_ids": [
+            "analyst_stress_combined_006",
+            "analyst_stress_combined_008",
+            "analyst_stress_combined_010",
+            "analyst_stress_combined_012"
+          ],
+          "loss_ids": []
+        },
+        "missing": 48
+      }
+    },
+    "analyst_dev_agent/no_sections_s6:analyst_dev_agent/agent_verify": {
+      "paired": 100,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.98,
+        "arm": 0.98,
+        "diff": 0.0,
+        "diff_ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "mcnemar_p": 1.0,
+        "win_ids": [],
+        "loss_ids": []
+      },
+      "numeric_correct": {
+        "baseline": 0.9167,
+        "arm": 0.9167,
+        "diff": 0.0,
+        "diff_ci95": [
+          -0.0417,
+          0.0417
+        ],
+        "wins": 1,
+        "losses": 1,
+        "mcnemar_p": 1.0,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 72,
+          "wins": 1,
+          "losses": 1,
+          "win_ids": [
+            "analyst_single_065"
+          ],
+          "loss_ids": [
+            "analyst_false_premise_005"
+          ]
+        },
+        "missing": 28
+      }
+    },
+    "fb_dev_agent/agent:fb_dev_agent/agent_verify": {
+      "paired": 51,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.9216,
+        "arm": 0.9216,
+        "diff": 0.0,
+        "diff_ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "mcnemar_p": 1.0,
+        "win_ids": [],
+        "loss_ids": []
+      }
+    }
+  },
+  "decision": null
+}
