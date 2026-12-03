@@ -1194,3 +1194,17 @@ Two departures from the wording above, fixed with the set: the screen questions 
 - The check is the faithfulness metric's own. A higher share is therefore expected by construction. What the run measures is how far the model can fix its figures and citations when told, what that does to accuracy, and what it costs.
 
 Each verifier run replays its base run's cached turns, so the two differ only by the extra turn.
+
+**Verifier result: kept, by the faithfulness path (2026-12-03).** Paired figures are in [`compare/verifier.json`](../evals/results/compare/verifier.json).
+
+| Set | Correct, without → with | Wins, losses | Answers sent back | Cost per 100 | Median latency |
+|---|---|---|---|---|---|
+| Stress (60) | 46 → 46 | 0, 0 | 30 | $11.0 → $13.2 | 43 → 50 s |
+| Analyst dev (98, gold errors left out) | 97 → 97 | 0, 0 | 44 | +16% | 18 → 22 s |
+| FinanceBench dev (51) | 47 → 47 | 0, 0 | 27 | +19% | 24 → 30 s |
+
+- **Faithfulness on stress: 84.5% → 93.5%** (+9.0 points; 5 needed, and above the 12-step agent's 90.6%). No question was lost on any set. It becomes part of the baseline for the next candidates.
+- **It adds no accuracy,** and costs about 20% more.
+- **Part of the gain is removal, not correction.** Counting each value once per answer, unconfirmed values fell from 159 to 66; 56 of the unconfirmed ones were simply no longer stated. Confirmed values went from 817 to 802: 52 were dropped, many of them restatements, and others were added.
+- **The gain is expected by construction,** as noted before the run: the verifier and the metric use one check. It shows the figures can be traced, not that the answer is more often right.
+- **A fault found in the run, fixed after it:** two of the revisions were not answers ("Please hold on, querying facts.", "I need to retrieve the facts first."), since the extra turn cannot call tools. A revision that states no number now leaves the first answer. Only those two rows were rebuilt, offline, from the same cache; accuracy did not change, and the share moved from 95.8% (as first run) to 93.5%.

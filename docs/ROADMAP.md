@@ -95,7 +95,7 @@ Tools are plain functions with typed inputs and outputs, tested without a model.
 **Stress set, done:** 60 questions. Before any technique the agent scores 0.77 at 6 steps and 0.85 at 12, the pipeline 0.07; `xbrl_facts` is kept by the rule (D-036).
 
 **Candidates, tried one at a time against the single agent, kept only if the rule in D-036 is met:**
-1. **Verifier.** Every figure in an answer is checked against the fact or page it cites. A figure that fails is corrected or removed. Measured on accuracy, the share of figures confirmed, and cost.
+1. **Verifier: kept** (D-036). Confirmed figures 84.5% → 93.5% on stress, no change in accuracy, about 20% more cost. Every figure in an answer is checked against the fact or page it cites. A figure that fails is corrected or removed. Measured on accuracy, the share of figures confirmed, and cost.
 2. **Orchestrator with parallel workers** for peer comparison and screening: one worker per company, the orchestrator combines them. Measured on accuracy, latency and cost.
 3. **Plan-then-execute:** a first call writes a plan (which companies, years, tools), and the agent follows it. Measured on accuracy, steps and cost.
 4. **Critic pass:** a second call reviews the answer against the trace and may revise it. Measured on accuracy and faithfulness.

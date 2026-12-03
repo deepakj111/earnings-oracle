@@ -1,0 +1,113 @@
+{
+  "config": {
+    "dataset": "analyst_stress",
+    "run": {
+      "name": "agent_verify",
+      "context": "agent",
+      "tools": "no_sections",
+      "step_limit": 6,
+      "verify": true,
+      "replay_of": "agent"
+    }
+  },
+  "models": {
+    "generator": "gemini-3.8-flash",
+    "judge": "gemini-4-argon"
+  },
+  "versions": {
+    "prompt": "answer-v1",
+    "judge": "judge-v2"
+  },
+  "questions": 60,
+  "results": {
+    "n": 60,
+    "unjudged": 0,
+    "correct": {
+      "mean": 0.7667,
+      "ci95": [
+        0.65,
+        0.8667
+      ]
+    },
+    "declined": {
+      "mean": 0.2,
+      "ci95": [
+        0.1,
+        0.3167
+      ]
+    },
+    "evidence_in_context": {
+      "mean": 0.4667,
+      "ci95": [
+        0.35,
+        0.6
+      ]
+    },
+    "cites_evidence": {
+      "mean": 0.3,
+      "ci95": [
+        0.1833,
+        0.4167
+      ]
+    },
+    "incorrect": 0.0333,
+    "correct_by_type": {
+      "analyst-stress_combined": 0.75,
+      "analyst-stress_growth": 0.9167,
+      "analyst-stress_peer": 0.75,
+      "analyst-stress_screen": 0.5833,
+      "analyst-stress_threshold": 0.8333
+    },
+    "tokens": {
+      "gen_in": 3585644,
+      "gen_out": 283675,
+      "judge_in": 97185,
+      "judge_out": 3710
+    },
+    "estimated_cost_usd": {
+      "generation": 7.932,
+      "judge": 0.231,
+      "note": "high estimates from list prices; includes cached calls; check GCP billing"
+    },
+    "numeric_correct": {
+      "mean": 0.6667,
+      "ci95": [
+        0.4167,
+        0.9167
+      ]
+    },
+    "numeric_labels": {
+      "unparsed": 2,
+      "correct": 8,
+      "declined": 1,
+      "incorrect": 1
+    },
+    "judge_agrees_with_numeric": 1.0,
+    "mean_context_words": 1779.9,
+    "no_context": 31,
+    "parse_failures": 0,
+    "agent": {
+      "mean_steps": 6.0,
+      "mean_tool_calls": 5.0,
+      "stopped": {
+        "step_limit": 60
+      }
+    },
+    "generation_latency_s": {
+      "n": 60,
+      "p50": 49.65,
+      "p95": 98.08
+    }
+  },
+  "git": {
+    "commit": "00e4101b5b0a8b657d1e90e5a1050e2a46f2dd5d",
+    "uncommitted": []
+  },
+  "seconds": 236.3,
+  "api_retries": {
+    "generation": {},
+    "judge": {}
+  },
+  "offline": false,
+  "note": "2 rows replaced by an offline replay with the guard on revisions that state no number (D-036)"
+}

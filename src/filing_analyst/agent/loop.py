@@ -225,10 +225,14 @@ def run_agent(
             in_tokens += turn.input_tokens
             out_tokens += turn.output_tokens
             model_time += turn.latency_s or 0.0
-            revised = _real_answer(turn)  # otherwise the first answer stands
+            revised = _real_answer(turn)
             if revised:
-                answer = _final(next(c for c in turn.calls if c["name"] == FINAL)["args"])
-                finish = turn.finish_reason
+                new = _final(next(c for c in turn.calls if c["name"] == FINAL)["args"])
+                # A revision with no number in it has dropped the answer, not corrected
+                # it ("I need to retrieve the facts first."): the first answer stands.
+                revised = any(ch.isdigit() for ch in new.text)
+                if revised:
+                    answer, finish = new, turn.finish_reason
             trace.append({"step": step, "verify": problems, "revised": revised,
                           "input_tokens": turn.input_tokens,
                           "output_tokens": turn.output_tokens,

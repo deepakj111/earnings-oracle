@@ -1208,5 +1208,255 @@
     23
    ]
   }
+ },
+ "analyst_stress/agent_verify": {
+  "answers": 60,
+  "cut_off_left_out": 0,
+  "answers_with_figures": 48,
+  "figures": 1025,
+  "confirmed": 958,
+  "share": 0.9346,
+  "per_question": {
+   "analyst_stress_combined_001": [
+    0,
+    0
+   ],
+   "analyst_stress_combined_002": [
+    24,
+    26
+   ],
+   "analyst_stress_combined_003": [
+    16,
+    18
+   ],
+   "analyst_stress_combined_004": [
+    0,
+    0
+   ],
+   "analyst_stress_combined_005": [
+    12,
+    14
+   ],
+   "analyst_stress_combined_006": [
+    13,
+    16
+   ],
+   "analyst_stress_combined_007": [
+    5,
+    18
+   ],
+   "analyst_stress_combined_008": [
+    16,
+    18
+   ],
+   "analyst_stress_combined_009": [
+    24,
+    26
+   ],
+   "analyst_stress_combined_010": [
+    14,
+    16
+   ],
+   "analyst_stress_combined_011": [
+    12,
+    14
+   ],
+   "analyst_stress_combined_012": [
+    14,
+    16
+   ],
+   "analyst_stress_growth_001": [
+    16,
+    16
+   ],
+   "analyst_stress_growth_002": [
+    14,
+    14
+   ],
+   "analyst_stress_growth_003": [
+    10,
+    10
+   ],
+   "analyst_stress_growth_004": [
+    16,
+    16
+   ],
+   "analyst_stress_growth_005": [
+    12,
+    12
+   ],
+   "analyst_stress_growth_006": [
+    24,
+    24
+   ],
+   "analyst_stress_growth_007": [
+    0,
+    0
+   ],
+   "analyst_stress_growth_008": [
+    14,
+    14
+   ],
+   "analyst_stress_growth_009": [
+    12,
+    12
+   ],
+   "analyst_stress_growth_010": [
+    16,
+    16
+   ],
+   "analyst_stress_growth_011": [
+    14,
+    14
+   ],
+   "analyst_stress_growth_012": [
+    16,
+    16
+   ],
+   "analyst_stress_peer_001": [
+    0,
+    0
+   ],
+   "analyst_stress_peer_002": [
+    0,
+    0
+   ],
+   "analyst_stress_peer_003": [
+    30,
+    30
+   ],
+   "analyst_stress_peer_004": [
+    0,
+    0
+   ],
+   "analyst_stress_peer_005": [
+    14,
+    14
+   ],
+   "analyst_stress_peer_006": [
+    30,
+    30
+   ],
+   "analyst_stress_peer_007": [
+    32,
+    32
+   ],
+   "analyst_stress_peer_008": [
+    16,
+    16
+   ],
+   "analyst_stress_peer_009": [
+    28,
+    28
+   ],
+   "analyst_stress_peer_010": [
+    24,
+    24
+   ],
+   "analyst_stress_peer_011": [
+    14,
+    14
+   ],
+   "analyst_stress_peer_012": [
+    34,
+    36
+   ],
+   "analyst_stress_screen_001": [
+    44,
+    44
+   ],
+   "analyst_stress_screen_002": [
+    32,
+    32
+   ],
+   "analyst_stress_screen_003": [
+    32,
+    32
+   ],
+   "analyst_stress_screen_004": [
+    0,
+    0
+   ],
+   "analyst_stress_screen_005": [
+    0,
+    0
+   ],
+   "analyst_stress_screen_006": [
+    44,
+    44
+   ],
+   "analyst_stress_screen_007": [
+    4,
+    16
+   ],
+   "analyst_stress_screen_008": [
+    0,
+    0
+   ],
+   "analyst_stress_screen_009": [
+    36,
+    36
+   ],
+   "analyst_stress_screen_010": [
+    23,
+    36
+   ],
+   "analyst_stress_screen_011": [
+    0,
+    0
+   ],
+   "analyst_stress_screen_012": [
+    44,
+    44
+   ],
+   "analyst_stress_threshold_001": [
+    20,
+    20
+   ],
+   "analyst_stress_threshold_002": [
+    24,
+    24
+   ],
+   "analyst_stress_threshold_003": [
+    0,
+    0
+   ],
+   "analyst_stress_threshold_004": [
+    13,
+    14
+   ],
+   "analyst_stress_threshold_005": [
+    12,
+    12
+   ],
+   "analyst_stress_threshold_006": [
+    14,
+    14
+   ],
+   "analyst_stress_threshold_007": [
+    29,
+    29
+   ],
+   "analyst_stress_threshold_008": [
+    18,
+    18
+   ],
+   "analyst_stress_threshold_009": [
+    5,
+    12
+   ],
+   "analyst_stress_threshold_010": [
+    12,
+    12
+   ],
+   "analyst_stress_threshold_011": [
+    16,
+    16
+   ],
+   "analyst_stress_threshold_012": [
+    0,
+    0
+   ]
+  }
  }
 }

@@ -208,3 +208,12 @@ def test_a_placeholder_revision_leaves_the_first_answer() -> None:
     r = run_agent(llm, "q", [], model="m", check=lambda a: ["$5 million"])  # type: ignore[arg-type]
     assert r.answer.text.startswith("Revenue was $5")
     assert not next(t for t in r.trace if "verify" in t)["revised"]
+
+
+def test_a_revision_that_drops_every_number_leaves_the_first_answer() -> None:
+    llm = Script(
+        step(final("Revenue was $5 million in fiscal 2025.")),
+        step(final("I need to retrieve the facts first.")),
+    )
+    r = run_agent(llm, "q", [], model="m", check=lambda a: ["$5 million"])  # type: ignore[arg-type]
+    assert r.answer.text.startswith("Revenue was $5")
