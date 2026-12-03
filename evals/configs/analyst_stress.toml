@@ -1,0 +1,26 @@
+# The harder many-company set (D-036), before any new technique: the v2 pipeline, the
+# oracle, and the agent as D-035 left it. `search_only` re-tests whether xbrl_facts is
+# earned, under D-035's rule; that result is binding.
+dataset = "analyst_stress"
+
+[[run]]
+name = "rag_w4000"
+context = "retrieval"
+word_budget = 4000
+expand_abbreviations = true
+
+[[run]]
+name = "oracle"
+context = "oracle"
+
+[[run]]
+name = "agent"
+context = "agent"
+tools = "no_sections"
+step_limit = 6
+
+[[run]]
+name = "search_only"
+context = "agent"
+tools = "search_only"
+step_limit = 6

@@ -14,7 +14,8 @@ Each answer is graded by the LLM judge (correct / incorrect / declined). With
 exact XBRL gold value (evals/numeric.py), and the summary reports how often the
 judge agrees with that score. `dataset = "analyst"` runs the analyst set's dev or test
 split (`split` in the config; D-034) over its own corpus of 10-Ks and earnings releases,
-with every question that has a numeric gold scored the same way.
+with every question that has a numeric gold scored the same way. `analyst_stress` is
+the harder many-company set (D-036), run over the same corpus.
 `dataset = "edgar_narrative"` runs the narrative, unanswerable and false-premise
 questions that are machine-verified (D-024); on unanswerable ones a decline counts as
 correct.
@@ -45,6 +46,7 @@ from filing_analyst.config import get_settings
 from filing_analyst.datasets import (
     analyst_corpus,
     analyst_set,
+    analyst_stress,
     edgar,
     edgar_narrative,
     edgar_questions,
@@ -128,7 +130,7 @@ class ContextBuilder:
             self._filings = {f.doc_name: f for f in edgar.filings()}
             self.companies = {name: f.company for name, f in self._filings.items()}
             self.scope = "edgar"
-        elif dataset == "analyst":
+        elif dataset in ("analyst", "analyst_stress"):
             self._docs = {d.doc_name: d for d in analyst_corpus.documents()}
             self.companies = {name: d.company for name, d in self._docs.items()}
             self.scope = "analyst"
@@ -141,7 +143,7 @@ class ContextBuilder:
     def pages(self, doc_name: str) -> list[str]:
         if self.dataset in ("edgar_numeric", "edgar_narrative"):
             return [p.text for p in edgar.pages(self._filings[doc_name])]
-        if self.dataset == "analyst":
+        if self.dataset in ("analyst", "analyst_stress"):
             return [p.text for p in self._docs[doc_name].pages()]
         parsed = load_or_parse(pdf_path(doc_name, self.root), self.root / "parsed")
         return [p.text for p in parsed]
@@ -456,6 +458,12 @@ def main() -> None:
             raise SystemExit("no machine-verified narrative questions yet; see D-024")
     elif dataset == "analyst":
         items = analyst_set.for_split(spec["split"])[: args.limit]
+        questions = [analyst_set.as_question(q) for q in items]
+        numeric = {q["id"]: g for q in items if (g := analyst_set.numeric_gold(q)) is not None}
+    elif dataset == "analyst_stress":
+        if problems := analyst_stress.check():
+            raise SystemExit("the stress set differs from its frozen form: " + problems[0])
+        items = analyst_stress.load()[: args.limit]
         questions = [analyst_set.as_question(q) for q in items]
         numeric = {q["id"]: g for q in items if (g := analyst_set.numeric_gold(q)) is not None}
     elif dataset == "edgar_numeric":
