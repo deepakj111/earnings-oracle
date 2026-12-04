@@ -227,7 +227,6 @@ def evaluate_question(
     agent: AgentResult | None = None
     if run["context"] == "agent":
         loop = run_orchestrator if run.get("orchestrate") else run_agent
-        planned = {"plan": True} if run.get("plan") else {}
         agent = loop(
             gen_llm,
             q.question,
@@ -240,7 +239,6 @@ def evaluate_question(
             step_limit=int(run.get("step_limit", 12)),
             thinking_budget=run.get("thinking_budget"),
             check=verifier(contexts) if run.get("verify") else None,
-            **planned,
         )
         excerpts, answer = agent.excerpts, agent.answer
     else:

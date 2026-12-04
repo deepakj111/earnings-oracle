@@ -1244,7 +1244,7 @@ Each verifier run replays its base run's cached turns, so the two differ only by
 - **Result: accepted.** 419 of 422 agree (99.3%), and 29 of the old judge's 30 not-correct answers stay not correct ([`rejudge`](../evals/results/rejudge/gemini-3.1-pro-preview.json)). One change matters: on stress it passes an unfinished answer the old judge failed, so the orchestrator scores 56 of 60 under it, not 55.
 - **What changed besides the judge:** these runs are on the new project. Many-call runs hit rate limits, and failed questions were re-run from the cache.
 
-**Plan-then-execute results (2026-12-04): proposed not to keep; the efficiency path is met on paper only.** Both sides graded by the new judge, gold-error questions left out; faithfulness in [`faithfulness/plan.json`](../evals/results/faithfulness/plan.json).
+**Plan-then-execute results (2026-12-04): not kept; the efficiency path is met on paper only.** Both sides graded by the new judge, gold-error questions left out; faithfulness in [`faithfulness/plan.json`](../evals/results/faithfulness/plan.json).
 
 | Set | Correct, orchestrator → with plan | Wins / losses | Median latency | Input tokens per question | Figures confirmed |
 |---|---|---|---|---|---|
@@ -1255,4 +1255,4 @@ Each verifier run replays its base run's cached turns, so the two differ only by
 - **Accuracy path:** not met (-1 net on stress, 2 needed).
 - **Efficiency path:** by the letter, met: within 1 net question on both sets and 27% lower median latency on stress. But the latency drop is not the plan's doing. The plan makes as many model calls or more (48.2 → 49.0 per stress question); the calls themselves were faster (mean 10.9 → 6.3 s; calls over 100 s: 12 → 2), because the two runs were made on different days and cloud projects. On analyst dev, latency doubled.
 - **Cost, which does not depend on the service, rose:** about 9% on stress, and more tokens on every set.
-- **Proposal:** remove it, as a recorded departure from the letter of the rule. A clean latency test would re-run the orchestrator under the same conditions, at about the cost of another stress run, for a change that adds calls and tokens.
+- **Decision (the author's): removed, a departure from the letter of the rule.** A clean latency test would have re-run the orchestrator under the same conditions, at about the cost of another stress run, for a change that adds calls and tokens. The code and findings are kept in [`experiments/plan_then_execute/`](../experiments/plan_then_execute/README.md); the saved answers stay with the other results.
