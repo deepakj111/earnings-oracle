@@ -1,0 +1,1750 @@
+{
+ "analyst_stress/orchestrator": {
+  "answers": 60,
+  "cut_off_left_out": 0,
+  "answers_with_figures": 59,
+  "figures": 1698,
+  "confirmed": 1548,
+  "share": 0.9117,
+  "per_question": {
+   "analyst_stress_combined_001": [
+    12,
+    14
+   ],
+   "analyst_stress_combined_002": [
+    39,
+    39
+   ],
+   "analyst_stress_combined_003": [
+    16,
+    18
+   ],
+   "analyst_stress_combined_004": [
+    33,
+    39
+   ],
+   "analyst_stress_combined_005": [
+    12,
+    12
+   ],
+   "analyst_stress_combined_006": [
+    24,
+    26
+   ],
+   "analyst_stress_combined_007": [
+    34,
+    42
+   ],
+   "analyst_stress_combined_008": [
+    16,
+    18
+   ],
+   "analyst_stress_combined_009": [
+    27,
+    30
+   ],
+   "analyst_stress_combined_010": [
+    18,
+    27
+   ],
+   "analyst_stress_combined_011": [
+    12,
+    14
+   ],
+   "analyst_stress_combined_012": [
+    28,
+    30
+   ],
+   "analyst_stress_growth_001": [
+    34,
+    42
+   ],
+   "analyst_stress_growth_002": [
+    28,
+    28
+   ],
+   "analyst_stress_growth_003": [
+    21,
+    21
+   ],
+   "analyst_stress_growth_004": [
+    22,
+    29
+   ],
+   "analyst_stress_growth_005": [
+    24,
+    30
+   ],
+   "analyst_stress_growth_006": [
+    28,
+    28
+   ],
+   "analyst_stress_growth_007": [
+    20,
+    23
+   ],
+   "analyst_stress_growth_008": [
+    33,
+    39
+   ],
+   "analyst_stress_growth_009": [
+    25,
+    30
+   ],
+   "analyst_stress_growth_010": [
+    30,
+    40
+   ],
+   "analyst_stress_growth_011": [
+    23,
+    29
+   ],
+   "analyst_stress_growth_012": [
+    51,
+    56
+   ],
+   "analyst_stress_peer_001": [
+    14,
+    16
+   ],
+   "analyst_stress_peer_002": [
+    19,
+    24
+   ],
+   "analyst_stress_peer_003": [
+    34,
+    35
+   ],
+   "analyst_stress_peer_004": [
+    13,
+    15
+   ],
+   "analyst_stress_peer_005": [
+    30,
+    30
+   ],
+   "analyst_stress_peer_006": [
+    31,
+    31
+   ],
+   "analyst_stress_peer_007": [
+    17,
+    17
+   ],
+   "analyst_stress_peer_008": [
+    17,
+    17
+   ],
+   "analyst_stress_peer_009": [
+    18,
+    18
+   ],
+   "analyst_stress_peer_010": [
+    25,
+    25
+   ],
+   "analyst_stress_peer_011": [
+    28,
+    28
+   ],
+   "analyst_stress_peer_012": [
+    16,
+    16
+   ],
+   "analyst_stress_screen_001": [
+    40,
+    40
+   ],
+   "analyst_stress_screen_002": [
+    32,
+    32
+   ],
+   "analyst_stress_screen_003": [
+    32,
+    32
+   ],
+   "analyst_stress_screen_004": [
+    36,
+    36
+   ],
+   "analyst_stress_screen_005": [
+    40,
+    40
+   ],
+   "analyst_stress_screen_006": [
+    52,
+    52
+   ],
+   "analyst_stress_screen_007": [
+    16,
+    34
+   ],
+   "analyst_stress_screen_008": [
+    0,
+    0
+   ],
+   "analyst_stress_screen_009": [
+    36,
+    36
+   ],
+   "analyst_stress_screen_010": [
+    36,
+    36
+   ],
+   "analyst_stress_screen_011": [
+    35,
+    35
+   ],
+   "analyst_stress_screen_012": [
+    40,
+    64
+   ],
+   "analyst_stress_threshold_001": [
+    23,
+    23
+   ],
+   "analyst_stress_threshold_002": [
+    24,
+    24
+   ],
+   "analyst_stress_threshold_003": [
+    28,
+    28
+   ],
+   "analyst_stress_threshold_004": [
+    27,
+    30
+   ],
+   "analyst_stress_threshold_005": [
+    20,
+    20
+   ],
+   "analyst_stress_threshold_006": [
+    27,
+    27
+   ],
+   "analyst_stress_threshold_007": [
+    21,
+    21
+   ],
+   "analyst_stress_threshold_008": [
+    28,
+    28
+   ],
+   "analyst_stress_threshold_009": [
+    25,
+    25
+   ],
+   "analyst_stress_threshold_010": [
+    22,
+    22
+   ],
+   "analyst_stress_threshold_011": [
+    16,
+    16
+   ],
+   "analyst_stress_threshold_012": [
+    20,
+    21
+   ]
+  }
+ },
+ "analyst_stress/orchestrator_critic": {
+  "answers": 60,
+  "cut_off_left_out": 0,
+  "answers_with_figures": 60,
+  "figures": 1670,
+  "confirmed": 1534,
+  "share": 0.9186,
+  "per_question": {
+   "analyst_stress_combined_001": [
+    12,
+    14
+   ],
+   "analyst_stress_combined_002": [
+    13,
+    16
+   ],
+   "analyst_stress_combined_003": [
+    16,
+    18
+   ],
+   "analyst_stress_combined_004": [
+    33,
+    39
+   ],
+   "analyst_stress_combined_005": [
+    12,
+    12
+   ],
+   "analyst_stress_combined_006": [
+    24,
+    26
+   ],
+   "analyst_stress_combined_007": [
+    34,
+    42
+   ],
+   "analyst_stress_combined_008": [
+    16,
+    18
+   ],
+   "analyst_stress_combined_009": [
+    14,
+    17
+   ],
+   "analyst_stress_combined_010": [
+    29,
+    34
+   ],
+   "analyst_stress_combined_011": [
+    12,
+    14
+   ],
+   "analyst_stress_combined_012": [
+    28,
+    30
+   ],
+   "analyst_stress_growth_001": [
+    17,
+    17
+   ],
+   "analyst_stress_growth_002": [
+    28,
+    28
+   ],
+   "analyst_stress_growth_003": [
+    21,
+    21
+   ],
+   "analyst_stress_growth_004": [
+    16,
+    16
+   ],
+   "analyst_stress_growth_005": [
+    24,
+    30
+   ],
+   "analyst_stress_growth_006": [
+    28,
+    28
+   ],
+   "analyst_stress_growth_007": [
+    20,
+    23
+   ],
+   "analyst_stress_growth_008": [
+    32,
+    32
+   ],
+   "analyst_stress_growth_009": [
+    25,
+    30
+   ],
+   "analyst_stress_growth_010": [
+    30,
+    40
+   ],
+   "analyst_stress_growth_011": [
+    23,
+    29
+   ],
+   "analyst_stress_growth_012": [
+    34,
+    34
+   ],
+   "analyst_stress_peer_001": [
+    14,
+    16
+   ],
+   "analyst_stress_peer_002": [
+    19,
+    24
+   ],
+   "analyst_stress_peer_003": [
+    34,
+    35
+   ],
+   "analyst_stress_peer_004": [
+    13,
+    15
+   ],
+   "analyst_stress_peer_005": [
+    30,
+    34
+   ],
+   "analyst_stress_peer_006": [
+    31,
+    31
+   ],
+   "analyst_stress_peer_007": [
+    13,
+    17
+   ],
+   "analyst_stress_peer_008": [
+    17,
+    17
+   ],
+   "analyst_stress_peer_009": [
+    18,
+    18
+   ],
+   "analyst_stress_peer_010": [
+    25,
+    25
+   ],
+   "analyst_stress_peer_011": [
+    28,
+    28
+   ],
+   "analyst_stress_peer_012": [
+    17,
+    22
+   ],
+   "analyst_stress_screen_001": [
+    40,
+    40
+   ],
+   "analyst_stress_screen_002": [
+    32,
+    32
+   ],
+   "analyst_stress_screen_003": [
+    32,
+    32
+   ],
+   "analyst_stress_screen_004": [
+    36,
+    36
+   ],
+   "analyst_stress_screen_005": [
+    40,
+    40
+   ],
+   "analyst_stress_screen_006": [
+    52,
+    52
+   ],
+   "analyst_stress_screen_007": [
+    16,
+    34
+   ],
+   "analyst_stress_screen_008": [
+    42,
+    46
+   ],
+   "analyst_stress_screen_009": [
+    36,
+    36
+   ],
+   "analyst_stress_screen_010": [
+    36,
+    36
+   ],
+   "analyst_stress_screen_011": [
+    43,
+    47
+   ],
+   "analyst_stress_screen_012": [
+    48,
+    64
+   ],
+   "analyst_stress_threshold_001": [
+    23,
+    23
+   ],
+   "analyst_stress_threshold_002": [
+    24,
+    24
+   ],
+   "analyst_stress_threshold_003": [
+    28,
+    28
+   ],
+   "analyst_stress_threshold_004": [
+    27,
+    30
+   ],
+   "analyst_stress_threshold_005": [
+    20,
+    20
+   ],
+   "analyst_stress_threshold_006": [
+    27,
+    27
+   ],
+   "analyst_stress_threshold_007": [
+    21,
+    21
+   ],
+   "analyst_stress_threshold_008": [
+    28,
+    28
+   ],
+   "analyst_stress_threshold_009": [
+    25,
+    25
+   ],
+   "analyst_stress_threshold_010": [
+    22,
+    22
+   ],
+   "analyst_stress_threshold_011": [
+    16,
+    16
+   ],
+   "analyst_stress_threshold_012": [
+    20,
+    21
+   ]
+  }
+ },
+ "analyst_dev_agent/orchestrator": {
+  "answers": 100,
+  "cut_off_left_out": 0,
+  "answers_with_figures": 99,
+  "figures": 803,
+  "confirmed": 768,
+  "share": 0.9564,
+  "per_question": {
+   "analyst_false_premise_001": [
+    5,
+    6
+   ],
+   "analyst_false_premise_003": [
+    14,
+    17
+   ],
+   "analyst_false_premise_004": [
+    8,
+    9
+   ],
+   "analyst_false_premise_005": [
+    7,
+    9
+   ],
+   "analyst_false_premise_011": [
+    24,
+    26
+   ],
+   "analyst_false_premise_016": [
+    6,
+    9
+   ],
+   "analyst_narrative_002": [
+    7,
+    7
+   ],
+   "analyst_narrative_008": [
+    0,
+    0
+   ],
+   "analyst_narrative_011": [
+    2,
+    2
+   ],
+   "analyst_narrative_013": [
+    5,
+    6
+   ],
+   "analyst_narrative_017": [
+    4,
+    5
+   ],
+   "analyst_narrative_019": [
+    6,
+    6
+   ],
+   "analyst_narrative_023": [
+    7,
+    7
+   ],
+   "analyst_narrative_025": [
+    7,
+    7
+   ],
+   "analyst_narrative_027": [
+    6,
+    7
+   ],
+   "analyst_narrative_029": [
+    3,
+    4
+   ],
+   "analyst_peer_001": [
+    14,
+    14
+   ],
+   "analyst_peer_002": [
+    12,
+    12
+   ],
+   "analyst_peer_003": [
+    12,
+    12
+   ],
+   "analyst_peer_005": [
+    9,
+    9
+   ],
+   "analyst_peer_006": [
+    12,
+    12
+   ],
+   "analyst_peer_012": [
+    14,
+    14
+   ],
+   "analyst_peer_016": [
+    12,
+    12
+   ],
+   "analyst_peer_017": [
+    12,
+    12
+   ],
+   "analyst_peer_028": [
+    12,
+    12
+   ],
+   "analyst_peer_029": [
+    18,
+    18
+   ],
+   "analyst_ratio_002": [
+    7,
+    7
+   ],
+   "analyst_ratio_005": [
+    9,
+    9
+   ],
+   "analyst_ratio_009": [
+    6,
+    6
+   ],
+   "analyst_ratio_017": [
+    7,
+    11
+   ],
+   "analyst_ratio_024": [
+    2,
+    2
+   ],
+   "analyst_ratio_028": [
+    4,
+    4
+   ],
+   "analyst_ratio_030": [
+    5,
+    5
+   ],
+   "analyst_ratio_031": [
+    4,
+    4
+   ],
+   "analyst_ratio_032": [
+    2,
+    4
+   ],
+   "analyst_ratio_034": [
+    4,
+    4
+   ],
+   "analyst_ratio_036": [
+    6,
+    6
+   ],
+   "analyst_ratio_039": [
+    4,
+    5
+   ],
+   "analyst_ratio_042": [
+    5,
+    6
+   ],
+   "analyst_ratio_044": [
+    7,
+    7
+   ],
+   "analyst_ratio_047": [
+    9,
+    9
+   ],
+   "analyst_ratio_049": [
+    6,
+    6
+   ],
+   "analyst_ratio_051": [
+    7,
+    8
+   ],
+   "analyst_ratio_052": [
+    3,
+    3
+   ],
+   "analyst_ratio_054": [
+    4,
+    4
+   ],
+   "analyst_ratio_059": [
+    4,
+    4
+   ],
+   "analyst_ratio_061": [
+    7,
+    10
+   ],
+   "analyst_ratio_064": [
+    4,
+    7
+   ],
+   "analyst_release_001": [
+    12,
+    12
+   ],
+   "analyst_release_005": [
+    7,
+    7
+   ],
+   "analyst_release_006": [
+    4,
+    4
+   ],
+   "analyst_release_007": [
+    6,
+    6
+   ],
+   "analyst_release_011": [
+    4,
+    4
+   ],
+   "analyst_release_014": [
+    5,
+    5
+   ],
+   "analyst_release_016": [
+    4,
+    4
+   ],
+   "analyst_release_022": [
+    7,
+    7
+   ],
+   "analyst_release_024": [
+    6,
+    6
+   ],
+   "analyst_release_026": [
+    5,
+    5
+   ],
+   "analyst_release_032": [
+    3,
+    3
+   ],
+   "analyst_screen_001": [
+    48,
+    48
+   ],
+   "analyst_screen_002": [
+    40,
+    40
+   ],
+   "analyst_screen_007": [
+    32,
+    32
+   ],
+   "analyst_single_007": [
+    8,
+    8
+   ],
+   "analyst_single_012": [
+    8,
+    8
+   ],
+   "analyst_single_013": [
+    8,
+    8
+   ],
+   "analyst_single_017": [
+    2,
+    2
+   ],
+   "analyst_single_022": [
+    2,
+    2
+   ],
+   "analyst_single_023": [
+    2,
+    2
+   ],
+   "analyst_single_029": [
+    5,
+    5
+   ],
+   "analyst_single_031": [
+    5,
+    5
+   ],
+   "analyst_single_032": [
+    8,
+    8
+   ],
+   "analyst_single_034": [
+    13,
+    13
+   ],
+   "analyst_single_035": [
+    8,
+    8
+   ],
+   "analyst_single_036": [
+    2,
+    2
+   ],
+   "analyst_single_037": [
+    3,
+    3
+   ],
+   "analyst_single_041": [
+    3,
+    3
+   ],
+   "analyst_single_042": [
+    5,
+    5
+   ],
+   "analyst_single_048": [
+    4,
+    4
+   ],
+   "analyst_single_052": [
+    6,
+    6
+   ],
+   "analyst_single_054": [
+    6,
+    6
+   ],
+   "analyst_single_061": [
+    8,
+    9
+   ],
+   "analyst_single_062": [
+    7,
+    7
+   ],
+   "analyst_single_065": [
+    2,
+    3
+   ],
+   "analyst_single_066": [
+    6,
+    6
+   ],
+   "analyst_trend_002": [
+    5,
+    5
+   ],
+   "analyst_trend_005": [
+    4,
+    4
+   ],
+   "analyst_trend_007": [
+    6,
+    6
+   ],
+   "analyst_trend_008": [
+    6,
+    6
+   ],
+   "analyst_trend_011": [
+    6,
+    7
+   ],
+   "analyst_trend_012": [
+    5,
+    5
+   ],
+   "analyst_trend_013": [
+    5,
+    5
+   ],
+   "analyst_trend_015": [
+    4,
+    5
+   ],
+   "analyst_trend_026": [
+    6,
+    6
+   ],
+   "analyst_trend_031": [
+    6,
+    6
+   ],
+   "analyst_trend_032": [
+    3,
+    3
+   ],
+   "analyst_unanswerable_002": [
+    13,
+    13
+   ],
+   "analyst_unanswerable_007": [
+    18,
+    18
+   ],
+   "analyst_unanswerable_010": [
+    9,
+    9
+   ],
+   "analyst_unanswerable_012": [
+    6,
+    6
+   ],
+   "analyst_unanswerable_013": [
+    8,
+    8
+   ]
+  }
+ },
+ "analyst_dev_agent/orchestrator_critic": {
+  "answers": 100,
+  "cut_off_left_out": 0,
+  "answers_with_figures": 99,
+  "figures": 811,
+  "confirmed": 770,
+  "share": 0.9494,
+  "per_question": {
+   "analyst_false_premise_001": [
+    5,
+    6
+   ],
+   "analyst_false_premise_003": [
+    14,
+    17
+   ],
+   "analyst_false_premise_004": [
+    8,
+    9
+   ],
+   "analyst_false_premise_005": [
+    7,
+    9
+   ],
+   "analyst_false_premise_011": [
+    24,
+    26
+   ],
+   "analyst_false_premise_016": [
+    6,
+    9
+   ],
+   "analyst_narrative_002": [
+    7,
+    7
+   ],
+   "analyst_narrative_008": [
+    0,
+    0
+   ],
+   "analyst_narrative_011": [
+    2,
+    2
+   ],
+   "analyst_narrative_013": [
+    5,
+    6
+   ],
+   "analyst_narrative_017": [
+    4,
+    5
+   ],
+   "analyst_narrative_019": [
+    6,
+    6
+   ],
+   "analyst_narrative_023": [
+    7,
+    7
+   ],
+   "analyst_narrative_025": [
+    7,
+    7
+   ],
+   "analyst_narrative_027": [
+    6,
+    7
+   ],
+   "analyst_narrative_029": [
+    3,
+    4
+   ],
+   "analyst_peer_001": [
+    14,
+    14
+   ],
+   "analyst_peer_002": [
+    12,
+    12
+   ],
+   "analyst_peer_003": [
+    12,
+    12
+   ],
+   "analyst_peer_005": [
+    9,
+    9
+   ],
+   "analyst_peer_006": [
+    12,
+    12
+   ],
+   "analyst_peer_012": [
+    14,
+    14
+   ],
+   "analyst_peer_016": [
+    12,
+    12
+   ],
+   "analyst_peer_017": [
+    12,
+    12
+   ],
+   "analyst_peer_028": [
+    12,
+    12
+   ],
+   "analyst_peer_029": [
+    18,
+    18
+   ],
+   "analyst_ratio_002": [
+    7,
+    7
+   ],
+   "analyst_ratio_005": [
+    9,
+    9
+   ],
+   "analyst_ratio_009": [
+    6,
+    6
+   ],
+   "analyst_ratio_017": [
+    7,
+    11
+   ],
+   "analyst_ratio_024": [
+    2,
+    2
+   ],
+   "analyst_ratio_028": [
+    4,
+    4
+   ],
+   "analyst_ratio_030": [
+    5,
+    5
+   ],
+   "analyst_ratio_031": [
+    4,
+    4
+   ],
+   "analyst_ratio_032": [
+    2,
+    4
+   ],
+   "analyst_ratio_034": [
+    4,
+    4
+   ],
+   "analyst_ratio_036": [
+    6,
+    6
+   ],
+   "analyst_ratio_039": [
+    4,
+    5
+   ],
+   "analyst_ratio_042": [
+    5,
+    6
+   ],
+   "analyst_ratio_044": [
+    7,
+    7
+   ],
+   "analyst_ratio_047": [
+    9,
+    9
+   ],
+   "analyst_ratio_049": [
+    6,
+    6
+   ],
+   "analyst_ratio_051": [
+    7,
+    8
+   ],
+   "analyst_ratio_052": [
+    3,
+    3
+   ],
+   "analyst_ratio_054": [
+    4,
+    4
+   ],
+   "analyst_ratio_059": [
+    4,
+    4
+   ],
+   "analyst_ratio_061": [
+    7,
+    10
+   ],
+   "analyst_ratio_064": [
+    4,
+    7
+   ],
+   "analyst_release_001": [
+    12,
+    12
+   ],
+   "analyst_release_005": [
+    7,
+    7
+   ],
+   "analyst_release_006": [
+    4,
+    4
+   ],
+   "analyst_release_007": [
+    6,
+    6
+   ],
+   "analyst_release_011": [
+    4,
+    4
+   ],
+   "analyst_release_014": [
+    5,
+    5
+   ],
+   "analyst_release_016": [
+    4,
+    4
+   ],
+   "analyst_release_022": [
+    7,
+    7
+   ],
+   "analyst_release_024": [
+    6,
+    6
+   ],
+   "analyst_release_026": [
+    5,
+    5
+   ],
+   "analyst_release_032": [
+    3,
+    3
+   ],
+   "analyst_screen_001": [
+    48,
+    48
+   ],
+   "analyst_screen_002": [
+    40,
+    40
+   ],
+   "analyst_screen_007": [
+    34,
+    40
+   ],
+   "analyst_single_007": [
+    8,
+    8
+   ],
+   "analyst_single_012": [
+    8,
+    8
+   ],
+   "analyst_single_013": [
+    8,
+    8
+   ],
+   "analyst_single_017": [
+    2,
+    2
+   ],
+   "analyst_single_022": [
+    2,
+    2
+   ],
+   "analyst_single_023": [
+    2,
+    2
+   ],
+   "analyst_single_029": [
+    5,
+    5
+   ],
+   "analyst_single_031": [
+    5,
+    5
+   ],
+   "analyst_single_032": [
+    8,
+    8
+   ],
+   "analyst_single_034": [
+    13,
+    13
+   ],
+   "analyst_single_035": [
+    8,
+    8
+   ],
+   "analyst_single_036": [
+    2,
+    2
+   ],
+   "analyst_single_037": [
+    3,
+    3
+   ],
+   "analyst_single_041": [
+    3,
+    3
+   ],
+   "analyst_single_042": [
+    5,
+    5
+   ],
+   "analyst_single_048": [
+    4,
+    4
+   ],
+   "analyst_single_052": [
+    6,
+    6
+   ],
+   "analyst_single_054": [
+    6,
+    6
+   ],
+   "analyst_single_061": [
+    8,
+    9
+   ],
+   "analyst_single_062": [
+    7,
+    7
+   ],
+   "analyst_single_065": [
+    2,
+    3
+   ],
+   "analyst_single_066": [
+    6,
+    6
+   ],
+   "analyst_trend_002": [
+    5,
+    5
+   ],
+   "analyst_trend_005": [
+    4,
+    4
+   ],
+   "analyst_trend_007": [
+    6,
+    6
+   ],
+   "analyst_trend_008": [
+    6,
+    6
+   ],
+   "analyst_trend_011": [
+    6,
+    7
+   ],
+   "analyst_trend_012": [
+    5,
+    5
+   ],
+   "analyst_trend_013": [
+    5,
+    5
+   ],
+   "analyst_trend_015": [
+    4,
+    5
+   ],
+   "analyst_trend_026": [
+    6,
+    6
+   ],
+   "analyst_trend_031": [
+    6,
+    6
+   ],
+   "analyst_trend_032": [
+    3,
+    3
+   ],
+   "analyst_unanswerable_002": [
+    13,
+    13
+   ],
+   "analyst_unanswerable_007": [
+    18,
+    18
+   ],
+   "analyst_unanswerable_010": [
+    9,
+    9
+   ],
+   "analyst_unanswerable_012": [
+    6,
+    6
+   ],
+   "analyst_unanswerable_013": [
+    8,
+    8
+   ]
+  }
+ },
+ "fb_dev_agent/orchestrator": {
+  "answers": 51,
+  "cut_off_left_out": 0,
+  "answers_with_figures": 47,
+  "figures": 403,
+  "confirmed": 68,
+  "share": 0.1687,
+  "per_question": {
+   "financebench_id_00080": [
+    0,
+    10
+   ],
+   "financebench_id_00206": [
+    0,
+    12
+   ],
+   "financebench_id_00222": [
+    12,
+    24
+   ],
+   "financebench_id_00283": [
+    0,
+    7
+   ],
+   "financebench_id_00299": [
+    0,
+    0
+   ],
+   "financebench_id_00302": [
+    5,
+    7
+   ],
+   "financebench_id_00382": [
+    0,
+    8
+   ],
+   "financebench_id_00394": [
+    0,
+    4
+   ],
+   "financebench_id_00460": [
+    0,
+    16
+   ],
+   "financebench_id_00464": [
+    0,
+    0
+   ],
+   "financebench_id_00517": [
+    0,
+    7
+   ],
+   "financebench_id_00563": [
+    0,
+    14
+   ],
+   "financebench_id_00566": [
+    0,
+    9
+   ],
+   "financebench_id_00585": [
+    1,
+    5
+   ],
+   "financebench_id_00606": [
+    0,
+    0
+   ],
+   "financebench_id_00702": [
+    0,
+    10
+   ],
+   "financebench_id_00723": [
+    0,
+    16
+   ],
+   "financebench_id_00746": [
+    0,
+    1
+   ],
+   "financebench_id_00839": [
+    0,
+    0
+   ],
+   "financebench_id_00956": [
+    0,
+    20
+   ],
+   "financebench_id_01009": [
+    0,
+    18
+   ],
+   "financebench_id_01077": [
+    0,
+    5
+   ],
+   "financebench_id_01079": [
+    0,
+    13
+   ],
+   "financebench_id_01091": [
+    0,
+    4
+   ],
+   "financebench_id_01163": [
+    6,
+    6
+   ],
+   "financebench_id_01244": [
+    0,
+    2
+   ],
+   "financebench_id_01279": [
+    6,
+    6
+   ],
+   "financebench_id_01346": [
+    0,
+    8
+   ],
+   "financebench_id_01351": [
+    0,
+    8
+   ],
+   "financebench_id_01482": [
+    0,
+    4
+   ],
+   "financebench_id_01487": [
+    12,
+    14
+   ],
+   "financebench_id_01858": [
+    0,
+    12
+   ],
+   "financebench_id_01981": [
+    0,
+    16
+   ],
+   "financebench_id_02049": [
+    0,
+    14
+   ],
+   "financebench_id_02987": [
+    0,
+    5
+   ],
+   "financebench_id_03029": [
+    0,
+    5
+   ],
+   "financebench_id_03471": [
+    0,
+    2
+   ],
+   "financebench_id_03620": [
+    3,
+    8
+   ],
+   "financebench_id_03856": [
+    0,
+    6
+   ],
+   "financebench_id_04080": [
+    6,
+    7
+   ],
+   "financebench_id_04171": [
+    0,
+    3
+   ],
+   "financebench_id_04254": [
+    0,
+    3
+   ],
+   "financebench_id_04700": [
+    0,
+    5
+   ],
+   "financebench_id_04735": [
+    0,
+    4
+   ],
+   "financebench_id_04784": [
+    8,
+    12
+   ],
+   "financebench_id_04854": [
+    0,
+    3
+   ],
+   "financebench_id_06272": [
+    0,
+    2
+   ],
+   "financebench_id_06741": [
+    9,
+    22
+   ],
+   "financebench_id_07507": [
+    0,
+    5
+   ],
+   "financebench_id_07661": [
+    0,
+    5
+   ],
+   "financebench_id_10420": [
+    0,
+    6
+   ]
+  }
+ },
+ "fb_dev_agent/orchestrator_critic": {
+  "answers": 51,
+  "cut_off_left_out": 0,
+  "answers_with_figures": 47,
+  "figures": 403,
+  "confirmed": 68,
+  "share": 0.1687,
+  "per_question": {
+   "financebench_id_00080": [
+    0,
+    10
+   ],
+   "financebench_id_00206": [
+    0,
+    12
+   ],
+   "financebench_id_00222": [
+    12,
+    24
+   ],
+   "financebench_id_00283": [
+    0,
+    7
+   ],
+   "financebench_id_00299": [
+    0,
+    0
+   ],
+   "financebench_id_00302": [
+    5,
+    7
+   ],
+   "financebench_id_00382": [
+    0,
+    8
+   ],
+   "financebench_id_00394": [
+    0,
+    4
+   ],
+   "financebench_id_00460": [
+    0,
+    16
+   ],
+   "financebench_id_00464": [
+    0,
+    0
+   ],
+   "financebench_id_00517": [
+    0,
+    7
+   ],
+   "financebench_id_00563": [
+    0,
+    14
+   ],
+   "financebench_id_00566": [
+    0,
+    9
+   ],
+   "financebench_id_00585": [
+    1,
+    5
+   ],
+   "financebench_id_00606": [
+    0,
+    0
+   ],
+   "financebench_id_00702": [
+    0,
+    10
+   ],
+   "financebench_id_00723": [
+    0,
+    16
+   ],
+   "financebench_id_00746": [
+    0,
+    1
+   ],
+   "financebench_id_00839": [
+    0,
+    0
+   ],
+   "financebench_id_00956": [
+    0,
+    20
+   ],
+   "financebench_id_01009": [
+    0,
+    18
+   ],
+   "financebench_id_01077": [
+    0,
+    5
+   ],
+   "financebench_id_01079": [
+    0,
+    13
+   ],
+   "financebench_id_01091": [
+    0,
+    4
+   ],
+   "financebench_id_01163": [
+    6,
+    6
+   ],
+   "financebench_id_01244": [
+    0,
+    2
+   ],
+   "financebench_id_01279": [
+    6,
+    6
+   ],
+   "financebench_id_01346": [
+    0,
+    8
+   ],
+   "financebench_id_01351": [
+    0,
+    8
+   ],
+   "financebench_id_01482": [
+    0,
+    4
+   ],
+   "financebench_id_01487": [
+    12,
+    14
+   ],
+   "financebench_id_01858": [
+    0,
+    12
+   ],
+   "financebench_id_01981": [
+    0,
+    16
+   ],
+   "financebench_id_02049": [
+    0,
+    14
+   ],
+   "financebench_id_02987": [
+    0,
+    5
+   ],
+   "financebench_id_03029": [
+    0,
+    5
+   ],
+   "financebench_id_03471": [
+    0,
+    2
+   ],
+   "financebench_id_03620": [
+    3,
+    8
+   ],
+   "financebench_id_03856": [
+    0,
+    6
+   ],
+   "financebench_id_04080": [
+    6,
+    7
+   ],
+   "financebench_id_04171": [
+    0,
+    3
+   ],
+   "financebench_id_04254": [
+    0,
+    3
+   ],
+   "financebench_id_04700": [
+    0,
+    5
+   ],
+   "financebench_id_04735": [
+    0,
+    4
+   ],
+   "financebench_id_04784": [
+    8,
+    12
+   ],
+   "financebench_id_04854": [
+    0,
+    3
+   ],
+   "financebench_id_06272": [
+    0,
+    2
+   ],
+   "financebench_id_06741": [
+    9,
+    22
+   ],
+   "financebench_id_07507": [
+    0,
+    5
+   ],
+   "financebench_id_07661": [
+    0,
+    5
+   ],
+   "financebench_id_10420": [
+    0,
+    6
+   ]
+  }
+ }
+}

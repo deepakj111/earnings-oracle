@@ -39,6 +39,7 @@ from typing import Any, Protocol
 
 import numpy as np
 
+from filing_analyst.agent.critic import criticise
 from filing_analyst.agent.loop import AgentResult, run_agent
 from filing_analyst.agent.orchestrator import run_orchestrator
 from filing_analyst.agent.toolset import toolset
@@ -240,6 +241,14 @@ def evaluate_question(
             thinking_budget=run.get("thinking_budget"),
             check=verifier(contexts) if run.get("verify") else None,
         )
+        if run.get("critic"):
+            agent = criticise(
+                gen_llm,
+                q.question,
+                agent,
+                model=run.get("model", s.generation_model),
+                thinking_budget=run.get("thinking_budget"),
+            )
         excerpts, answer = agent.excerpts, agent.answer
     else:
         excerpts = contexts.build(q, run)
