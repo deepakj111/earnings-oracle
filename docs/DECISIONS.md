@@ -1209,3 +1209,50 @@ Each verifier run replays its base run's cached turns, so the two differ only by
 - **Part of the gain is removal, not correction.** Counting each value once per answer, unconfirmed values fell from 159 to 66; 56 of the unconfirmed ones were simply no longer stated. Confirmed values went from 817 to 802: 52 were dropped, many of them restatements, and others were added.
 - **The gain is expected by construction,** as noted before the run: the verifier and the metric use one check. It shows the figures can be traced, not that the answer is more often right.
 - **A fault found in the run, fixed after it:** two of the revisions were not answers ("Please hold on, querying facts.", "I need to retrieve the facts first."), since the extra turn cannot call tools. A revision that states no number now leaves the first answer. Only those two rows were rebuilt, offline, from the same cache; accuracy did not change, and the share moved from 95.8% (as first run) to 93.5%.
+
+**The orchestrator as built, before its first run (2026-12-03)** (`agent/orchestrator.py`). One call names the companies; with 2 to 12, each gets a worker (the single agent's loop, 6 steps, asked only about that company), run in parallel, and a combiner with only the calculator answers from their reports and citations. With one company it is the single agent. The combiner's answer goes through the verifier, now part of the baseline.
+- **Compared with** the 6-step agent with the verifier (`agent_verify`) on stress, analyst dev and FinanceBench dev. The accuracy path also needs no net loss against the 12-step agent on stress, as above.
+- **Efficiency path:** cost and median latency are taken against `agent_verify`. Latency is the recorded model time of the naming call, the slowest worker and the combiner.
+- Net questions are counted by the judge, as for the verifier; the numeric scorer is reported beside it.
+
+**Orchestrator results (2026-12-03): kept, by the accuracy path.** Paired by id with gold-error questions left out; figures in [`compare/orchestrator.json`](../evals/results/compare/orchestrator.json) (all ids) and [`faithfulness/orchestrator.json`](../evals/results/faithfulness/orchestrator.json).
+
+| Set | Against | Correct | Wins / losses | Median latency | Cost per 100 | Questions split |
+|---|---|---|---|---|---|---|
+| Stress (60) | 6 steps + verifier | 46 → 55 | 12 / 3 | 50 → 169 s | $13 → $71 | 60 |
+| Stress (60) | 12 steps | 51 → 55 | 8 / 4 | 65 → 169 s | $29 → $71 | 60 |
+| Analyst dev (98) | 6 steps + verifier | 97 → 98 | 1 / 0 | 22 → 26 s | $8 → $11 | 12 |
+| FinanceBench dev (51) | 6 steps + verifier | 47 → 47 | 0 / 0 | 30 → 35 s | $8 → $8 | 0 |
+
+- **The rule:** +9 net on stress (at least 2 needed), no loss on analyst dev, +4 net against the 12-step agent, none lost on FinanceBench. The efficiency path is not met: it costs more and is slower.
+- **The margin over a larger budget is thin.** Against the 12-step agent, 8 wins and 4 losses on 60 questions cannot be told apart from no difference. The orchestrator also uses about twice that agent's input tokens, so this run does not separate the structure from the extra budget.
+- **Screens gained most:** 7 → 11 of 12 against the 6-step agent; peer comparisons did not move (9 → 9).
+- **How it fails now.** Of the 5 stress misses, 3 are a worker that reported nothing usable for one company (one report held only placeholder text), which the combiner then refused to guess around; 1 is a combiner that returned no answer; 1 is a wrong sum from one extra amount.
+- **Faithfulness fell a little on stress:** 91.2% of figures confirmed, against 93.5% with the verifier on 6 steps and 90.6% with 12 steps.
+- **Latency is rough.** It is recorded model time, includes retries after server timeouts (some calls took over 300 s), and these runs had more calls in flight than the runs they are compared with. FinanceBench and the unsplit analyst dev questions replay the single agent's cache.
+- **For the product:** on the 12 split analyst dev questions the median went from 25 s to 95 s and input tokens roughly tripled, for one more correct answer. It earns its cost on many-company questions that a single agent cannot finish, not on every comparison. Where to draw that line is left to step 7, with the routing question.
+- **From here** the orchestrator is part of the baseline for the remaining candidates.
+
+**Plan-then-execute as built, before its first run (2026-12-03).** One call writes a plan of at most 150 words (companies, years, tools, concepts, calculation, no figures). The orchestrator's naming call is unchanged; every agent (workers, combiner, or the single agent) gets the plan with its task and may depart from it, saying why.
+- **Compared with** the orchestrator with the verifier on stress, analyst dev and FinanceBench dev, under the same two paths. The accuracy path needs at least 2 more net questions on stress than the orchestrator's 55 of 60, and no net loss on analyst dev.
+- **Efficiency path:** within 1 net question on both, and at least 25% lower median latency or cost per question than the orchestrator, on stress.
+
+**A change of judge, and the bar for it, written before grading (2026-12-04).** On a new cloud project every call to `gemini-4-argon` was refused with a rate limit, so grading could not continue with it. The candidate replacement is `gemini-3.1-pro-preview`, which is not the generator.
+- **Check:** it re-grades the saved answers of the verifier and orchestrator runs on stress, analyst dev and FinanceBench dev (`evals/rejudge.py`).
+- **It is accepted if** it agrees with the old judge on correct against not correct for at least 97% of them, and also marks not correct at least 80% of those the old judge marked not correct.
+- **If accepted,** the plan-then-execute comparison uses it on both sides; verdicts from the two judges are never paired with each other. Earlier results keep the old judge's numbers.
+- **Result: accepted.** 419 of 422 agree (99.3%), and 29 of the old judge's 30 not-correct answers stay not correct ([`rejudge`](../evals/results/rejudge/gemini-3.1-pro-preview.json)). One change matters: on stress it passes an unfinished answer the old judge failed, so the orchestrator scores 56 of 60 under it, not 55.
+- **What changed besides the judge:** these runs are on the new project. Many-call runs hit rate limits, and failed questions were re-run from the cache.
+
+**Plan-then-execute results (2026-12-04): not kept; the efficiency path is met on paper only.** Both sides graded by the new judge, gold-error questions left out; faithfulness in [`faithfulness/plan.json`](../evals/results/faithfulness/plan.json).
+
+| Set | Correct, orchestrator → with plan | Wins / losses | Median latency | Input tokens per question | Figures confirmed |
+|---|---|---|---|---|---|
+| Stress (60) | 56 → 55 | 3 / 4 | 169 → 123 s | 351k → 383k | 91.2% → 95.8% |
+| Analyst dev (98) | 98 → 98 | 0 / 0 | 26 → 52 s | 51k → 56k | 95.6% → 94.5% |
+| FinanceBench dev (51) | 46 → 46 | 1 / 1 | 35 → 34 s | 37k → 40k | 16.9% → 14.3% |
+
+- **Accuracy path:** not met (-1 net on stress, 2 needed).
+- **Efficiency path:** by the letter, met: within 1 net question on both sets and 27% lower median latency on stress. But the latency drop is not the plan's doing. The plan makes as many model calls or more (48.2 → 49.0 per stress question); the calls themselves were faster (mean 10.9 → 6.3 s; calls over 100 s: 12 → 2), because the two runs were made on different days and cloud projects. On analyst dev, latency doubled.
+- **Cost, which does not depend on the service, rose:** about 9% on stress, and more tokens on every set.
+- **Decision (the author's): removed, a departure from the letter of the rule.** A clean latency test would have re-run the orchestrator under the same conditions, at about the cost of another stress run, for a change that adds calls and tokens. The code and findings are kept in [`experiments/plan_then_execute/`](../experiments/plan_then_execute/README.md); the saved answers stay with the other results.

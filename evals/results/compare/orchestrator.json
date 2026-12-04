@@ -1,0 +1,204 @@
+{
+  "arm": "orchestrator",
+  "pairs": {
+    "analyst_stress/agent_verify:analyst_stress/orchestrator": {
+      "paired": 60,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.7667,
+        "arm": 0.9167,
+        "diff": 0.15,
+        "diff_ci95": [
+          0.0333,
+          0.2667
+        ],
+        "wins": 12,
+        "losses": 3,
+        "mcnemar_p": 0.0352,
+        "win_ids": [
+          "analyst_stress_combined_001",
+          "analyst_stress_combined_007",
+          "analyst_stress_growth_007",
+          "analyst_stress_peer_001",
+          "analyst_stress_peer_002",
+          "analyst_stress_peer_004",
+          "analyst_stress_screen_004",
+          "analyst_stress_screen_005",
+          "analyst_stress_screen_007",
+          "analyst_stress_screen_011",
+          "analyst_stress_threshold_003",
+          "analyst_stress_threshold_012"
+        ],
+        "loss_ids": [
+          "analyst_stress_peer_005",
+          "analyst_stress_peer_007",
+          "analyst_stress_peer_012"
+        ]
+      },
+      "numeric_correct": {
+        "baseline": 0.6667,
+        "arm": 0.9167,
+        "diff": 0.25,
+        "diff_ci95": [
+          0.0,
+          0.5
+        ],
+        "wins": 3,
+        "losses": 0,
+        "mcnemar_p": 0.25,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 12,
+          "wins": 3,
+          "losses": 0,
+          "win_ids": [
+            "analyst_stress_combined_001",
+            "analyst_stress_combined_007",
+            "analyst_stress_combined_009"
+          ],
+          "loss_ids": []
+        },
+        "missing": 48
+      }
+    },
+    "analyst_dev_agent/agent_verify:analyst_dev_agent/orchestrator": {
+      "paired": 100,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.98,
+        "arm": 0.99,
+        "diff": 0.01,
+        "diff_ci95": [
+          0.0,
+          0.03
+        ],
+        "wins": 1,
+        "losses": 0,
+        "mcnemar_p": 1.0,
+        "win_ids": [
+          "analyst_peer_017"
+        ],
+        "loss_ids": []
+      },
+      "numeric_correct": {
+        "baseline": 0.9167,
+        "arm": 0.9167,
+        "diff": 0.0,
+        "diff_ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "mcnemar_p": 1.0,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 72,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "missing": 28
+      }
+    },
+    "fb_dev_agent/agent_verify:fb_dev_agent/orchestrator": {
+      "paired": 51,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.9216,
+        "arm": 0.9216,
+        "diff": 0.0,
+        "diff_ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "mcnemar_p": 1.0,
+        "win_ids": [],
+        "loss_ids": []
+      }
+    },
+    "analyst_stress/agent_s12:analyst_stress/orchestrator": {
+      "paired": 60,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.85,
+        "arm": 0.9167,
+        "diff": 0.0667,
+        "diff_ci95": [
+          -0.05,
+          0.1833
+        ],
+        "wins": 8,
+        "losses": 4,
+        "mcnemar_p": 0.3877,
+        "win_ids": [
+          "analyst_stress_combined_003",
+          "analyst_stress_peer_001",
+          "analyst_stress_peer_002",
+          "analyst_stress_screen_002",
+          "analyst_stress_screen_003",
+          "analyst_stress_screen_006",
+          "analyst_stress_screen_007",
+          "analyst_stress_screen_010"
+        ],
+        "loss_ids": [
+          "analyst_stress_peer_005",
+          "analyst_stress_peer_007",
+          "analyst_stress_peer_012",
+          "analyst_stress_screen_008"
+        ]
+      },
+      "numeric_correct": {
+        "baseline": 0.6667,
+        "arm": 0.9167,
+        "diff": 0.25,
+        "diff_ci95": [
+          0.0,
+          0.5
+        ],
+        "wins": 3,
+        "losses": 0,
+        "mcnemar_p": 0.25,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 12,
+          "wins": 3,
+          "losses": 0,
+          "win_ids": [
+            "analyst_stress_combined_003",
+            "analyst_stress_combined_008",
+            "analyst_stress_combined_009"
+          ],
+          "loss_ids": []
+        },
+        "missing": 48
+      }
+    }
+  },
+  "decision": null
+}

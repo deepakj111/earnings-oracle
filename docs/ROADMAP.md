@@ -96,8 +96,8 @@ Tools are plain functions with typed inputs and outputs, tested without a model.
 
 **Candidates, tried one at a time against the single agent, kept only if the rule in D-036 is met:**
 1. **Verifier: kept** (D-036). Confirmed figures 84.5% → 93.5% on stress, no change in judged accuracy, about 20% more cost. Every figure in an answer is checked against the fact or page it cites. A figure that fails is corrected or removed. Measured on accuracy, the share of figures confirmed, and cost.
-2. **Orchestrator with parallel workers** for peer comparison and screening: one worker per company, the orchestrator combines them. Measured on accuracy, latency and cost.
-3. **Plan-then-execute:** a first call writes a plan (which companies, years, tools), and the agent follows it. Measured on accuracy, steps and cost.
+2. **Orchestrator with parallel workers: kept** (D-036). Stress 46 → 55 of 60 (51 for a 12-step single agent), at about five times the cost and three times the latency of the 6-step agent. For peer comparison and screening: one worker per company, the orchestrator combines them. Measured on accuracy, latency and cost.
+3. **Plan-then-execute: not kept** (D-036). 55 of 60 on stress against 56 without it, at about 9% more cost. Code and findings in [`experiments/`](../experiments/README.md).
 4. **Critic pass:** a second call reviews the answer against the trace and may revise it. Measured on accuracy and faithfulness.
 5. **Self-consistency** (several samples and a vote), tried only if 1 to 4 leave failures it could fix, because it multiplies cost.
 
