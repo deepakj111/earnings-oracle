@@ -1241,3 +1241,18 @@ Each verifier run replays its base run's cached turns, so the two differ only by
 - **Check:** it re-grades the saved answers of the verifier and orchestrator runs on stress, analyst dev and FinanceBench dev (`evals/rejudge.py`).
 - **It is accepted if** it agrees with the old judge on correct against not correct for at least 97% of them, and also marks not correct at least 80% of those the old judge marked not correct.
 - **If accepted,** the plan-then-execute comparison uses it on both sides; verdicts from the two judges are never paired with each other. Earlier results keep the old judge's numbers.
+- **Result: accepted.** 419 of 422 agree (99.3%), and 29 of the old judge's 30 not-correct answers stay not correct ([`rejudge`](../evals/results/rejudge/gemini-3.1-pro-preview.json)). One change matters: on stress it passes an unfinished answer the old judge failed, so the orchestrator scores 56 of 60 under it, not 55.
+- **What changed besides the judge:** these runs are on the new project. Many-call runs hit rate limits, and failed questions were re-run from the cache.
+
+**Plan-then-execute results (2026-12-04): proposed not to keep; the efficiency path is met on paper only.** Both sides graded by the new judge, gold-error questions left out; faithfulness in [`faithfulness/plan.json`](../evals/results/faithfulness/plan.json).
+
+| Set | Correct, orchestrator → with plan | Wins / losses | Median latency | Input tokens per question | Figures confirmed |
+|---|---|---|---|---|---|
+| Stress (60) | 56 → 55 | 3 / 4 | 169 → 123 s | 351k → 383k | 91.2% → 95.8% |
+| Analyst dev (98) | 98 → 98 | 0 / 0 | 26 → 52 s | 51k → 56k | 95.6% → 94.5% |
+| FinanceBench dev (51) | 46 → 46 | 1 / 1 | 35 → 34 s | 37k → 40k | 16.9% → 14.3% |
+
+- **Accuracy path:** not met (-1 net on stress, 2 needed).
+- **Efficiency path:** by the letter, met: within 1 net question on both sets and 27% lower median latency on stress. But the latency drop is not the plan's doing. The plan makes as many model calls or more (48.2 → 49.0 per stress question); the calls themselves were faster (mean 10.9 → 6.3 s; calls over 100 s: 12 → 2), because the two runs were made on different days and cloud projects. On analyst dev, latency doubled.
+- **Cost, which does not depend on the service, rose:** about 9% on stress, and more tokens on every set.
+- **Proposal:** remove it, as a recorded departure from the letter of the rule. A clean latency test would re-run the orchestrator under the same conditions, at about the cost of another stress run, for a change that adds calls and tokens.

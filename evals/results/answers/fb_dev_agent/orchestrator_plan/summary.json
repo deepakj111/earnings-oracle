@@ -1,0 +1,99 @@
+{
+  "config": {
+    "split": "dev",
+    "run": {
+      "name": "orchestrator_plan",
+      "context": "agent",
+      "tools": "no_sections",
+      "step_limit": 6,
+      "verify": true,
+      "orchestrate": true,
+      "plan": true,
+      "replay_of": "agent"
+    }
+  },
+  "models": {
+    "generator": "gemini-3.8-flash",
+    "judge": "gemini-3.1-pro-preview"
+  },
+  "versions": {
+    "prompt": "answer-v1",
+    "judge": "judge-v2"
+  },
+  "questions": 51,
+  "results": {
+    "n": 51,
+    "unjudged": 0,
+    "correct": {
+      "mean": 0.902,
+      "ci95": [
+        0.8039,
+        0.9804
+      ]
+    },
+    "declined": {
+      "mean": 0.0392,
+      "ci95": [
+        0.0,
+        0.098
+      ]
+    },
+    "evidence_in_context": {
+      "mean": 0.8627,
+      "ci95": [
+        0.7647,
+        0.9412
+      ]
+    },
+    "cites_evidence": {
+      "mean": 0.8235,
+      "ci95": [
+        0.7059,
+        0.9216
+      ]
+    },
+    "incorrect": 0.0588,
+    "correct_by_type": {
+      "domain-relevant": 0.8824,
+      "metrics-generated": 1.0,
+      "novel-generated": 0.8235
+    },
+    "tokens": {
+      "gen_in": 2025111,
+      "gen_out": 157138,
+      "judge_in": 50838,
+      "judge_out": 13085
+    },
+    "estimated_cost_usd": {
+      "generation": 4.452,
+      "judge": 0.233,
+      "note": "high estimates from list prices; includes cached calls; check GCP billing"
+    },
+    "mean_context_words": 3514.7,
+    "no_context": 1,
+    "parse_failures": 0,
+    "agent": {
+      "mean_steps": 5.71,
+      "mean_tool_calls": 4.71,
+      "stopped": {
+        "step_limit": 42,
+        "answered": 9
+      }
+    },
+    "generation_latency_s": {
+      "n": 51,
+      "p50": 33.75,
+      "p95": 64.46
+    }
+  },
+  "git": {
+    "commit": "7fb4e64a3f6cb392311c0a42f1690e3acc5053ac",
+    "uncommitted": []
+  },
+  "seconds": 56.0,
+  "api_retries": {
+    "generation": {},
+    "judge": {}
+  },
+  "offline": false
+}
