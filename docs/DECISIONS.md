@@ -1260,3 +1260,20 @@ Each verifier run replays its base run's cached turns, so the two differ only by
 **The critic as built, before its first run (2026-12-04)** (`agent/critic.py`). After the orchestrator and verifier, one call reads the question, every tool call with its result (cut to equal shares above 300,000 characters) and the answer, and replies ok or gives a revised answer. A revision with no number is ignored; citations stay as they were.
 - **Compared with** the orchestrator, replaying its cache, so the two differ only in the critic's call. Both graded by `gemini-3.1-pro-preview`; the orchestrator's labels are those of the judge check.
 - **Accuracy path:** at least 2 net questions on stress over the orchestrator's 56 of 60, no net loss on analyst dev. **Faithfulness path:** at least 5 points more figures confirmed on stress than its 91.2%, with no more than 1 net question lost anywhere.
+
+**Critic results (2026-12-04): kept, by the accuracy path.** Gold-error questions left out; faithfulness in [`faithfulness/critic.json`](../evals/results/faithfulness/critic.json).
+
+| Set | Correct, orchestrator → with critic | Wins / losses | Answers revised | Critic input tokens per question | Figures confirmed |
+|---|---|---|---|---|---|
+| Stress (60) | 56 → 59 | 3 / 0 | 5 | +83k (on 351k) | 91.2% → 91.9% |
+| Analyst dev (98) | 98 → 98 | 0 / 0 | 0 | +14k (on 51k) | 95.6% → 94.9% |
+| FinanceBench dev (51) | 46 → 46 | 0 / 0 | 1 | +10k (on 37k) | 16.9% → 16.9% |
+
+- **The rule:** +3 net on stress (2 needed), nothing lost elsewhere. The faithfulness path is not met. Three wins and no losses is a small count (p = 0.25 by an exact sign test).
+- **What it fixed:** all three wins were answers that said a company's figures were missing when the tool results held them (Starbucks, EOG Resources, Nike). It repairs the orchestrator's main failure, a worker report that lost data, because it reads the tool results and not the reports.
+- **Cost:** about a quarter more input tokens, and about 15 s on a stress question (median).
+- **The replay was not exact:** 9 stress answers the critic left alone still differ from the saved orchestrator answers, so some orchestrator calls were made again. None of those changed a label; all three wins are revisions the critic made.
+
+**Self-consistency: not tried (2026-12-04).** It was to be tried only if failures remained that it could fix. One stress question is still wrong, so it cannot gain the 2 net questions the accuracy path needs, and it would multiply the cost several times. Step 5 ends here: verifier, orchestrator and critic kept; plan-then-execute removed.
+
+**What these numbers are.** The stress set is a development set and is now close to its ceiling; each technique was kept against it. The held-out test split in step 6 is the first measure that none of them was chosen on.
