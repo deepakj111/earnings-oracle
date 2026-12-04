@@ -53,3 +53,14 @@ step_limit = 6
 verify = true
 orchestrate = true
 replay_of = "agent"
+
+# A critic reads the orchestrator's answer and may revise it (D-036).
+[[run]]
+name = "orchestrator_critic"
+context = "agent"
+tools = "no_sections"
+step_limit = 6
+verify = true
+orchestrate = true
+replay_of = "agent"
+critic = true

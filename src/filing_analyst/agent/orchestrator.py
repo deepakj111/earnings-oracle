@@ -119,4 +119,5 @@ def run_orchestrator(
         tool_calls=single.tool_calls + sum(w.tool_calls for w in workers),
         stopped=single.stopped,
         flagged=single.flagged,
+        results=[r for w in workers for r in w.results] + single.results,
     )

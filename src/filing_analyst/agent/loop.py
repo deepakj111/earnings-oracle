@@ -9,6 +9,7 @@ a question that runs out of budget still gets the best answer the model can give
 
 from __future__ import annotations
 
+import json
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -80,6 +81,7 @@ class AgentResult:
     tool_calls: int = 0
     stopped: str = "answered"  # answered | step_limit | token_budget | time_limit | no_answer
     flagged: int | None = None  # figures the verifier sent back; None when it did not run
+    results: list[str] = field(default_factory=list)  # each tool call and what it returned
 
 
 def _real_answer(turn: Step) -> bool:
@@ -129,6 +131,7 @@ def run_agent(
     messages: list[dict[str, Any]] = [{"role": "user", "text": question}]
     excerpts: list[Excerpt] = []
     trace: list[dict[str, Any]] = []
+    seen: list[str] = []
     in_tokens = out_tokens = n_calls = 0
     model_time = 0.0
     stopped = "answered"
@@ -200,6 +203,7 @@ def run_agent(
             excerpts += seen_excerpts(call["name"], result)
             sent = serialize(result)
             results.append({"name": call["name"], "response": sent})
+            seen.append(f"{call['name']}({json.dumps(call['args'])}) -> {json.dumps(sent)}")
             trace.append({"step": step, "tool": call["name"], "args": call["args"],
                           "result_chars": len(str(sent)), "error": "error" in result,
                           "latency_s": round(time.perf_counter() - t0, 3)})  # fmt: skip
@@ -245,5 +249,5 @@ def run_agent(
     # (local queries, a cached or fresh embedding) add seconds at most.
     answer.latency_s = round(model_time, 3)
     return AgentResult(
-        answer, excerpts, trace, len(set(t["step"] for t in trace)), n_calls, stopped, flagged
+        answer, excerpts, trace, len(set(t["step"] for t in trace)), n_calls, stopped, flagged, seen
     )
