@@ -1236,3 +1236,8 @@ Each verifier run replays its base run's cached turns, so the two differ only by
 **Plan-then-execute as built, before its first run (2026-12-03).** One call writes a plan of at most 150 words (companies, years, tools, concepts, calculation, no figures). The orchestrator's naming call is unchanged; every agent (workers, combiner, or the single agent) gets the plan with its task and may depart from it, saying why.
 - **Compared with** the orchestrator with the verifier on stress, analyst dev and FinanceBench dev, under the same two paths. The accuracy path needs at least 2 more net questions on stress than the orchestrator's 55 of 60, and no net loss on analyst dev.
 - **Efficiency path:** within 1 net question on both, and at least 25% lower median latency or cost per question than the orchestrator, on stress.
+
+**A change of judge, and the bar for it, written before grading (2026-12-04).** On a new cloud project every call to `gemini-4-argon` was refused with a rate limit, so grading could not continue with it. The candidate replacement is `gemini-3.1-pro-preview`, which is not the generator.
+- **Check:** it re-grades the saved answers of the verifier and orchestrator runs on stress, analyst dev and FinanceBench dev (`evals/rejudge.py`).
+- **It is accepted if** it agrees with the old judge on correct against not correct for at least 97% of them, and also marks not correct at least 80% of those the old judge marked not correct.
+- **If accepted,** the plan-then-execute comparison uses it on both sides; verdicts from the two judges are never paired with each other. Earlier results keep the old judge's numbers.
